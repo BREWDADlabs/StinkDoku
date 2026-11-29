@@ -171,6 +171,8 @@ interface Picked {
   f: number;
   live: boolean;
   mix: number;
+  /** For a clip that plays once: ms since it started. */
+  since?: number;
 }
 
 /** The clip a state plays frame by frame ('' for idle and sleep, which rest on one frame). */
@@ -189,7 +191,7 @@ function pickFrame(sheets: Sheets, slot: number, state: DragonState, startedAt: 
     if (!clip) return null;
     if (clip.loop) return { name, f: frameAt(clip, t + off) ?? 0, live: true, mix: since === null ? 1 : fadeIn(since) };
     const at = since === null ? null : onceAt(clip, since);
-    return at && { name, live: true, ...at };
+    return at && { name, live: true, since: since as number, ...at };
   };
   const rest = (name: string): Picked | null => {
     const clip = ready(name);
@@ -202,15 +204,32 @@ function pickFrame(sheets: Sheets, slot: number, state: DragonState, startedAt: 
   return (asleep ? rest('sleep') : null) ?? rest('idle');
 }
 
+/**
+ * The cloud's frame while a puff plays (null: no cloud now). The cloud keeps its own timing from `startMs` after the puff
+ * starts, so a puff and its cloud may have different frame counts. A cloud that lasts as long as the puff holds its last
+ * frame while the puff fades out, as before.
+ */
+function cloudFrame(cloud: Clip, puff: Clip, p: Picked): number | null {
+  if (p.since === undefined) return p.f;
+  const t = p.since - (cloud.startMs ?? 0);
+  if (t < 0) return null;
+  const f = frameAt(cloud, t);
+  if (f !== null) return f;
+  const cloudEnd = (cloud.startMs ?? 0) + (cloud.ms || cloud.seq.reduce((a, s) => a + s[1], 0));
+  const puffEnd = puff.ms || puff.seq.reduce((a, s) => a + s[1], 0);
+  return cloudEnd >= puffEnd ? (cloud.seq[cloud.seq.length - 1]?.[0] ?? null) : null;
+}
+
 /** The drawable layers of a chosen frame; a wrong-move puff also gets its cloud layer when that sheet is ready. */
 function toView(sheets: Sheets, base: string, slot: number, p: Picked): FrameView {
   const layer = (clip: Clip, f: number): Layer => ({ src: base + clip.img, ...framePos(clip, f) });
   const clip = sheets.clipOf(slot, p.name) as Clip;
   const cloudClip = p.name === 'stink-puff' && sheets.has(slot, 'stink-puff-cloud') ? sheets.clipOf(slot, 'stink-puff-cloud') : undefined;
   let cloud: Layer | null = null;
-  if (cloudClip) {
+  const cf = cloudClip ? cloudFrame(cloudClip, clip, p) : null;
+  if (cloudClip && cf !== null) {
     const [ox, oy] = cloudClip.cloudOrigin ?? clip.cloudOrigin ?? [(160 * clip.cell) / 512, (452 * clip.cell) / 512];
-    cloud = { ...layer(cloudClip, p.f), origin: `${(ox / clip.cell) * 100}% ${(oy / clip.cell) * 100}%` };
+    cloud = { ...layer(cloudClip, cf), origin: `${(ox / clip.cell) * 100}% ${(oy / clip.cell) * 100}%` };
   }
   return { clip: p.name, body: layer(clip, p.f), cloud, live: p.live, mix: p.mix };
 }

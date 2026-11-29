@@ -22,6 +22,8 @@ export interface Clip {
   ms: number;
   anchor: [number, number];
   cloudOrigin?: [number, number];
+  /** The stink cloud only: ms after the puff starts that the cloud starts (0 when absent). The cloud keeps its own timing. */
+  startMs?: number;
   impactFrame?: number;
   impactPoint?: [number, number];
   /** Named frame ranges (0-based, inclusive); the fly-in has `flight` and `land`. */

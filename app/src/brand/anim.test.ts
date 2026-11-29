@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createAnimator, idleOffset, type Animator } from './anim';
-import type { AnimData } from './animMath';
+import { BLEND_MS, type AnimData } from './animMath';
 
 const anim = JSON.parse(readFileSync(resolve(process.cwd(), 'app/static/art/anim/anim.json'), 'utf8')) as AnimData;
 const fakeFetch = async () => ({ ok: true, json: async () => anim });
@@ -122,6 +122,53 @@ describe('what a dragon shows', () => {
     const t = await loaded();
     t.state.reduced = true;
     expect(t.a.view(2, 'idle', null, 0)).toBeNull();
+  });
+});
+
+describe('the stink cloud keeps its own timing', () => {
+  // A puff and its cloud may have different frame counts (dragon 01: a 13-frame puff, the shipped 10-frame cloud). The
+  // cloud plays its own sequence from `startMs` after the puff begins (0 when absent) and is gone once it has played.
+  const seqOf = (n: number, ms: number): [number, number][] => Array.from({ length: n }, (_, i) => [i, ms]);
+  const clip = (img: string, n: number, extra: object = {}) => ({ img, cols: 6, rows: Math.ceil(n / 6), frames: n, cell: 192, seq: seqOf(n, 83), loop: false, ms: n * 83, anchor: [96, 186], ...extra });
+  async function puffAnimator(cloudExtra: object) {
+    const data = structuredClone(anim);
+    const slot = data.slots['01'] as NonNullable<AnimData['slots'][string]>;
+    slot.clips['stink-puff'] = clip('dragon-01-peach-blue_stink-puff.webp', 13) as never;
+    slot.clips['stink-puff-cloud'] = clip('dragon-01-peach-blue_stink-puff-cloud.webp', 10, cloudExtra) as never;
+    const clock = { t: 1000 };
+    const a = createAnimator({ fetchImpl: async () => ({ ok: true, json: async () => data }), decode: async () => true, now: () => clock.t, isHidden: () => false, reducedMotion: () => false, requestFrame: () => 0, cancelFrame: () => undefined });
+    await a.load();
+    await a.want(0, 'stink-puff');
+    await a.want(0, 'stink-puff-cloud');
+    return { a, clock, at: (ms: number) => { clock.t = 1000 + ms; return a.view(0, 'puff', 1000, 0); } };
+  }
+  // Sheet positions: the puff is 6 x 3 (rows at 0, 50, 100%), the cloud 6 x 2 (rows at 0, 100%).
+  const pos = (f: number, rows = 2): string => `${(f % 6) * 20}% ${(Math.floor(f / 6) / (rows - 1)) * 100}%`;
+
+  it('starts with the puff and ends after its own last frame, while the puff plays on', async () => {
+    const { at } = await puffAnimator({});
+    expect(at(0)?.cloud?.pos).toBe(pos(0));
+    expect(at(9 * 83 + 1)?.cloud?.pos).toBe(pos(9));
+    const late = at(10 * 83 + 1);
+    expect(late?.body.pos).toBe(pos(10, 3));
+    expect(late?.cloud).toBeNull();
+  });
+  it('can start later: startMs in the cloud clip data', async () => {
+    const { at } = await puffAnimator({ startMs: 250 });
+    expect(at(100)?.cloud).toBeNull();
+    expect(at(250)?.cloud?.pos).toBe(pos(0));
+    expect(at(250 + 9 * 83 + 1)?.cloud?.pos).toBe(pos(9));
+  });
+  it('for the shipped dragons that share the timing, the cloud frame is the puff frame, as before, through the fade-out', async () => {
+    const t = await loaded();
+    await t.a.want(2, 'stink-puff');
+    await t.a.want(2, 'stink-puff-cloud');
+    const puff = anim.slots['03']?.clips['stink-puff'];
+    for (let ms = 0; ms < (puff?.ms ?? 0) + BLEND_MS; ms += 17) {
+      t.clock.t = 1000 + ms;
+      const v = t.a.view(2, 'puff', 1000, 0);
+      expect(v?.cloud?.pos, `${ms} ms`).toBe(v?.body.pos);
+    }
   });
 });
 
