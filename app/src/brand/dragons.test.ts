@@ -91,12 +91,14 @@ describe('which dragon a colored area shows', () => {
 describe('board clips in the animation data', () => {
   it('has the board blink where it is delivered and each clip\'s own frame count', () => {
     // All nine dragons have the board set: a 4-frame blink, and placed, the puff and its own cloud with 10 frames each
-    // (dragon 01 has its new 13-frame placed and puff; its cloud is still 10). No dragon is left on the old 8-frame clips
+    // (01, 02, 04 and 05 have their new paws-down placed and puff; every cloud is still 10). No dragon is left on the old 8-frame clips
     // and the shared cloud; the data still says each clip's count.
     for (let s = 0; s < REGION_SLOTS; s++) {
       expect(availableClips(anim, s), String(s)).toContain('blink');
       expect(anim?.slots[slotKey(s)]?.clips.blink?.frames, `${s} blink`).toBe(4);
-      const want = s === 0 ? { placed: 13, 'stink-puff': 13, 'stink-puff-cloud': 10 } : { placed: 10, 'stink-puff': 10, 'stink-puff-cloud': 10 };
+      // The paws-down sets: placed 13 and the puff 13 (dragon 05: 12) on 01, 02, 04 and 05; every cloud is still 10.
+      const paws = [0, 1, 3, 4].includes(s);
+      const want = { placed: paws ? 13 : 10, 'stink-puff': paws ? (s === 4 ? 12 : 13) : 10, 'stink-puff-cloud': 10 };
       for (const [clip, n] of Object.entries(want)) expect(anim?.slots[slotKey(s)]?.clips[clip]?.frames, `${s} ${clip}`).toBe(n);
     }
     // Every dragon's cloud is its own drawing: no two dragons ship the same cloud sheet

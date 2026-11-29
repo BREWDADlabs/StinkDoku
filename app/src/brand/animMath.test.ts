@@ -61,9 +61,11 @@ const adults = slots.filter(([k]) => Number(k) <= 10); // slots 11 and up are th
     for (const [, s] of adults) for (const c of ['idle', 'placed', 'sleep', 'stink-puff', 'stink-puff-cloud']) expect(s.clips[c], c).toBeTruthy();
     expect(anim.slots['03']?.clips['kick-impact-fx']?.frames).toBe(8);
     for (const [k, s] of adults) {
-      // The win set: cheer 10, sit-down 8, fly-in 17 (dragon 01 has its new cheer 13 and sit-down 12); the fly-in's first
+      // The win set: cheer 10, sit-down 8, fly-in 17 (dragon 01 has its new cheer 13; 01, 02, 04 and 05 their sit-down 12); the fly-in's first
       // landing frame (f13) is the impact
-      expect([s.clips.cheer?.frames, s.clips['sit-down']?.frames, s.clips['fly-in']?.frames], k).toEqual(k === '01' ? [13, 12, 17] : [10, 8, 17]);
+      const cheer = k === '01' ? 13 : 10;
+      const sitDown = ['01', '02', '04', '05'].includes(k) ? 12 : 8;
+      expect([s.clips.cheer?.frames, s.clips['sit-down']?.frames, s.clips['fly-in']?.frames], k).toEqual([cheer, sitDown, 17]);
       expect(s.clips['fly-in']?.impactFrame, k).toBe(12);
       expect(s.clips['fly-in']?.tags?.find((t) => t.name === 'land')?.from, k).toBe(12);
     }
@@ -77,11 +79,11 @@ const adults = slots.filter(([k]) => Number(k) <= 10); // slots 11 and up are th
     }
   });
   it('dragons with the same number of frames in a clip share its timing (a dragon may have its own count: placed 10 or 8)', () => {
-    // Dragon 01's cloud is the exception: it keeps its 10 frames but plays at 12 a second with its new 13-frame puff.
+    // The clouds of 01, 02, 04 and 05 are the exception: they keep their 10 frames but play at 12 a second with the new puffs.
     for (const c of ['idle', 'placed', 'sleep', 'stink-puff', 'stink-puff-cloud']) {
       const byCount = new Map<number, (typeof adults)[number][1]['clips'][string][]>();
       for (const [k, s] of adults) {
-        if (k === '01' && c === 'stink-puff-cloud') continue;
+        if (['01', '02', '04', '05'].includes(k) && c === 'stink-puff-cloud') continue;
         const clip = s.clips[c];
         if (clip) byCount.set(frameCount(clip), [...(byCount.get(frameCount(clip)) ?? []), clip]);
       }
@@ -99,23 +101,33 @@ const adults = slots.filter(([k]) => Number(k) <= 10); // slots 11 and up are th
   });
 });
 
-describe("dragon 01's new board clips (each with its own frame count and speed)", () => {
-  const clips = anim.slots['01']?.clips ?? {};
-  it('placed 13 frames at 16 a second, cheer 13 at 14, sit-down 12 at 12, stink-puff 13 at 12', () => {
-    const want: Record<string, [number, number]> = { placed: [13, 62], cheer: [13, 71], 'sit-down': [12, 83], 'stink-puff': [13, 83] };
-    for (const [name, [frames, ms]] of Object.entries(want)) {
-      const c = clips[name];
-      expect(c?.frames, name).toBe(frames);
-      expect(new Set(c?.seq.map((s) => s[1])), name).toEqual(new Set([ms]));
-      expect(new Set(c?.seq.map((s) => s[0])).size, name).toBe(frames); // every frame is shown
-      expect(1000 / ms, name).toBeGreaterThanOrEqual(12);
+describe('the approved board clips (each with its own frame count and speed)', () => {
+  // Dragon 01: placed, cheer, sit-down and stink-puff (PR 3; placed, sit-down and stink-puff now the paws-down sets).
+  // Dragons 02, 04 and 05: the paws-down placed, sit-down and stink-puff. Each cloud keeps its art and plays at 12 fps.
+  const want: Record<string, Record<string, [number, number]>> = {
+    '01': { placed: [13, 62], cheer: [13, 71], 'sit-down': [12, 83], 'stink-puff': [13, 83] },
+    '02': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [13, 83] },
+    '04': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [13, 83] },
+    '05': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [12, 83] },
+  };
+  it('placed 13 frames at 16 a second, cheer 13 at 14, sit-down 12 at 12, stink-puff 13 at 12 (dragon 05: 12)', () => {
+    for (const [slot, clips] of Object.entries(want)) {
+      for (const [name, [frames, ms]] of Object.entries(clips)) {
+        const c = anim.slots[slot]?.clips[name];
+        expect(c?.frames, `${slot} ${name}`).toBe(frames);
+        expect(new Set(c?.seq.map((s) => s[1])), `${slot} ${name}`).toEqual(new Set([ms]));
+        expect(new Set(c?.seq.map((s) => s[0])).size, `${slot} ${name}`).toBe(frames); // every frame is shown
+        expect(1000 / ms, `${slot} ${name}`).toBeGreaterThanOrEqual(12);
+      }
+      const cloud = anim.slots[slot]?.clips['stink-puff-cloud'];
+      expect([cloud?.frames, cloud?.startMs, new Set(cloud?.seq.map((s) => s[1]))], `${slot} cloud`).toEqual([10, 0, new Set([83])]);
     }
   });
-  it('the other dragons and dragon 01\'s other clips are exactly as before', async () => {
+  it('every other dragon and every other clip is exactly as before', async () => {
     const { createHash } = await import('node:crypto');
     const rest = structuredClone(anim);
-    for (const k of ['placed', 'cheer', 'sit-down', 'stink-puff', 'stink-puff-cloud']) delete rest.slots['01']?.clips[k];
-    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('896219b5df9faeddae57b395ba4ec6f8b32e8628c7d7a1d9ed1b07dce6d3e71d');
+    for (const k of ['01', '02', '04', '05']) for (const n of ['placed', 'sit-down', 'stink-puff', 'stink-puff-cloud']) delete rest.slots[k]?.clips[n];
+    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('1c37181ba95cbbcb0b8c5d1757fd8d46a0f0cc6ce5e131fd64ac5f3036260517');
   });
 });
 

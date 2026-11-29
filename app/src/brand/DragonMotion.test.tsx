@@ -86,7 +86,7 @@ describe('<Dragon> at rest: one frame that CSS moves', () => {
 
 describe('<Dragon> in a move: frames blended over the resting dragon', () => {
   it('a placed dragon fades its clip in over the resting frame, plays it on the ticker, fades out and lets the ticker go', async () => {
-    const { animator, clock } = await readyAnimator(3);
+    const { animator, clock } = await readyAnimator(5);
     let tick: (() => void) | undefined;
     const subscribe = animator.subscribe;
     animator.subscribe = (fn) => {
@@ -94,9 +94,9 @@ describe('<Dragon> in a move: frames blended over the resting dragon', () => {
       return subscribe(fn);
     };
     const host = document.createElement('div');
-    await act(() => render(<Dragon slot={3} state="idle" animator={animator} />, host));
+    await act(() => render(<Dragon slot={5} state="idle" animator={animator} />, host));
     clock.t = performance.now();
-    await act(() => render(<Dragon slot={3} state="placed" animator={animator} />, host));
+    await act(() => render(<Dragon slot={5} state="placed" animator={animator} />, host));
     const step = async (ms: number) => {
       clock.t += ms;
       await act(() => tick?.());

@@ -213,12 +213,12 @@ describe('a resting dragon is one frame, moved by CSS', () => {
 describe('a move blends over the resting dragon', () => {
   it('a one-time clip fades in over 90 ms, plays, holds its last frame while it fades out, then the dragon rests', async () => {
     const t = await loaded();
-    await t.a.want(3, 'placed');
-    const ms = anim.slots['04']?.clips.placed?.ms ?? 0; // the clip's own length: 10 frames of 62 ms
+    await t.a.want(5, 'placed');
+    const ms = anim.slots['06']?.clips.placed?.ms ?? 0; // the clip's own length: 10 frames of 62 ms
     expect(ms).toBe(620);
     const at = (dt: number) => {
       t.clock.t = 1000 + dt;
-      return t.a.view(3, 'placed', 1000, 0);
+      return t.a.view(5, 'placed', 1000, 0);
     };
     expect(at(0)).toMatchObject({ clip: 'placed', live: true, mix: 0 });
     expect(at(45)?.mix).toBeCloseTo(0.5);
