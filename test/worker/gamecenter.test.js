@@ -4,6 +4,7 @@ import { claimPlatformRoute } from '../../src/worker/identity.js';
 import {
   GC_BUNDLE_ID, GameCenterError, gcIdentityHash, isAppleKeyUrl, signedPayload, spkiFromCertificate, verifyGameCenterIdentity,
 } from '../../src/worker/gamecenter.js';
+import { leafFor, testAuthority } from './gc-test-pki.js';
 
 const BASE = 'https://example.com/api/v1';
 let keyCount = 0;
@@ -15,18 +16,17 @@ const der = (tag, ...parts) => {
   return Uint8Array.from([tag, ...len, ...body]);
 };
 const b64 = (bytes) => btoa(String.fromCharCode(...bytes));
-const fakeCert = (spki) => der(0x30, der(0x30,
-  der(0xa0, der(0x02, Uint8Array.of(2))), der(0x02, Uint8Array.of(1)), der(0x30), der(0x30), der(0x30), der(0x30), spki));
 
 async function makeSigner(hash = 'SHA-256') {
   const pair = await crypto.subtle.generateKey(
     { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: Uint8Array.of(1, 0, 1), hash }, true, ['sign', 'verify']);
-  const spki = new Uint8Array(await crypto.subtle.exportKey('spki', pair.publicKey));
-  const cert = fakeCert(spki);
+  const authority = await testAuthority();
+  const cert = await leafFor(authority, pair);
   keyCount += 1;
   const KEY_URL = `https://static.gc.apple.com/public-key/gc-test-${keyCount}.cer`; // the Worker caches certificates by URL
   return {
     fetchCert: async () => cert,
+    trust: authority.trust,
     async identity(playerId, { now = Date.now(), bundleId = GC_BUNDLE_ID, tamper = false } = {}) {
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const data = signedPayload(playerId, bundleId, now, salt);
@@ -60,7 +60,7 @@ const playerOf = async (d) => (await env.DB.prepare('select player_id from devic
 async function claim(d, identity, signer) {
   const res = await claimPlatformRoute(
     new Request(`${BASE}/link/platform`, { method: 'POST', headers: { ...auth(d), 'Content-Type': 'application/json' }, body: JSON.stringify(identity) }),
-    env, Date.now(), { fetchCert: signer.fetchCert });
+    env, Date.now(), { fetchCert: signer.fetchCert, trust: signer.trust });
   return { status: res.status, body: await res.json() };
 }
 const rowsFor = async (id) => (await env.DB.prepare('select player_id from platform_identities where id_hash = ?').bind(await gcIdentityHash(id)).all()).results;
@@ -74,7 +74,7 @@ describe('Game Center signature check', () => {
   it('accepts Apple-style signatures (SHA-256 and SHA-1) and hashes the verified id', async () => {
     for (const hash of ['SHA-256', 'SHA-1']) {
       const signer = await makeSigner(hash);
-      const got = await verifyGameCenterIdentity(await signer.identity('T:abc'), { fetchCert: signer.fetchCert });
+      const got = await verifyGameCenterIdentity(await signer.identity('T:abc'), { fetchCert: signer.fetchCert, trust: signer.trust });
       expect(got).toBe(await gcIdentityHash('T:abc'));
       expect(got).toMatch(/^[0-9a-f]{64}$/);
     }
@@ -84,7 +84,7 @@ describe('Game Center signature check', () => {
     const signer = await makeSigner();
     const good = await signer.identity('T:abc');
     const code = async (input, opts = {}) => {
-      try { await verifyGameCenterIdentity(input, { fetchCert: signer.fetchCert, ...opts }); return 'ok'; } catch (e) { return e instanceof GameCenterError ? e.code : 'other'; }
+      try { await verifyGameCenterIdentity(input, { fetchCert: signer.fetchCert, trust: signer.trust, ...opts }); return 'ok'; } catch (e) { return e instanceof GameCenterError ? e.code : 'other'; }
     };
     expect(await code({ ...good, playerId: 'T:victim' })).toBe('bad_signature');
     expect(await code(good, { bundleId: 'com.example.other' })).toBe('bad_signature');
