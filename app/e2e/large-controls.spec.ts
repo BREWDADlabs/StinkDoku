@@ -8,7 +8,9 @@ test.use({ serviceWorkers: 'block' });
 // Large Text on every shape the apps run on (duoKit.ts SHAPES: the small phones, an iPad both ways and the iPhone Duo in
 // its three postures, with their safe areas): every control on the play screen is wholly on the screen, not cut off by a
 // box that scrolls and not under anything, with nothing scrolled first. A long sentence may scroll inside the hint or the
-// coach; Mark it for me, Got it, the coach's links, Forfeit and the tools never do, and are never put away.
+// coach; Mark it for me, Got it, the coach's links, Forfeit and the tools never do. Where the room under the board is too
+// short for the hint (a small Android phone with its bars, the Duo cover with no margins), the hint lies over the tools
+// as it does at the normal text size: the tools are put away while it is open and come back with Got it.
 
 /** Level 200 is a 9x9 board, the one that leaves the least room under it. */
 const NINE = 200;
@@ -16,9 +18,10 @@ const LONGEST_HINT = [...HINT_WORST].sort((a, b) => b.text.length - a.text.lengt
 const LONGEST_COACH = [...COACH_WORST].sort((a, b) => b.text.length - a.text.length)[0] as { key: string; text: string };
 
 /** What is wrong with the play screen now (an empty list when every control is wholly in view), and which of `names` is not shown at all. */
-async function trouble(page: Page, p: Posture, before: Awaited<ReturnType<typeof boardBox>>, names: string[], things: string[]): Promise<string[]> {
+async function trouble(page: Page, p: Posture, before: Awaited<ReturnType<typeof boardBox>>, names: string[], things: string[], toolsMayStepAside = false): Promise<string[]> {
   const out = fitProblems(await lookAt(page, p, before, things));
   for (const name of names) if (!(await page.getByRole('button', { name, exact: true }).isVisible())) out.push(`${name} is not shown`);
+  if (toolsMayStepAside && (await page.locator('.screen-play[data-hint-over]').count()) > 0) return [...new Set(out)];
   const tools = page.locator('.toolbar .tool');
   for (const tool of await tools.all()) if (!(await tool.isVisible())) out.push(`the tool ${(await tool.getAttribute('aria-label')) ?? (await tool.textContent())?.trim()} is not shown`);
   return [...new Set(out)];
@@ -56,11 +59,15 @@ for (const shape of SHAPES) {
       await expect(page.locator('.hint-panel')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Mark it for me' })).toHaveCount(1);
       await page.waitForTimeout(500);
-      const found = (await trouble(page, p, before, ['Mark it for me', 'Got it'], HINT)).map((w) => `as the game writes it: ${w}`);
+      const found = (await trouble(page, p, before, ['Mark it for me', 'Got it'], HINT, true)).map((w) => `as the game writes it: ${w}`);
       await page.locator('.hint-text').evaluate((el, text) => void (el.textContent = text), LONGEST_HINT.text);
       await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
-      found.push(...(await trouble(page, p, before, ['Mark it for me', 'Got it'], HINT)).map((w) => `${LONGEST_HINT.key} (${LONGEST_HINT.text.length} characters): ${w}`));
+      found.push(...(await trouble(page, p, before, ['Mark it for me', 'Got it'], HINT, true)).map((w) => `${LONGEST_HINT.key} (${LONGEST_HINT.text.length} characters): ${w}`));
       expect(found, 'the open hint at Large Text').toEqual([]);
+      // Got it closes the hint, and every tool is back on the screen.
+      await page.getByRole('button', { name: 'Got it', exact: true }).click();
+      await expect(page.locator('.hint-panel')).toHaveCount(0);
+      expect(await trouble(page, p, before, [], ['.toolbar']), 'the tools after Got it').toEqual([]);
     });
 
     test('Tutorial 1: Skip the tips, Played before? Link a device and the tools all show, with a short and the longest tip', async ({ page }) => {

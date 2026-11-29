@@ -46,6 +46,7 @@ export const PLAIN_POSTURES: Posture[] = [...PLAIN, ...PLAIN.map((p) => ({ ...p,
 export const SHAPES: Posture[] = [
   { name: '320x568', w: 320, h: 568, inset: { top: 0, right: 0, bottom: 0, left: 0 } },
   { name: '360x640', w: 360, h: 640, inset: { top: 24, right: 0, bottom: 0, left: 0 } },
+  { name: '360x640 with Android bars', w: 360, h: 640, inset: { top: 24, right: 0, bottom: 48, left: 0 } }, // a status bar and a 3-button bar
   { name: '360x740', w: 360, h: 740, inset: { top: 24, right: 0, bottom: 0, left: 0 } },
   { name: '375x667', w: 375, h: 667, inset: { top: 20, right: 0, bottom: 0, left: 0 } },
   { name: '393x852', w: 393, h: 852, inset: { top: 62, right: 0, bottom: 34, left: 0 } },
@@ -53,6 +54,7 @@ export const SHAPES: Posture[] = [
   { name: 'iPad upright 768x1024', w: 768, h: 1024, inset: { top: 24, right: 0, bottom: 20, left: 0 } },
   { name: 'iPad on its side 1024x768', w: 1024, h: 768, inset: { top: 24, right: 0, bottom: 20, left: 0 } },
   { name: 'Duo outer 466x678', w: 466, h: 678, inset: { top: 0, right: 84, bottom: 34, left: 0 } },
+  { name: 'Duo outer 466x678, no safe areas', w: 466, h: 678, inset: { top: 0, right: 0, bottom: 0, left: 0 } }, // a web player at that size
   { name: 'Duo inner upright 669x951', w: 669, h: 951, inset: { top: 82, right: 0, bottom: 34, left: 0 } },
   { name: 'Duo inner on its side 951x669', w: 951, h: 669, inset: { top: 24, right: 0, bottom: 20, left: 0 } },
 ];
