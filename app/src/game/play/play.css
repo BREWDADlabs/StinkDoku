@@ -319,4 +319,21 @@ body:has([data-screen='play']) .toast-host { bottom: calc(max(env(safe-area-inse
   [data-text='large'] .screen-play:not([data-coached]) .hint-panel .hint-actions { flex: none; }
   [data-text='large'] .screen-play:not([data-coached]) .hint-panel .hint-text { flex: 0 1 auto; min-height: 1.3em; margin-bottom: var(--s1); overflow-y: auto; overscroll-behavior: contain; }
   [data-text='large'] .screen-play:not([data-coached]):has(.hint-panel) .toolbar { visibility: visible; }
+  /* Too short for that (a small Android phone with its bars, the Duo cover with no margins; HintPanel.tsx measures it):
+     the hint lies over the tools, as at the normal text size, from under the board down to the bottom. The buttons stay
+     whole, only the sentence scrolls, and the tools come back with Got it. */
+  [data-text='large'] .screen-play:not([data-coached])[data-hint-over] .hint-panel {
+    position: fixed; z-index: 6;
+    left: max(var(--gutter), max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)));
+    right: max(var(--gutter), max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)));
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + var(--s1));
+    max-height: var(--hint-room, 50vh); margin: 0; box-shadow: var(--shadow-2, 0 4px 16px rgb(0 0 0 / 0.18));
+  }
+  [data-text='large'] .screen-play:not([data-coached])[data-hint-over]:has(.hint-panel) .toolbar { visibility: hidden; }
+}
+/* Large Text in a head-to-head match on a narrow phone held upright: the match bar takes three rows (the other player's
+   name; their dragons and puffs; Forfeit). The rows sit closer together so that on a small Android phone with its bars
+   Forfeit is still wholly on the screen. */
+@media (max-width: 639.98px) and (orientation: portrait) {
+  [data-text='large'] .screen-play > .h2h-bar { padding-top: var(--s1); row-gap: 2px; }
 }
