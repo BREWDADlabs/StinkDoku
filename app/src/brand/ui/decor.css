@@ -1,0 +1,23 @@
+/* Page decorations: the meadow ground behind every screen, and a painted leaf in two corners of Home and
+   Levels. Both are worn only under html[data-pics~='ground'|'leaf'] (brand/ui/pictures.ts), so a picture that fails leaves the
+   plain page color. Both sit behind the content, take no tap and are quiet: the ground is a low-contrast texture laid at
+   partial opacity so the page keeps its color, and the leaf is small. */
+html[data-pics~='ground'] body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url(/art/ui/decor/ground-light.webp) 0 0 / 128px 128px; opacity: 0.55;
+}
+html.dark[data-pics~='ground'] body::before { background-image: url(/art/ui/decor/ground-dark.webp); opacity: 0.4; }
+
+/* Corner leaves: one shape, the second turned half way round, in the top left and bottom right of the page. */
+html[data-pics~='leaf'] :is(.screen-home, .screen-levels)::before,
+html[data-pics~='leaf'] :is(.screen-home, .screen-levels)::after {
+  content: ""; position: fixed; z-index: -1; width: 4.5rem; height: 4.5rem; pointer-events: none;
+  background: url(/art/ui/decor/leaf-corner.webp) center / contain no-repeat; opacity: 0.9;
+}
+html[data-pics~='leaf'] :is(.screen-home, .screen-levels)::before { left: -0.75rem; top: -0.5rem; }
+html[data-pics~='leaf'] :is(.screen-home, .screen-levels)::after { right: -0.75rem; bottom: -0.5rem; transform: rotate(180deg); }
+/* At night the leaf is darkened so it does not glow. */
+html.dark[data-pics~='leaf'] :is(.screen-home, .screen-levels)::before,
+html.dark[data-pics~='leaf'] :is(.screen-home, .screen-levels)::after { filter: brightness(0.55); }
+/* The page color stays on <html>; <body> must not paint over the layers behind the content. */
+html[data-pics~='ground'] body, html[data-pics~='leaf'] body { background: transparent; }

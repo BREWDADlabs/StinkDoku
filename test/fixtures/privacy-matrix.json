@@ -1,0 +1,119 @@
+{
+  "about": "Friends Live privacy matrix (plan section 3, docs/FRIENDS_PROTOCOL.md section 5): what friend A can learn about B. Enforced by visibleTo(viewer, subject). Loaded by server and client tests; do not restate these rules anywhere else.",
+  "columns": {
+    "visible": "B has show_online = 1",
+    "hidden": "B has show_online = 0 (the default)"
+  },
+  "rows": [
+    {
+      "id": "list-state",
+      "what": "Friends list `state` of B",
+      "kind": "response",
+      "visible": {
+        "connected": "online",
+        "inMatch": "match",
+        "offline": null
+      },
+      "hidden": {
+        "connected": null,
+        "inMatch": null,
+        "offline": null
+      },
+      "sameShape": true
+    },
+    {
+      "id": "challenge-response",
+      "what": "POST /h2h/challenge response body",
+      "kind": "response",
+      "visible": {
+        "status": 200,
+        "bodyKeys": [
+          "roomCode"
+        ]
+      },
+      "hidden": {
+        "status": 200,
+        "bodyKeys": [
+          "roomCode"
+        ]
+      },
+      "byteIdentical": true
+    },
+    {
+      "id": "response-timing",
+      "what": "When the hub push runs relative to the response",
+      "kind": "timing",
+      "visible": {
+        "push": "ctx.waitUntil"
+      },
+      "hidden": {
+        "push": "ctx.waitUntil"
+      },
+      "byteIdentical": true
+    },
+    {
+      "id": "shown-event",
+      "what": "`invite_status` with status `shown` (B's app displayed the pop-up) sent to A",
+      "kind": "event",
+      "visible": {
+        "relayed": true
+      },
+      "hidden": {
+        "relayed": false
+      }
+    },
+    {
+      "id": "deferred-event",
+      "what": "`invite_status` with status `deferred` (B is in a match or a Daily Race) sent to A",
+      "kind": "event",
+      "visible": {
+        "relayed": true
+      },
+      "hidden": {
+        "relayed": false
+      }
+    },
+    {
+      "id": "declined-event",
+      "what": "`invite_status` with status `declined` (B said not now) sent to A",
+      "kind": "event",
+      "visible": {
+        "relayed": true
+      },
+      "hidden": {
+        "relayed": false,
+        "challengerSees": "expired at expires_at"
+      }
+    },
+    {
+      "id": "accepted",
+      "what": "B accepts",
+      "kind": "event",
+      "visible": {
+        "relayed": true,
+        "roomGetsSecondPlayer": true
+      },
+      "hidden": {
+        "relayed": true,
+        "roomGetsSecondPlayer": true
+      },
+      "byteIdentical": true
+    },
+    {
+      "id": "challenges-off",
+      "what": "B has allow_challenges = 0",
+      "kind": "response",
+      "visible": {
+        "challengeable": false,
+        "challengeStatus": 403,
+        "challengeError": "challenges_off"
+      },
+      "hidden": {
+        "challengeable": false,
+        "challengeStatus": 403,
+        "challengeError": "challenges_off"
+      },
+      "byteIdentical": true
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+/* The board. Area borders are part of each square (no overlay): a real border on every side that meets another
+   area, plus a small corner block (i.rc).
+   Look: a carved dark-green tray drawn in CSS. The grid sits inside it, --tray in from the outline. The tray is one
+   class (.board-frame) so a skin can replace only its background. Two leaf sprigs (one shape, mirrored) sit on
+   opposite corners. */
+.board-frame {
+  --tray: clamp(6px, 2.4vw, 14px);
+  --grid-r: max(4px, calc(var(--r-lg) - var(--tray) - 4px));
+  --region: 1px;
+  position: relative;
+  box-sizing: border-box;
+  background: linear-gradient(145deg, var(--tray-hi), var(--tray-mid) 40%, var(--tray-lo));
+  border: 4px solid var(--outline);
+  box-shadow: inset 0 3px 0 var(--tray-shine), inset 0 -3px 0 rgb(0 0 0 / 18%), 0 4px 0 var(--tray-ledge), 0 10px 18px var(--board-glow);
+  border-radius: var(--r-lg);
+  width: var(--col, 100%);
+  max-width: 100%;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1;
+  touch-action: manipulation;
+}
+.dark .board-frame { --region: 2px; }
+@media (min-width: 700px) { .board-frame { --region: 2px; } .dark .board-frame { --region: 3px; } }
+.board-frame::before, .board-frame::after {
+  content: ""; position: absolute; z-index: 3; width: var(--leaf-size); height: var(--leaf-size); pointer-events: none;
+  --leaf-size: clamp(26px, 9.5vw, 48px);
+  background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cpath%20d='M36%2036C15%2035%203%2021%203%203C21%203%2035%2015%2036%2036Z'%20fill='%235fa57f'%20stroke='%23173b37'%20stroke-width='2.6'%20stroke-linejoin='round'/%3E%3Cpath%20d='M32%2032C24%2024%2016%2016%208%208'%20fill='none'%20stroke='%23173b37'%20stroke-width='1.8'%20stroke-linecap='round'%20opacity='.55'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.board-frame::before { left: calc(var(--leaf-size) * -0.44); top: calc(var(--leaf-size) * -0.44); }
+.board-frame::after { right: calc(var(--leaf-size) * -0.44); bottom: calc(var(--leaf-size) * -0.44); transform: rotate(180deg); }
+.dark .board-frame::before, .dark .board-frame::after {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2040%2040'%3E%3Cpath%20d='M36%2036C15%2035%203%2021%203%203C21%203%2035%2015%2036%2036Z'%20fill='%233e7d5c'%20stroke='%230a1a17'%20stroke-width='2.6'%20stroke-linejoin='round'/%3E%3Cpath%20d='M32%2032C24%2024%2016%2016%208%208'%20fill='none'%20stroke='%23fec86d'%20stroke-width='1.6'%20stroke-linecap='round'%20opacity='.5'/%3E%3C/svg%3E");
+}
+/* The layers over the grid line up with it, inside the tray; each clips itself (the frame cannot: the leaves hang over its edge). */
+.board, .rv-whole, .board-frame > .win-frame { inset: var(--tray); border-radius: var(--grid-r); }
+.win-fx { overflow: hidden; border-radius: calc(var(--r-lg) - 4px); }
+/* The grid: its 1px gaps are the grid lines; an area border is 1px on each side of a gap, so 3px of --region-line in all
+   (light). The outer edge gets the same 3px from the box shadow. In the dark the amber rim light sits outside that. */
+.board { display: grid; position: absolute; gap: 1px; overflow: hidden; background: var(--grid-line); box-shadow: 0 0 0 2px var(--region-line), 0 0 0 3.5px var(--tray-rim); user-select: none; -webkit-user-select: none; touch-action: none; grid-template-columns: minmax(0, 1fr); }
+.dark .board { box-shadow: 0 0 0 1.5px var(--tray-rim), 0 0 10px rgb(254 200 109 / 22%); }
+.board-row { display: grid; grid-template-rows: minmax(0, 1fr); gap: 1px; min-width: 0; min-height: 0; }
+
+.tile {
+  padding: 0; border: 0; min-width: 0; min-height: 0; position: relative;
+  display: grid; place-items: center;
+  background: var(--cell); color: #52796f; overflow: hidden;
+  transition: filter 90ms ease-out, box-shadow 90ms ease-out, transform 0.1s; touch-action: none;
+}
+/* Pressed: darker with an inner shadow, 90 ms (no transition with reduced motion, below). */
+.tile:active { filter: brightness(0.9); box-shadow: inset 0 3px 7px rgba(23, 59, 55, 0.32); }
+/* The area border (sides that meet another area) and, inside it, the tile's soft top highlight and faint bottom shade.
+   A placed dragon stands on a soft round shadow (its nest). Only gradients: nothing here can blur at any board size. */
+.tile::before {
+  content: ""; pointer-events: none; position: absolute; inset: 0; border: 0 solid var(--region-line); border-width: var(--bw, 0);
+  background: linear-gradient(to bottom, var(--tile-shine) 0 2px, transparent 2px), linear-gradient(to bottom, rgb(255 255 255 / 0%) 70%, var(--tile-shade));
+}
+.tile.success::before {
+  background: linear-gradient(to bottom, var(--tile-shine) 0 2px, transparent 2px), radial-gradient(closest-side, var(--nest), transparent) 50% 90% / 66% 20% no-repeat, linear-gradient(to bottom, rgb(255 255 255 / 0%) 70%, var(--tile-shade));
+}
+.tile.win-gone::before { background: none; }
+.tile .rc { position: absolute; width: var(--region); height: var(--region); background: var(--region-line); pointer-events: none; }
+.rc.tl { left: 0; top: 0; } .rc.tr { right: 0; top: 0; } .rc.bl { left: 0; bottom: 0; } .rc.br { right: 0; bottom: 0; }
+.tile:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 1; }
+.tile .cross { position: absolute; inset: 14%; pointer-events: none; background: url(/art/marks/claw-dark.svg) center / contain no-repeat; }
+/* The soft shadow under a placed dragon is drawn on each picture of it (the still, the resting pair, a playing move, the
+   puff cloud, the sleeper's z) and not on the dragon box. A filter on the box made the browser redo the whole dragon on
+   every frame of its breathing; on the picture that moves, it is done once and only moved. */
+.tile .dragon { width: 100%; height: 100%; max-width: 96px; position: relative; }
+.tile .dragon > :is(img, .rest, .clip, .cloud), .tile .dragon .z { filter: drop-shadow(0 2px 1px rgba(18, 58, 43, 0.16)); }
+.tile.success { animation: successpulse 0.4s ease-out; }
+.tile.pop .dragon { animation: popin 0.23s cubic-bezier(0.15, 1.75, 0.3, 1); }
+.tile.blocked::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(23, 59, 55, 0.34); pointer-events: none; }
+.tile.hinted { animation: hintglow 1.2s ease-in-out 3; }
+/* The coach's square stays lit until the player acts on it (a hint pulses three times). */
+.screen-play:has(> .coach) .tile.hinted { animation-iteration-count: infinite; }
+/* The hint: a thick cream ring with a thin orange line round it, inside the square. A ring only: no glow, no box.
+   A faint dark hairline outside the orange keeps it readable on the palest areas. */
+.tile.hinted::after { content: ""; position: absolute; inset: 11%; left: 11%; top: 11%; width: auto; aspect-ratio: auto; transform: none; background: none; border: 4px solid var(--hint-ring); border-radius: 24%; box-shadow: 0 0 0 2px var(--hint-line), inset 0 0 0 1.5px var(--hint-line), 0 0 0 3px rgb(23 59 55 / 45%); pointer-events: none; }
+/* A square to scratch out, not to place a dragon on: a red dashed ring with a red X made of two claw slashes. */
+.tile.hinted.hint-scratch::after { border-width: 2.5px; border-style: dashed; border-color: #e0262b; box-shadow: 0 0 0 2.5px #fff; background: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M3%204%20C9%208%2015%2013%2021%2020%20C14%2015.5%208.5%2011%203%204%20Z'%20fill='%23e0262b'%20stroke='%236e0d10'%20stroke-width='.9'%20stroke-linejoin='round'/%3E%3Cpath%20d='M21%204%20C15%208%209%2013%203%2020%20C10%2015.5%2015.5%2011%2021%204%20Z'%20fill='%23e0262b'%20stroke='%236e0d10'%20stroke-width='.9'%20stroke-linejoin='round'/%3E%3Cpath%20d='M2.2%207.5%20L4.6%206.2%20M19.4%2017.8%20L21.8%2016.5%20M21.8%207.5%20L19.4%206.2%20M4.6%2017.8%20L2.2%2016.5'%20stroke='%23e0262b'%20stroke-width='1.4'%20stroke-linecap='round'/%3E%3C/svg%3E") center / 62% no-repeat; }
+@keyframes popin { from { transform: scale(0.15) rotate(-18deg); } to { transform: scale(1) rotate(0); } }
+@keyframes successpulse { 50% { filter: brightness(1.12); } }
+@keyframes hintglow { 50% { filter: brightness(1.18); } }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .tile, :root:not([data-motion='full']) .tile .dragon { animation: none; transition: none; }
+}
+[data-motion='reduce'] .tile, [data-motion='reduce'] .tile .dragon { animation: none; transition: none; }
+/* A covered board (paused, or held for a friend's challenge) and a board under a sheet keep still: the dragons stop breathing. */
+.board-wrap[inert] .dragon :is(.rest, .z), body:has(.sheet-backdrop) .board .dragon :is(.rest, .z) { animation-play-state: paused; }
+.board-wrap[inert] .tile.hinted, body:has(.sheet-backdrop) .tile.hinted, [data-away] .tile.hinted, :root[data-still] .tile.hinted { animation-play-state: paused; }
+
+/* Color-blind patterns (Settings): each colored area also gets its own texture. */
+.board.patterns .tile.p0 { background-image: radial-gradient(circle, transparent 2px, rgba(30, 50, 50, 0.3) 2.5px 3.5px, transparent 4px); background-size: 12px 12px; }
+.board.patterns .tile.p1 { background-image: repeating-linear-gradient(45deg, rgba(30, 50, 50, 0.26) 0 2px, transparent 2px 7px); }
+.board.patterns .tile.p2 { background-image: radial-gradient(rgba(30, 50, 50, 0.3) 1.5px, transparent 2px); background-size: 7px 7px; }
+.board.patterns .tile.p3 { background-image: repeating-linear-gradient(0deg, rgba(30, 50, 50, 0.26) 0 2px, transparent 2px 7px); }
+.board.patterns .tile.p4 { background-image: repeating-linear-gradient(90deg, rgba(30, 50, 50, 0.26) 0 2px, transparent 2px 7px); }
+.board.patterns .tile.p5 { background-image: repeating-linear-gradient(45deg, rgba(30, 50, 50, 0.22) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(30, 50, 50, 0.22) 0 2px, transparent 2px 7px); }
+.board.patterns .tile.p6 { background-image: repeating-linear-gradient(-45deg, rgba(30, 50, 50, 0.26) 0 2px, transparent 2px 7px); }
+.board.patterns .tile.p7 { background-image: conic-gradient(rgba(30, 50, 50, 0.2) 25%, transparent 0 50%, rgba(30, 50, 50, 0.2) 0 75%, transparent 0); background-size: 10px 10px; }
+.board.patterns .tile.p8 { background-image: radial-gradient(rgba(30, 50, 50, 0.3) 3px, transparent 3.5px); background-size: 14px 14px; }
+
+/* Notches and home bars are cleared once, by padding on #app (brand/tokens.css), so no screen has to repeat it. */
+.tile.swipe { box-shadow: inset 0 0 0 2px rgba(23, 59, 55, 0.2); }
+.tile.pulse { animation: linepulse 240ms ease-out; }
+@keyframes linepulse { 40% { filter: brightness(1.22); } }
+.puff-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; transform: scale(1.2); transform-origin: 50% 97%; }
+.puff-fx .anim { position: absolute; inset: 0; background-repeat: no-repeat; }
+.puff-fx .anim.cloud { opacity: 0.85; transform: scale(1.35); }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .tile.pulse, :root:not([data-motion='full']) .puff-fx { animation: none; display: none; }
+}
+[data-motion='reduce'] .tile.pulse, [data-motion='reduce'] .puff-fx { animation: none; display: none; }
+/* A hint softly lights the rows, columns and areas that matter; the key squares glow (see .hinted). */
+.tile.hint-soft { box-shadow: inset 0 0 0 3px rgba(135, 80, 25, 0.85); }
+.dark .tile.hint-soft { box-shadow: inset 0 0 0 3px rgba(255, 221, 139, 0.85); }
+/* A chain hint's dead end (the row, column or area left with no place): the same outline over a warm wash on the whole
+   square. The wash is an inset shadow, so it lies over the area color and its color-blind texture, under the marks. */
+.tile.hint-dead { box-shadow: inset 0 0 0 3px rgb(135 80 25 / 92%), inset 0 0 0 100vmax rgb(255 157 60 / 34%); }
+.dark .tile.hint-dead { box-shadow: inset 0 0 0 3px rgb(255 221 139 / 95%), inset 0 0 0 100vmax rgb(254 200 109 / 30%); }
+/* A chain hint's imagined dragons: the area's own dragon, still and see-through, in a dashed ring, with a number badge
+   (1, 2, 3 in the order they are forced). The supposed square keeps the hint ring and gets a stronger dragon and a "?". */
+.tile .ghost { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none; animation: ghostin 150ms ease-out; }
+.tile .ghost img { width: 100%; height: 100%; max-width: 96px; object-fit: contain; opacity: 0.45; }
+.tile .ghost::before { content: ""; position: absolute; inset: 6%; border: 2px dashed var(--outline); border-radius: 24%; }
+.tile .ghost b { position: absolute; right: 3%; top: 3%; box-sizing: border-box; min-width: 1.3em; height: 1.3em; display: grid; place-items: center; border-radius: 999px; background: #173b37; color: #fff7e3; box-shadow: 0 0 0 1.5px #fff7e3; font-size: clamp(10px, 2.9vw, 14px); font-weight: 900; line-height: 1; }
+.tile .ghost.ghost-if img { opacity: 0.62; }
+.tile .ghost.ghost-if::before { content: none; }
+.tile .ghost.ghost-if b { background: var(--hint-line); color: #173b37; box-shadow: 0 0 0 1.5px #173b37; }
+.dark .tile .ghost::before { border-color: #fff2cf; }
+@keyframes ghostin { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .tile .ghost { animation: none; } }
+[data-motion='reduce'] .tile .ghost { animation: none; }
+
+/* Picture reveal: the grid again, laid over the board, each slot a card that turns from the tile to its slice of the picture. */
+.reveal-layer { position: absolute; z-index: 4; box-shadow: none; width: auto; height: auto; background: transparent; pointer-events: none; grid-template-columns: minmax(0, 1fr); }
+.reveal-layer * { animation: none !important; }
+.rv-slot { position: relative; perspective: 720px; min-width: 0; min-height: 0; }
+.rv-card { position: absolute; inset: 0; transform-style: preserve-3d; transition-property: transform; transition-timing-function: cubic-bezier(0.35, 0.1, 0.25, 1); }
+.reveal-layer.go .rv-card { transform: rotateY(180deg); }
+.rv-front, .rv-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.rv-front > .tile { width: 100%; height: 100%; pointer-events: none; }
+.rv-back { inset: -1px; transform: rotateY(180deg); background-repeat: no-repeat; background-color: #244840; }
+.rv-whole { position: absolute; z-index: 5; background-repeat: no-repeat; opacity: 0; pointer-events: none; }
+.rv-whole.on { opacity: 1; }
+.rv-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.reveal-bar { display: flex; gap: var(--s3); justify-content: center; margin-top: var(--s3); }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .rv-card { transition-duration: 0ms !important; } }
+[data-motion='reduce'] .rv-card { transition-duration: 0ms !important; }
+.win-fx { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+.win-fx .anim-layer { position: absolute; left: 0; top: 0; background-repeat: no-repeat; filter: drop-shadow(0 3px 2px rgba(18, 58, 43, 0.22)); }
+.tile.win-gone .dragon, .tile.win-gone img { visibility: hidden; }
+
+/* Dark mode: light claw marks, a light blocked dot and light textures on the deep region colors. */
+.dark .tile .cross { background-image: url(/art/marks/claw-light.svg); }
+.dark .tile.blocked::after { background: rgba(255, 242, 207, 0.4); }
+.dark .tile:active { filter: brightness(1.18); box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.4); }
+.dark .tile.swipe { box-shadow: inset 0 0 0 2px rgba(255, 242, 207, 0.32); }
+.dark .board.patterns .tile.p0 { background-image: radial-gradient(circle, transparent 2px, rgba(255, 242, 207, 0.22) 2.5px 3.5px, transparent 4px); background-size: 12px 12px; }
+.dark .board.patterns .tile.p1 { background-image: repeating-linear-gradient(45deg, rgba(255, 242, 207, 0.2) 0 2px, transparent 2px 7px); }
+.dark .board.patterns .tile.p2 { background-image: radial-gradient(rgba(255, 242, 207, 0.22) 1.5px, transparent 2px); background-size: 7px 7px; }
+.dark .board.patterns .tile.p3 { background-image: repeating-linear-gradient(0deg, rgba(255, 242, 207, 0.2) 0 2px, transparent 2px 7px); }
+.dark .board.patterns .tile.p4 { background-image: repeating-linear-gradient(90deg, rgba(255, 242, 207, 0.2) 0 2px, transparent 2px 7px); }
+.dark .board.patterns .tile.p5 { background-image: repeating-linear-gradient(45deg, rgba(255, 242, 207, 0.17) 0 2px, transparent 2px 7px), repeating-linear-gradient(-45deg, rgba(255, 242, 207, 0.17) 0 2px, transparent 2px 7px); }
+.dark .board.patterns .tile.p6 { background-image: repeating-linear-gradient(-45deg, rgba(255, 242, 207, 0.2) 0 2px, transparent 2px 7px); }
+.dark .board.patterns .tile.p7 { background-image: conic-gradient(rgba(255, 242, 207, 0.15) 25%, transparent 0 50%, rgba(255, 242, 207, 0.15) 0 75%, transparent 0); background-size: 10px 10px; }
+.dark .board.patterns .tile.p8 { background-image: radial-gradient(rgba(255, 242, 207, 0.22) 3px, transparent 3.5px); background-size: 14px 14px; }

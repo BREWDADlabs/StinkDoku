@@ -1,0 +1,119 @@
+apply plugin: 'com.android.application'
+
+// versionName and versionCode come from package.json (`version` and `build`), so the web build, iOS and Android
+// always carry the same numbers. Gradle ships no JSON parser; use Groovy's JsonSlurper.
+def pj = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def appVersionName = pj.version
+def appVersionCode = (pj.build ?: 1) as int
+
+// Release (Play upload) signing. The keystore and its passwords live OUTSIDE the
+// repo, in a properties file with storeFile / storePassword / keyAlias / keyPassword.
+// Path: Gradle property `stinkdokuUploadProperties` (e.g. in ~/.gradle/gradle.properties),
+// else env STINKDOKU_UPLOAD_PROPERTIES, else ~/keystores/stinkdoku-upload.properties.
+// If the file is missing, debug builds still work; release tasks fail with a clear message.
+def uploadPropsPath = project.findProperty('stinkdokuUploadProperties') ?:
+        System.getenv('STINKDOKU_UPLOAD_PROPERTIES') ?:
+        "${System.getProperty('user.home')}/keystores/stinkdoku-upload.properties"
+def uploadPropsFile = file(uploadPropsPath)
+def uploadProps = new Properties()
+if (uploadPropsFile.isFile()) {
+    uploadPropsFile.withInputStream { uploadProps.load(it) }
+}
+def hasUploadKey = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { uploadProps.getProperty(it) }
+
+android {
+    namespace = "com.brewdadlabs.stinkdoku"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.brewdadlabs.stinkdoku"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode appVersionCode
+        versionName appVersionName
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (hasUploadKey) {
+            upload {
+                storeFile file(uploadProps.getProperty('storeFile'))
+                storePassword uploadProps.getProperty('storePassword')
+                keyAlias uploadProps.getProperty('keyAlias')
+                keyPassword uploadProps.getProperty('keyPassword')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            // Tester (sideloaded) builds install as a separate app,
+            // com.brewdadlabs.stinkdoku.debug, so a future Play Store install of
+            // com.brewdadlabs.stinkdoku can sit beside it instead of clashing with
+            // a different signing key. Release builds keep the real ID.
+            applicationIdSuffix ".debug"
+        }
+        release {
+            // minify/shrink off: the app bundles Capacitor's web assets,
+            // and shrinking them can break the Capacitor plugin bridge.
+            minifyEnabled false
+            if (hasUploadKey) {
+                signingConfig signingConfigs.upload
+            }
+            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+// A copy of each APK named after the version (StinkDoku-1.0.0-27-debug.apk), for sharing by hand, in
+// build/outputs/named. The APKs themselves keep the names Capacitor and Android Studio expect (app-debug.apk), so
+// `npm run android` still finds what it installs.
+['debug', 'release'].each { type ->
+    def cap = type.capitalize()
+    def named = tasks.register("copyNamed${cap}Apk", Copy) {
+        from(layout.buildDirectory.dir("outputs/apk/${type}")) {
+            include "app-${type}*.apk"
+            rename { "StinkDoku-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}-${type}.apk" }
+        }
+        into layout.buildDirectory.dir('outputs/named')
+    }
+    tasks.matching { it.name == "assemble${cap}" }.configureEach { finalizedBy named }
+}
+
+// Never ship an unsigned release by accident: fail release tasks without the upload key.
+gradle.taskGraph.whenReady { graph ->
+    if (!hasUploadKey && graph.allTasks.any { it.project == project && it.name ==~ /(bundle|assemble|package)Release.*/ }) {
+        throw new GradleException("Release signing is not configured: ${uploadPropsPath} is missing or incomplete.")
+    }
+}
+
+repositories {
+    flatDir{
+        dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+    implementation project(':capacitor-cordova-android-plugins')
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

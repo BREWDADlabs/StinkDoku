@@ -1,0 +1,157 @@
+/* StinkDoku UI kit styles. Everything uses the tokens in ../tokens.css. */
+body { font-size: var(--fs-md); font-weight: var(--fw-body); line-height: 1.45; }
+.screen h1, h1 { font-size: var(--fs-title); font-weight: 800; line-height: 1.15; }
+h2 { font-size: var(--fs-lg); font-weight: var(--fw-bold); line-height: 1.25; }
+/* Pillow buttons: a 3px dark-green outline, a soft top highlight and a bottom ledge in the
+   button's own darker color. Pressed: it sinks 3px onto the ledge in 90 ms; let go, it springs back with a tiny
+   overshoot. Disabled: flat and washed out, no ledge. One class per kind (.btn-primary, .btn-go, .btn-secondary) so a
+   skin picture (skins.css) can replace only the background; the states stay here. */
+.btn {
+  --ledge: var(--btn-cream-ledge);
+  min-height: 2.75rem;
+  padding: calc(var(--s3) - 2px) var(--s5);
+  border: 3px solid var(--ui-line);
+  border-radius: var(--r-md);
+  background-color: var(--btn-cream);
+  background-image: linear-gradient(var(--btn-cream-hi), var(--btn-cream));
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--fw-black);
+  box-shadow: inset 0 3px 0 var(--btn-shine), 0 3px 0 var(--ledge);
+  cursor: pointer;
+  transition: transform 220ms var(--ease-bounce), box-shadow 220ms var(--ease-bounce);
+}
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 3px 0 var(--btn-shine), 0 0 0 var(--ledge); transition-duration: 90ms; transition-timing-function: ease-out; }
+.btn:disabled { opacity: 0.5; filter: saturate(0.45); cursor: default; box-shadow: none; background: var(--btn-cream); }
+.btn-primary { --ledge: var(--btn-amber-ledge); background: linear-gradient(var(--btn-amber-hi), var(--btn-amber)); color: var(--on-btn); }
+.btn-go { --ledge: var(--btn-go-ledge); background: linear-gradient(var(--btn-go-hi), var(--btn-go)); color: var(--on-btn); }
+.btn-primary:disabled { background: var(--btn-amber); }
+.btn-go:disabled { background: var(--btn-go); }
+.btn-text { background: none; border-color: transparent; box-shadow: none; color: var(--ink); font-weight: var(--fw-bold); text-decoration: underline; }
+.btn-text:active:not(:disabled) { transform: none; box-shadow: none; }
+/* Reduce motion: the states change with no movement (no sink, no spring). */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) :is(.btn, .icon-btn, .tool, .hud-home, .screen-home button.list-row) { transition: none; }
+  :root:not([data-motion='full']) :is(.btn, .icon-btn, .tool, .hud-home, .screen-home button.list-row):active { transform: none; }
+}
+[data-motion='reduce'] :is(.btn, .icon-btn, .tool, .hud-home, .screen-home button.list-row) { transition: none; }
+[data-motion='reduce'] :is(.btn, .icon-btn, .tool, .hud-home, .screen-home button.list-row):active { transform: none; }
+
+/* Parchment panels: the Daily card, the tip and hint cards, sheets and settings groups. */
+.parchment, .daily-card, .coach-bubble, .hint-panel, .settings-group, .hud .stat {
+  border: 3px solid var(--ui-line);
+  background: linear-gradient(var(--parch-hi), var(--parch));
+  box-shadow: inset 0 0 0 3px var(--parch-rim), inset 0 0 22px var(--parch-glow), 0 4px 0 var(--parch-ledge);
+}
+.btn-full { width: 100%; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.icon-btn { display: inline-grid; place-items: center; min-width: 2.75rem; min-height: 2.75rem; border-radius: var(--r-md); cursor: pointer; }
+/* Wooden tokens: the icon buttons, the game's tools and Home's menu. Cream face, outline, highlight and ledge; pressed
+   sinks 3px; disabled is flat and washed out. */
+.icon-btn, .tool, .hud-home, .screen-home button.list-row {
+  --ledge: var(--ui-line);
+  border: 3px solid var(--ui-line);
+  background-color: var(--btn-cream);
+  background-image: linear-gradient(var(--btn-cream-hi), var(--btn-cream));
+  color: var(--ink);
+  box-shadow: inset 0 3px 0 var(--btn-shine), 0 3px 0 var(--ledge);
+  transition: transform 220ms var(--ease-bounce), box-shadow 220ms var(--ease-bounce);
+}
+.icon-btn:active:not(:disabled), .tool:active:not(:disabled), .hud-home:active, .screen-home button.list-row:active { transform: translateY(3px); box-shadow: inset 0 3px 0 var(--btn-shine), 0 0 0 var(--ledge); transition-duration: 90ms; transition-timing-function: ease-out; }
+.icon-btn[aria-pressed='true'] { background: linear-gradient(var(--btn-amber-hi), var(--btn-amber)); color: var(--on-btn); }
+.icon-btn:disabled, .tool:disabled, .hud-home:disabled { opacity: 0.5; filter: saturate(0.45); box-shadow: none; background: var(--btn-cream); }
+
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(10, 30, 26, 0.5);
+}
+.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 90vh;
+  max-height: calc(var(--vh-full) * 0.9);
+  overflow: auto;
+  padding: var(--s5);
+  padding-bottom: calc(var(--s5) + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
+  /* A side inset (the iPhone Duo's outer screen keeps 84 px on the right for its camera and clock) is added to the side
+     padding, so nothing in a sheet sits under the camera. Phones held upright elsewhere have no side inset. */
+  padding-left: calc(var(--s5) + max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)));
+  padding-right: calc(var(--s5) + max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)));
+  border: 3px solid var(--ui-line);
+  border-bottom: 0;
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: linear-gradient(var(--parch-hi), var(--parch));
+  color: var(--ink);
+  box-shadow: inset 0 0 0 3px var(--parch-rim), inset 0 0 22px var(--parch-glow);
+  animation: sheet-in var(--t-med) var(--ease-out);
+}
+.sheet-title { margin: 0 0 var(--s3); font-size: var(--fs-lg); }
+/* Buttons stacked straight inside a sheet keep a gap, so two choices never look like one control. */
+.sheet > .btn + .btn { margin-top: var(--s2); }
+@media (min-width: 600px) and (min-height: 600px) {
+  .sheet-backdrop { align-items: center; }
+  .sheet { width: min(32rem, 92vw); padding-inline: var(--s5); border-radius: var(--r-xl); border-bottom: 3px solid var(--ui-line); box-shadow: inset 0 0 0 3px var(--parch-rim), inset 0 0 22px var(--parch-glow), 0 4px 0 var(--parch-ledge); }
+}
+@keyframes sheet-in { from { transform: translateY(1rem); opacity: 0; } }
+
+/* Clear of a side inset too (the iPhone Duo's outer screen), so a toast is centered on what can be seen. */
+.toast-host { position: fixed; left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)); right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)); bottom: calc(var(--s5) + max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))); display: flex; justify-content: center; padding-inline: var(--gutter); pointer-events: none; z-index: 60; }
+.toast { max-width: 26rem; text-align: center; padding: var(--s3) var(--s4); border: 1px solid var(--toast-line); border-radius: var(--r-pill); background: var(--toast); color: var(--toast-ink); }
+
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; min-height: 2.75rem; padding: var(--s2) var(--s3); border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.toggle-track { width: 2.75rem; height: 1.625rem; padding: 0.1875rem; border-radius: var(--r-pill); background: var(--switch-off); transition: background var(--t-fast); }
+.toggle-knob { display: block; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: #fff; transition: transform var(--t-fast) var(--ease-out); }
+.toggle[aria-checked='true'] .toggle-track { background: var(--switch-on); }
+.toggle[aria-checked='true'] .toggle-knob { transform: translateX(1.125rem); }
+
+.segmented { display: flex; gap: var(--s1); padding: var(--s1); border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--chip); }
+.segment { flex: 1; min-height: 2.75rem; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink); font: inherit; cursor: pointer; }
+.segment[aria-checked='true'] { background: var(--primary); color: var(--on-primary); font-weight: var(--fw-bold); }
+
+/* border-box: a plain row is a div, and its width: 100% must include the padding and border (a button already does). */
+.list-row { display: flex; box-sizing: border-box; align-items: center; gap: var(--s3); width: 100%; min-height: 3rem; padding: var(--s3) var(--s4); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; text-align: left; }
+button.list-row { cursor: pointer; }
+.list-row-text { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.list-row-detail { color: var(--sub); }
+.list-row-chevron { color: var(--sub); }
+
+.progress-track { height: 0.75rem; border-radius: var(--r-pill); background: var(--track); overflow: hidden; }
+.progress-fill { height: 100%; border-radius: var(--r-pill); background: var(--accent); transition: width var(--t-med) var(--ease-out); }
+
+.stat { display: flex; flex-direction: column; gap: var(--s1); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.stat-label { color: var(--sub); font-size: var(--fs-sm); font-weight: var(--fw-bold); letter-spacing: 0.015em; }
+.stat-value { font-size: var(--fs-stat); font-weight: var(--fw-bold); line-height: 1.15; }
+
+.flames { display: inline-flex; gap: 2px; }
+svg.flame { width: 2.25rem; height: 2.25rem; overflow: visible; }
+.flame .fo { fill: #f2792b; stroke: #173f36; stroke-width: 1.5; stroke-linejoin: round; }
+.flame .fi { fill: #ffd166; }
+.dark .flame.on .fo { stroke: #ffbf7a; }
+.flame.off .fo { fill: none; stroke: var(--puff-empty); stroke-width: 1.8; }
+.flame.off .fi { display: none; }
+
+.puffs { display: inline-flex; align-items: center; gap: 0.14em; color: var(--puff); height: 1em; line-height: 1; }
+svg.puff { display: block; width: 0.95em; height: 0.72em; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; overflow: visible; }
+svg.puff.empty { fill: none; color: var(--puff-empty); }
+
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 40; }
+.confetti-piece { position: absolute; top: -1rem; width: 0.625rem; height: 1rem; border-radius: 2px; animation: confetti-fall 2s var(--ease-out) forwards; }
+@keyframes confetti-fall { to { transform: translateY(105vh) rotate(var(--turn, 360deg)); opacity: 0.9; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .confetti { display: none; } }
+[data-motion='reduce'] .confetti { display: none; }
+
+.kit { padding: var(--s5); display: grid; gap: var(--s4); max-width: 40rem; margin: 0 auto; color: var(--ink); }
+.kit h2 { margin: var(--s4) 0 0; font-size: var(--fs-md); color: var(--sub); }
+.kit-row { display: flex; gap: var(--s3); flex-wrap: wrap; align-items: center; }
+
+/* Back at the top of a sub screen: stays in view while the page scrolls. */
+.top-back { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: var(--s1); justify-self: stretch; text-align: left; }
+/* In the phone apps the bar sticks below the status bar; this covers the strip above it so the page does not show through. */
+.top-back::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); background: var(--bg); }
+.top-back-btn { min-height: 2.75rem; padding-inline: 0; font-weight: var(--fw-bold); text-decoration: none; }

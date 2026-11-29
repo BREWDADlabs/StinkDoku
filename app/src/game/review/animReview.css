@@ -1,0 +1,46 @@
+/* The hidden animation review page (game/review). Loaded with the page, never at start-up. Uses the tokens in brand/tokens.css. */
+.ar { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--s3); max-width: 31rem; min-height: calc(var(--vh-full) - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); margin: 0 auto; padding: var(--s2) var(--gutter) 0; color: var(--ink); }
+.ar-head { display: flex; align-items: center; gap: var(--s2); }
+.ar-head h1 { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-lg); }
+.ar-head .btn-text { min-height: 2.75rem; padding-inline: var(--s2); }
+.ar-title { margin: 0; scroll-margin-top: calc(var(--s2) + env(safe-area-inset-top, 0px)); font-size: var(--fs-md); overflow-wrap: anywhere; }
+.ar .note { color: var(--sub); }
+
+/* Chips: the dragon picker and the on/off switches. */
+.ar-chip { flex: none; min-height: 2.75rem; padding: 0 var(--s3); border: 2px solid var(--border); border-radius: var(--r-pill); background: var(--chip); color: var(--ink); font: inherit; font-weight: var(--fw-bold); white-space: nowrap; cursor: pointer; }
+.ar-chip[aria-pressed='true'] { border-color: var(--ui-line); background: var(--primary); color: var(--on-primary); }
+.ar-dragons { display: flex; gap: var(--s2); margin-inline: calc(-1 * var(--gutter)); padding: 2px var(--gutter) var(--s1); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+
+/* A sprite: layers cut from the sheet, stacked in one square box. */
+.ar-sprite { position: relative; display: block; flex: none; aspect-ratio: 1; }
+.ar-layer { position: absolute; inset: 0; background-repeat: no-repeat; pointer-events: none; }
+
+.ar-player { display: flex; flex-direction: column; gap: var(--s2); }
+.ar-stage { display: flex; align-items: flex-end; justify-content: center; gap: var(--s3); }
+.ar-big { flex: 0 1 256px; box-sizing: content-box; min-width: 0; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
+.ar-small { display: flex; flex-direction: column; align-items: center; gap: var(--s1); color: var(--sub); }
+.ar-tile-box { display: block; border-radius: 4px; overflow: hidden; }
+
+.ar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); }
+.ar-row .btn { padding-inline: var(--s3); }
+.ar-step { min-width: 3.5rem; }
+.ar-play { flex: 1; max-width: 12rem; }
+.ar-facts { padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); font-size: var(--fs-sm); }
+.ar-facts p { margin: 0; }
+.ar-facts p + p { margin-top: var(--s1); color: var(--sub); font-variant-numeric: tabular-nums; }
+.ar-warn { color: var(--badge); font-weight: var(--fw-bold); }
+.dark .ar-warn { color: var(--offline); }
+
+.ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: var(--s2); }
+.ar-tile { display: flex; flex-direction: column; align-items: center; gap: var(--s1); min-width: 0; padding: var(--s2) var(--s1); border: 2px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--ink); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.ar-tile[aria-pressed='true'] { border-color: var(--ui-line); background: var(--primary); color: var(--on-primary); font-weight: var(--fw-bold); }
+.ar-tile-name { max-width: 100%; overflow-wrap: anywhere; line-height: 1.15; }
+
+/* The thumb bar stays at the bottom of the screen, above the home bar. */
+.ar-thumb { position: sticky; bottom: env(safe-area-inset-bottom, 0px); z-index: 4; display: flex; gap: var(--s2); margin: auto calc(-1 * var(--gutter)) 0; padding: var(--s2) var(--gutter) calc(var(--s2) + 3px); border-top: 1px solid var(--border); background: var(--bg); }
+.ar-thumb::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: env(safe-area-inset-bottom, 0px); background: var(--bg); }
+.ar-thumb .btn { min-width: 2.75rem; min-height: 3.25rem; padding-inline: var(--s2); line-height: 1.1; }
+.ar-thumb .btn:not(.ar-next) { flex: none; max-width: 6.5rem; }
+.ar-prev { font-size: var(--fs-lg); }
+.ar-next { flex: 1; min-width: 0; }
+.ar-next small { display: block; font-weight: var(--fw-body); opacity: 0.8; }

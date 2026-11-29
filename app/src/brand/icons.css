@@ -1,0 +1,25 @@
+/* Line icons: drawn with the current text color. `.ii` sizes an icon (or the mascot picture) by the text around it. */
+svg.i {
+  width: var(--icon-glyph);
+  height: var(--icon-glyph);
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+svg.i.ii {
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.26em;
+  display: inline-block;
+}
+img.ii {
+  width: 1.5em;
+  height: 1.5em;
+  vertical-align: -0.4em;
+  display: inline-block;
+  object-fit: cover;
+  border-radius: 28%;
+}

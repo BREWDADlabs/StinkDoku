@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#173c39">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StinkDoku">
+<meta name="description" content="Find a cozy den for every silly, smelly dragon. A colorful, offline-friendly logic puzzle.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>StinkDoku</title>
+<style>
+  /* ==== Design system ===========================================================
+     Every component below uses these tokens. Spacing 4/8/12/16/24/32, radius sm/md/lg/xl/pill,
+     type: 3 sizes (12 caption / 15 body / 22 title) x 3 weights. One shadow recipe: a 3px ledge
+     plus a soft glow (--shadow; buttons with a coloured face use the same geometry with their
+     own ledge colour). The STINKDOKU logotype and decorative glyphs (modal emoji, stars) are the
+     only sizes outside the type scale. Colours are theme tokens: .dark redefines them. */
+  :root{--forest:#163b38;--ink:#173b37;--sub:#46695d;--soft:#38594c;--cream:#fff7e5;--card:#fffcf2;--line:#dce7d8;--bg:#d5ecda;--chip:#eff2e4;--chip-line:#d2e0ca;--chip-tile:#d5e7c7;--board-ledge:#97bdb0;--board-glow:rgba(45,87,65,.12);--track:#b6d4bf;--pause-red:#c62828;--pause-cover:#244840;--pause-cover-ink:#fff8dd;
+    --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+    --r-sm:10px;--r-md:14px;--r-lg:20px;--r-xl:28px;--r-pill:999px;
+    --fs-sm:12px;--fs-md:15px;--fs-lg:22px;--fw-body:650;--fw-bold:850;--fw-black:950;
+    --surface:#fffcf2;--sheet:#fff9ea;--border:#c6dccb;--edge:#b3cdbb;--glow:rgba(29,79,58,.10);
+    --accent:#2f7f5c;--brand-accent:#378e69;--primary:#fec86d;--primary-edge:#d69e48;--on-primary:#284739;--go:#8ed5a4;--go-edge:#66a77d;--on-go:#1d4a38;
+    --puff:#5e7269;--puff-empty:#c5d0c8;--badge:#e2574c;--focus:#ff9d3c;--toast:#24463f;--toast-ink:#fff8dd;--toast-line:#a4d09f;
+    --tile-idle:#f1f4e8;--tile-idle-ink:#4b7262;--tile-done:#c9e8ba;--tile-done-line:#90c9a1;--tile-done-ink:#255e48;--tile-now:#ffdd8b;--tile-now-line:#e4bb67;--tile-now-ink:#694c18;--tile-off:#ebece5;--tile-off-ink:#8a978a;--star:#3f6b49;
+    --switch-off:#b2c9b7;--switch-on:#56a875;--online:#4a7a68;--offline:#d98b8b;--grid-line:#294a41;--frame:#244840;
+    --shadow:0 3px 0 var(--edge),0 8px 18px var(--glow);--shadow-press:0 1px 0 var(--edge),0 2px 6px var(--glow);
+    --gutter:var(--s4);--icon-size:40px;--icon-glyph:22px;--icon-gap:var(--s2);--region:2px;--reserve:410px;--panel:clamp(280px,30vw,380px);
+    font-family:ui-rounded,"SF Pro Rounded","Avenir Next",Nunito,system-ui,-apple-system,sans-serif}
+  .dark{--forest:#0f2a27;--ink:#e8f5e9;--sub:#a8c5b8;--soft:#98bbac;--cream:#1e2e2a;--card:#24332e;--line:#3a5248;--bg:#0f1f1c;--chip:#2a3d37;--chip-line:#3a5248;--chip-tile:#3a5a4c;--board-ledge:#16312b;--board-glow:rgba(0,0,0,.3);--track:#1d3832;--pause-red:#ff8a80;
+    --surface:#24332e;--sheet:#1e2e2a;--border:#3a5248;--edge:#16312b;--glow:rgba(0,0,0,.28);
+    --accent:#8fd9bd;--brand-accent:#6cc79c;--primary:#f0bd62;--primary-edge:#a87a2e;--on-primary:#24362c;--go:#2f6b52;--go-edge:#1b4536;--on-go:#eafff0;
+    --puff:#c5d4cc;--puff-empty:#4d6158;--badge:#e2574c;--toast:#2f4a41;--toast-ink:#eafff0;--toast-line:#4a8c6d;
+    --tile-idle:#24332e;--tile-idle-ink:#cfe6d8;--tile-done:#2f6b52;--tile-done-line:#4a8c6d;--tile-done-ink:#eafff0;--tile-now:#6b5420;--tile-now-line:#a8873a;--tile-now-ink:#ffe9ae;--tile-off:#1a2723;--tile-off-ink:#7f9a8e;--star:#bfe8c8;
+    --switch-off:#4a6358;--switch-on:#56a875;--online:#6cc79c;--offline:#e39a9a;color-scheme:dark}
+  @media (max-width:360px){:root{--gutter:var(--s3);--icon-size:36px;--icon-glyph:20px;--icon-gap:var(--s1);--fs-lg:19px;--reserve:300px}}
+  @media (min-width:700px){:root{--region:3px}}
+  /* Phone landscape / short wide windows: the page scrolls anyway, so keep a readable 360px column. */
+  @media (max-height:640px) and (min-width:600px){html:not([data-layout="side"]) .app-shell{--col:min(100%,360px)}}
+  /* Tablet-width padding and gaps (600-699px wide, e.g. a foldable inner display in portrait) need more reserved height than a phone. */
+  @media (min-width:600px) and (max-width:699px){:root{--reserve:432px}}
+  @media (max-height:700px){:root{--reserve:412px;--fs-lg:19px;--content-w:100%}
+    /* Short phones: the dragon count sits beside the progress bar (one row instead of two). */
+    html:not([data-layout="side"]) .board-section{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--s3);width:var(--col);max-width:100%;margin-inline:auto}
+    html:not([data-layout="side"]) .board-section>*{width:auto;margin:0}.board-topline{grid-column:2;grid-row:1}.board-topline strong{display:none}.progress-track{grid-column:1;grid-row:1}.h2h-bar,.board-stage{grid-column:1/-1}
+   .app-shell{gap:var(--s2);padding-top:calc(env(safe-area-inset-top,0px) + var(--s2))}.stat{padding-block:6px}.tool{min-height:50px;padding-block:6px}}
+  @media (max-height:640px){:root{--reserve:274px}}
+  /* Tall phones: the board is as wide as the screen allows, so spend the spare height on air and bigger touch targets instead of an empty strip under the toolbar. */
+  @media (max-width:599px) and (min-height:800px){html:not([data-layout="side"]) .app-shell{gap:var(--s4)}html:not([data-layout="side"]) .stat{padding-block:var(--s3)}html:not([data-layout="side"]) .tool{min-height:64px}}
+  @media (min-width:900px) and (min-height:600px){:root{--icon-size:44px;--icon-glyph:24px;--fs-md:16px}}
+  /* Tablets: the same 3-step scale, one notch larger, so the controls keep their proportion to the big board. */
+  @media (min-width:700px) and (min-height:700px){:root{--fs-sm:14px;--fs-md:17px;--fs-lg:26px;--icon-size:48px;--icon-glyph:26px}.tool{min-height:72px}}
+
+  *{box-sizing:border-box} html{height:100%;background:var(--bg)}
+  body{margin:0;min-height:100%;color:var(--ink);font-size:var(--fs-md);font-weight:var(--fw-body);background:radial-gradient(circle at 13% 12%,#e8f8dc 0 14%,transparent 36%),radial-gradient(circle at 80% 8%,#badfcb 0 16%,transparent 42%),linear-gradient(165deg,#d7eedd,#e4f0df 48%,#c8e7d9);overscroll-behavior:none}
+  .dark body,.dark{background:radial-gradient(circle at 13% 12%,#1a3a32 0 14%,transparent 36%),radial-gradient(circle at 80% 8%,#16302a 0 16%,transparent 42%),linear-gradient(165deg,#0f1f1c,#142824 48%,#0c1a17)}
+  /* Native app shell: no text selection, callout, rubber-band or text auto-sizing in Capacitor. */
+  html.native{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+  html.native input,html.native textarea{-webkit-user-select:text;user-select:text}
+  button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;color:inherit}
+  button:focus-visible,a:focus-visible,.tile:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+  /* Board tiles are re-focused by render() after every tap; show the ring only while a keyboard is driving (html.kbd). */
+  html:not(.kbd) .tile:focus-visible{outline:none}
+  /* Skip / Replay / Continue are focused by script when the win starts; same rule: ring only while a keyboard is driving. */
+  html:not(.kbd) .rv-btn:focus-visible{outline:none}
+  button:disabled{opacity:.5;cursor:default} .hidden{display:none!important}
+  svg.i.ii{width:1.25em;height:1.25em;vertical-align:-.26em;display:inline-block}img.ii{width:1.5em;height:1.5em;vertical-align:-.4em;display:inline-block;object-fit:cover;border-radius:28%}
+  svg.i{width:var(--icon-glyph);height:var(--icon-glyph);flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* ---- Shell: one content column; every block lines up with the board's left/right edges ----
+     Phones: the column is the full width unless the screen is too short to show board + toolbar,
+     then the whole column narrows (centred) so it still lines up with the smaller board. */
+  .app-shell{--col:max(256px,min(100%,var(--fit-col,100%),calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--reserve))));width:min(100%,500px);min-height:100dvh;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + var(--s3)) calc(env(safe-area-inset-right,0px) + var(--gutter)) max(28px,calc(env(safe-area-inset-bottom,0px) + var(--s4))) calc(env(safe-area-inset-left,0px) + var(--gutter));display:flex;flex-direction:column;gap:var(--s3);position:relative;isolation:isolate;overflow:hidden}
+  .app-shell>:not(.board-section),.board-section>:not(.board-stage){width:var(--content-w,var(--col));max-width:100%;margin-inline:auto}
+  /* Decorative blurred blobs removed (beta fix): they were hard-clipped at the shell edge and read as a dark circle behind the grid. */
+
+  /* ---- Header: logo badge and the four icon buttons share one size ---- */
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);min-height:var(--icon-size);container-type:inline-size}
+  .brand{display:flex;align-items:center;gap:var(--s2);flex:0 1 auto;min-width:0;font-weight:var(--fw-black);line-height:1}
+  .logo-bubble{flex:none;width:var(--icon-size);height:var(--icon-size);display:grid;place-items:center;border-radius:var(--r-md);background:#fdf8e9;border:1px solid var(--border);box-shadow:var(--shadow)}.logo-bubble{overflow:hidden}.logo-bubble img{width:100%;height:100%;object-fit:cover;display:block}
+  .brand-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .brand-name{white-space:nowrap;letter-spacing:-.04em}.brand-accent{color:var(--brand-accent)}
+  .top-actions{display:flex;gap:var(--icon-gap);flex:none}
+  .icon-btn{position:relative;display:grid;place-items:center;padding:0;width:var(--icon-size);height:var(--icon-size);border-radius:var(--r-md);background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow)}
+  .icon-btn[data-badge]::after{content:attr(data-badge);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;display:grid;place-items:center;border-radius:var(--r-pill);background:var(--badge);color:#fff;font-size:10px;font-weight:var(--fw-black);padding:0 var(--s1);border:2px solid var(--sheet)}
+  /* The logotype scales with the room the header leaves it (the topbar is an inline-size container, so
+     100cqw is its real content width, net of padding, safe-area insets and scrollbars). STINKDOKU is
+     5.69em wide at -.04em tracking; room = 100cqw - icon row - logo - gaps - 2px. Capped at 22px. */
+  .brand{--bf:22px;font-size:var(--bf)}
+  @container (max-width:460px){.brand{--bf:clamp(11px,calc((100cqw - 4 * var(--icon-size) - 3 * var(--icon-gap) - var(--icon-size) - var(--s2) - var(--s3) - 2px) / 5.69),22px)}}
+  @supports not (container-type:inline-size){.brand{--bf:clamp(11px,calc((min(100vw,500px) - 2 * var(--gutter) - 5 * var(--icon-size) - 3 * var(--icon-gap) - 36px) / 5.69),22px)}@media (min-width:700px){.brand{--bf:22px}}}
+
+  /* ---- Stat cards: equal height (one grid row), one style ---- */
+  .stats{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
+  .stat{container-type:inline-size;display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:var(--r-md);box-shadow:var(--shadow);padding:var(--s2) var(--s3)}
+  .stat-label{display:block;color:var(--sub);text-transform:uppercase;font-size:var(--fs-sm);letter-spacing:.06em;font-weight:var(--fw-bold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+  .stat-value{font-size:var(--fs-lg);font-weight:var(--fw-black);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;line-height:1.15}
+  .stat-value.puffs{display:inline-flex;align-items:center;overflow:visible;letter-spacing:0}
+  .puffs{display:inline-flex;align-items:center;gap:.14em;color:var(--puff);height:1em;line-height:1}
+  .puff{display:block;width:.95em;height:.72em;flex:none;fill:currentColor;stroke:currentColor;stroke-width:2;stroke-linejoin:round;overflow:visible}
+  .puff.empty{fill:none;color:var(--puff-empty)}
+  .h2h-bar .puffs{font-size:var(--fs-md)}
+  .stat-value.time{font-variant-numeric:tabular-nums;overflow:visible;text-overflow:clip}
+  @media (max-width:360px){.stat{padding:var(--s2)}.stat-label{letter-spacing:.02em}}
+  /* "PUFF POWER" shortens to "PUFF" only where the card is too narrow for both words. */
+  @container (max-width:6.2em){.stat-label .wide{display:none}}
+
+  /* ---- Board ---- */
+  .board-section{position:relative;display:flex;flex-direction:column;gap:var(--s2)}
+  .board-topline{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}.board-topline strong{font-size:var(--fs-md);font-weight:var(--fw-black);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.board-topline .count{flex:none;color:var(--soft);font-weight:var(--fw-bold);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+  .h2h-bar{display:flex;align-items:center;justify-content:center;gap:var(--s3);font-weight:var(--fw-black);font-size:var(--fs-sm);color:var(--soft)}.h2h-dot{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}.h2h-dot.on{background:var(--online)}.h2h-dot.off{background:var(--offline)}
+  .progress-track{height:6px;background:var(--track);border-radius:var(--r-pill);overflow:hidden;margin-bottom:var(--s1)}.progress-bar{background:linear-gradient(90deg,#65a876,#c7c558);height:100%;width:0%;transition:width .22s ease;border-radius:var(--r-pill)}
+  /* The frame and the region borders are the same dark green, so regions read as one crisp line
+     (2px each side + the 1px cell gap) and the outer edge matches (4px frame + 2px). */
+  .board-frame{position:relative;background:#244840;border:4px solid var(--frame);box-shadow:0 3px 0 var(--board-ledge),0 8px 18px var(--board-glow);border-radius:var(--r-lg);overflow:hidden;width:var(--col);max-width:100%;margin-inline:auto;aspect-ratio:1/1;touch-action:manipulation}
+  .board{display:grid;position:absolute;inset:0;gap:1px;background:var(--grid-line);user-select:none;-webkit-user-select:none}.board-row{display:grid;grid-template-rows:minmax(0,1fr);gap:1px;min-width:0;min-height:0}.board,.board .tile{touch-action:none}
+  .tile{padding:0;border:0;min-width:0;min-height:0;position:relative;display:grid;place-items:center;background:var(--cell);color:#52796f;overflow:hidden;transition:filter .08s ease,transform .1s;touch-action:manipulation}.tile:active{filter:brightness(.92);box-shadow:inset 0 2px 7px rgba(23,59,55,.28)}
+  /* Colour-blind patterns (Settings): each coloured area also gets its own texture. */
+  /* p0 was missing, so the first coloured area (and every 10th) had no texture. Rings are distinct from the dots (p2, p8). */
+  .board.patterns .tile.p0{background-image:radial-gradient(circle,transparent 2px,rgba(30,50,50,.3) 2.5px 3.5px,transparent 4px);background-size:12px 12px}
+  .board.patterns .tile.p1{background-image:repeating-linear-gradient(45deg,rgba(30,50,50,.26) 0 2px,transparent 2px 7px)}
+  .board.patterns .tile.p2{background-image:radial-gradient(rgba(30,50,50,.3) 1.5px,transparent 2px);background-size:7px 7px}
+  .board.patterns .tile.p3{background-image:repeating-linear-gradient(0deg,rgba(30,50,50,.26) 0 2px,transparent 2px 7px)}
+  .board.patterns .tile.p4{background-image:repeating-linear-gradient(90deg,rgba(30,50,50,.26) 0 2px,transparent 2px 7px)}
+  .board.patterns .tile.p5{background-image:repeating-linear-gradient(45deg,rgba(30,50,50,.22) 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,rgba(30,50,50,.22) 0 2px,transparent 2px 7px)}
+  .board.patterns .tile.p6{background-image:repeating-linear-gradient(-45deg,rgba(30,50,50,.26) 0 2px,transparent 2px 7px)}
+  .board.patterns .tile.p7{background-image:conic-gradient(rgba(30,50,50,.2) 25%,transparent 0 50%,rgba(30,50,50,.2) 0 75%,transparent 0);background-size:10px 10px}
+  .board.patterns .tile.p8{background-image:radial-gradient(rgba(30,50,50,.3) 3px,transparent 3.5px);background-size:14px 14px}
+  .board.patterns .tile.p9{background-image:repeating-linear-gradient(0deg,rgba(30,50,50,.22) 0 2px,transparent 2px 8px),repeating-linear-gradient(90deg,rgba(30,50,50,.22) 0 2px,transparent 2px 8px)}
+  /* Area borders are part of each square (no overlay): a real border on every side that meets another area (so it
+     snaps to pixels with the tile, no seam), plus a small corner block (<i class="rc">) where a border turns past the square. */
+  .tile::before{content:"";pointer-events:none;position:absolute;inset:0;border:0 solid var(--frame);border-width:var(--bw,0)}
+  .tile .rc{position:absolute;width:var(--region);height:var(--region);background:var(--frame);pointer-events:none}.rc.tl{left:0;top:0}.rc.tr{right:0;top:0}.rc.bl{left:0;bottom:0}.rc.br{right:0;bottom:0}
+  /* Claw scratches (build 11 art): three organic scratches in dark forest on every pastel tile, both themes. The span stays aria-hidden; the cell label says "marked". */
+  .how-claw{width:1.1em;height:1.1em;vertical-align:-.2em}
+  .tile .cross{position:absolute;inset:14%;pointer-events:none;background:url(art/marks/claw-dark.svg) center/contain no-repeat}
+  .anim{display:block;width:100%;height:100%;max-width:96px;transform:scale(1.2);transform-origin:50% 97%;background-repeat:no-repeat;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(18,58,43,.18))}
+  .tile.win-gone .anim,.tile.win-gone .dragon-img,.tile.win-gone img{visibility:hidden}
+  .win-fx{position:absolute;inset:0;z-index:7;pointer-events:none}.win-fx .anim-layer{position:absolute;left:0;top:0;background-repeat:no-repeat;filter:drop-shadow(0 3px 2px rgba(18,58,43,.22))}
+  .puff-fx{position:absolute;z-index:5;pointer-events:none;transform:scale(1.2);transform-origin:50% 97%}.puff-fx .anim-layer{position:absolute;inset:0;background-repeat:no-repeat}.puff-fx .anim-layer.cloud{opacity:.85}
+  .tile .tiny-dragon{width:100%;height:100%;object-fit:contain;max-width:96px;pointer-events:none;-webkit-user-drag:none;filter:drop-shadow(0 2px 1px rgba(18,58,43,.16));position:relative}
+  .tile.pop .tiny-dragon{animation:popin .23s cubic-bezier(.15,1.75,.3,1)}
+  /* Ruled-out square: a small dot, not a tint. A tint only covers the part of a region that shares the dragon's row or column, so one region looked like two. */
+  .tile.blocked::after{content:"";position:absolute;inset:auto;left:50%;top:50%;width:24%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:rgba(23,59,55,.34);pointer-events:none}.tile.hinted{animation:hintglow 1.2s ease-in-out 3}.tile.hinted::after{content:"";position:absolute;inset:11%;width:auto;aspect-ratio:auto;transform:none;border:2.5px solid #fff;border-radius:22%;background:none;box-shadow:0 0 0 2.5px #e0a52e;pointer-events:none}.tile.boom{animation:shake .22s ease-in-out}.tile.success{animation:successpulse .4s ease-out}.tile .stink{position:absolute;right:4%;top:4%;width:22%;height:22%;animation:float 2.5s ease-in-out infinite}
+  /* Post-win picture reveal (build 11): overlay grid with flipping tiles, see js/reveal.js */
+  .reveal-layer{position:absolute;inset:0;z-index:4;width:auto;height:auto;background:transparent;pointer-events:none}
+  .reveal-layer *{animation:none!important}
+  .rv-slot{position:relative;perspective:720px;min-width:0;min-height:0}
+  .rv-card{position:absolute;inset:0;transform-style:preserve-3d;transition-property:transform;transition-timing-function:cubic-bezier(.35,.1,.25,1)}
+  .reveal-layer.go .rv-card{transform:rotateY(180deg)}
+  .rv-front,.rv-back{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .rv-front>.tile{width:100%;height:100%;pointer-events:none}
+  .rv-back{inset:-1px;transform:rotateY(180deg);background-repeat:no-repeat;background-color:#244840}
+  .rv-whole{position:absolute;inset:0;z-index:5;background-repeat:no-repeat;opacity:0;pointer-events:none}.rv-whole.on{opacity:1}
+  .rv-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .reveal-bar{position:absolute;left:0;right:0;bottom:10px;z-index:6;display:flex;gap:10px;justify-content:center;pointer-events:none}
+  .rv-btn{pointer-events:auto;min-height:44px;min-width:44px;padding:0 var(--s4,16px);border:2px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(22,59,56,.78);color:#fff;font:inherit;font-weight:var(--fw-black,800);font-size:var(--fs-md);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);cursor:pointer}
+  .rv-btn[hidden]{display:none}.rv-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  .board-frame.revealing .pause-cover{display:none}
+  /* The reveal's Skip / Replay / Continue sit under the board (over the tip line), never on top of a square or the picture. */
+  .reveal-host{position:relative;height:0}.reveal-host .reveal-bar{position:absolute;left:0;right:0;top:var(--s2);bottom:auto;z-index:6}.reveal-host:not(:empty)+.tip{visibility:hidden;min-height:52px}
+  /* Side layout: the panel has no spare height on short screens, so the hidden tip keeps its own height, and under 560px
+     the buttons take the toolbar's place (the toolbar is hidden while they show) instead of sitting on top of it. */
+  html[data-layout="side"] .reveal-host:not(:empty)+.tip{min-height:0}
+  @media (max-height:560px){html[data-layout="side"] .reveal-host{grid-area:toolbar;height:auto;align-self:center}html[data-layout="side"] .reveal-host .reveal-bar{position:static}html[data-layout="side"] .reveal-host:not(:empty)~.toolbar{visibility:hidden}}
+  .board-sparkle{position:absolute;pointer-events:none;inset:0;border:2px solid rgba(255,224,129,.55);border-radius:inherit;opacity:0}
+
+  /* ---- Tip, tools, action line, footer ---- */
+  .tip{text-wrap:balance;min-height:calc(2 * 1.35em);display:flex;align-items:center;justify-content:center;text-align:center;font-size:var(--fs-sm);line-height:1.35;color:var(--soft);font-weight:var(--fw-bold)}
+  /* Tools: one even row, equal widths (only the visible ones share the row), icon above label. */
+  .toolbar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:var(--s2)}
+  .tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s1);min-width:0;min-height:56px;padding:var(--s2) var(--s1);border-radius:var(--r-md);background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow);font-size:var(--fs-sm);font-weight:var(--fw-black);line-height:1.2;white-space:nowrap}
+  /* A long label ("Next level" in the narrow side panel) wraps to a second line; it used to be cut to "Next le…". */
+.tool .label{max-width:100%;text-align:center;line-height:1.1;text-wrap:balance}
+  .actionline{display:flex;align-items:center;justify-content:space-between;gap:var(--s3)}.secondary-text{font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .level-switch{flex:none;display:inline-flex;align-items:center;gap:var(--s1);min-height:32px;padding:0 var(--s3);border-radius:var(--r-pill);background:transparent;border:1px solid var(--border);color:var(--accent);font-weight:var(--fw-black);font-size:var(--fs-sm);white-space:nowrap}
+  .footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;column-gap:var(--s2);row-gap:var(--s1);color:var(--soft);font-size:var(--fs-sm);font-weight:var(--fw-bold);text-align:center;margin-top:auto;padding-top:var(--s1)}
+  .footer span{white-space:nowrap}.footer .dots{color:#72b588}
+
+  /* ---- Buttons (one press state for all) ---- */
+  .primary,.secondary{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:48px;padding:var(--s2) var(--s5);border-radius:var(--r-md);font-size:var(--fs-md);font-weight:var(--fw-black);line-height:1.2;text-align:center}
+  .primary{border:0;background:var(--primary);color:var(--on-primary);box-shadow:0 3px 0 var(--primary-edge),0 8px 18px var(--glow)}
+  .primary.green{background:var(--go);color:var(--on-go);box-shadow:0 3px 0 var(--go-edge),0 8px 18px var(--glow)}
+  .secondary{border:1px solid var(--border);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .full{width:100%}
+  .btn-row{display:flex;gap:var(--s2)}.btn-row>*{flex:1;min-width:0;padding-inline:var(--s3)}
+  .icon-btn,.tool,.primary,.secondary,.list-btn,.theme-opt,.level-tile,.pagination button,.small-btn,.level-switch{transition:transform .08s ease,box-shadow .08s ease,filter .08s ease}
+  .icon-btn:active,.tool:not(:disabled):active,.secondary:active,.list-btn:active,.theme-opt:active,.level-tile:not(:disabled):active,.pagination button:not(:disabled):active,.small-btn:active{transform:translateY(2px);box-shadow:var(--shadow-press)}
+  .primary:active{transform:translateY(2px);box-shadow:0 1px 0 var(--primary-edge),0 2px 6px var(--glow)}.primary.green:active{box-shadow:0 1px 0 var(--go-edge),0 2px 6px var(--glow)}
+  .level-switch:active{filter:brightness(.9);transform:translateY(1px)}
+  .small-btn{display:inline-grid;place-items:center;min-width:36px;height:36px;padding:0 var(--s2);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);border:1px solid var(--border);box-shadow:var(--shadow);font-size:var(--fs-md);font-weight:var(--fw-black)}
+
+  /* ---- Modals: same tokens ---- */
+  .veil{position:fixed;inset:0;background:rgba(14,43,37,.58);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding:var(--s3) calc(env(safe-area-inset-right,0px) + var(--s3)) calc(env(safe-area-inset-bottom,0px) + var(--s3)) calc(env(safe-area-inset-left,0px) + var(--s3));animation:fadein .15s ease-out}
+  @media (min-width:600px) and (min-height:600px){.veil{align-items:center}}
+  .modal{width:min(100%,460px);max-height:min(90dvh,calc(100dvh - var(--s3)*2 - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),780px);overflow-x:hidden;overflow-y:auto;background:var(--sheet);color:var(--ink);border:1px solid var(--border);border-radius:var(--r-xl);box-shadow:var(--shadow);padding:var(--s5);position:relative;display:flex;flex-direction:column;gap:var(--s2)}
+  /* flex-shrink:0: a sheet taller than the screen scrolls. Without it the flex column squeezed its children instead (the icon chip collapsed to a sliver on the Daily sheet). */
+.modal>*{margin-top:0;margin-bottom:0;min-width:0;max-width:100%;flex-shrink:0}
+  .modal h2{margin:0;font-size:var(--fs-lg);font-weight:var(--fw-black);line-height:1.2;letter-spacing:-.02em;padding-right:var(--s6)}
+  .modal-head h2{padding:0 var(--s6)}
+  .modal p{margin:0 0 var(--s2);color:var(--sub);font-size:var(--fs-md);line-height:1.5;font-weight:var(--fw-body)}
+  .modal p b{color:var(--ink)}
+  .modal .modal-icon{width:52px;height:52px;margin:0 auto;display:grid;place-items:center;border-radius:var(--r-md);background:var(--chip);border:1px solid var(--chip-line);color:var(--ink);overflow:hidden}.modal .modal-icon svg.i{width:28px;height:28px}.modal .modal-icon img.ii{width:100%;height:100%;border-radius:0}.modal .modal-dragon{width:112px;height:112px;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 50% 42%,#fff8 0,transparent 62%),var(--cell,var(--chip));border:3px solid var(--chip-line);box-sizing:border-box;display:grid;place-items:center;overflow:hidden}.modal .modal-dragon img{width:92%;height:92%;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px rgba(18,58,43,.18))}.modal-dragon.rg0{--cell:#f6d7ab}.modal-dragon.rg1{--cell:#d6e7af}.modal-dragon.rg2{--cell:#e0d4f3}.modal-dragon.rg3{--cell:#b4e2df}.modal-dragon.rg4{--cell:#f2c4d2}.modal-dragon.rg5{--cell:#c3ddf2}.modal-dragon.rg6{--cell:#f3e7a5}.modal-dragon.rg7{--cell:#c7e8cb}.modal-dragon.rg8{--cell:#edbea5}.modal-dragon.rg9{--cell:#c8c9ec}
+  .text-link{display:block;margin:var(--s1) auto 0;padding:var(--s2) var(--s4);background:none;border:0;color:var(--sub);font:inherit;font-weight:var(--fw-bold);text-decoration:underline;text-underline-offset:3px;cursor:pointer}.text-link:active{opacity:.6}
+  .modal .close{position:absolute;right:var(--s3);top:var(--s3);display:grid;place-items:center;border:0;background:var(--chip);color:var(--ink);border-radius:50%;font-size:22px;font-weight:var(--fw-bold);line-height:1;width:36px;height:36px;padding:0;z-index:1}
+  .modal .modal-head{text-align:center;display:flex;flex-direction:column;gap:var(--s2);align-items:center}
+  .modal .primary.full,.modal .btn-row{margin-top:var(--s2)}
+  .starline{display:flex;justify-content:center;align-items:center;gap:var(--s2)}.flame{width:36px;height:36px;display:block;overflow:visible}.flame .fo{fill:#f2792b;stroke:#173f36;stroke-width:1.5;stroke-linejoin:round}.flame .fi{fill:#ffd166}.dark .flame.on .fo{stroke:#ffbf7a}.flame.off .fo{fill:none;stroke:var(--puff-empty);stroke-width:1.8}.flame.off .fi{display:none}.tiny-flames{display:flex;justify-content:center;gap:1px}.tiny-flames .flame{width:18px;height:18px}
+  .mini-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin:var(--s2) 0}
+  .mini-stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mini-stats div{text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s3) var(--s1);min-width:0;overflow:hidden}
+  .mini-stats strong{display:block;font-size:var(--fs-lg);font-weight:var(--fw-black);overflow-wrap:anywhere;word-break:break-word;line-height:1.15}
+  .mini-stats small{display:block;font-size:var(--fs-sm);font-weight:var(--fw-bold);text-transform:uppercase;color:var(--sub);letter-spacing:.02em;margin-top:2px;line-height:1.2;text-wrap:balance}/* labels wrap: "Best race streak" was cut off mid-word on phones */
+  .nick-stat{min-width:0;text-align:center;background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s3) var(--s2);overflow:hidden}
+  .nick-stat strong{display:block;font-size:var(--fs-md);font-weight:var(--fw-black);overflow-wrap:anywhere;word-break:break-word;line-height:1.25}
+  .nick-stat small{display:block;font-size:var(--fs-sm);font-weight:var(--fw-bold);text-transform:uppercase;color:var(--sub);letter-spacing:.04em;margin-top:2px}
+  .nick-field{display:block;min-width:0}
+  .nick-limit{display:block;text-align:right;margin:var(--s1) 0 0!important}
+  /* First-run walkthrough: a small example board with highlighted cells */
+  .walk-board{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;width:min(200px,60%);margin:var(--s3) auto;padding:2px;border-radius:var(--r-md);background:var(--grid-line)}
+  .walk-board i{display:grid;place-items:center;aspect-ratio:1;font-style:normal;font-size:var(--fs-lg);color:#163b38}.walk-board i.w0{background:#f6d7ab}.walk-board i.w1{background:#d6e7af}.walk-board i.w2{background:#e0d4f3}.walk-board i.w3{background:#b4e2df}
+  .walk-board i{position:relative}.walk-board i.hi::after{content:"";position:absolute;inset:12%;border:2.5px solid #fff;border-radius:22%;outline:2.5px solid #e0a52e;pointer-events:none}.walk-board i.bad{color:#b33a3a;font-weight:900}.walk-board i.bad::after{content:"";position:absolute;inset:5%;border:3px solid #c0392b;border-radius:20%;pointer-events:none}
+  .walk-board .walk-dragon{width:88%;height:88%;object-fit:contain;pointer-events:none}.walk-board .cross{position:absolute;inset:16%;background:url(art/marks/claw-dark.svg) center/contain no-repeat}
+  .walk-dots{display:flex;justify-content:center;gap:var(--s2);margin:var(--s2) 0}.walk-dots span{width:8px;height:8px;border-radius:50%;background:var(--chip-line)}.walk-dots span.on{background:var(--focus)}
+  /* Daily calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:var(--s3) 0}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);margin-top:var(--s2);color:var(--ink)}.cal-head strong{font-size:var(--fs-md);font-weight:var(--fw-black)}
+  .cal-nav{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);padding:0}.cal-nav:disabled{opacity:.35;box-shadow:none}.cal-nav svg.i{width:20px;height:20px}.cal-nav:not(:disabled):active{transform:translateY(2px);box-shadow:var(--shadow-press)}
+  .cal i.pad{background:none;border-color:transparent}
+  .cal b{font-size:var(--fs-sm);color:var(--sub);text-align:center;font-weight:var(--fw-bold)}
+  .cal i{display:grid;place-items:center;aspect-ratio:1;border-radius:var(--r-sm);font-style:normal;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--sub);background:var(--chip);border:1px solid var(--chip-line)}
+  .cal i.played{background:var(--focus);color:#163b38;border-color:transparent}.cal i.today{background:var(--ink);color:var(--bg);border-color:transparent;font-weight:var(--fw-black)}.cal i.blank,.cal i.future{opacity:.45;background:transparent}.cal i.missed{opacity:.8}
+  .rules{list-style:none;padding:0;margin:var(--s2) 0;display:grid;gap:var(--s2)}
+  .rules li{display:flex;align-items:center;gap:var(--s3);background:var(--chip);color:var(--ink);border:1px solid var(--chip-line);border-radius:var(--r-md);padding:var(--s2) var(--s3);font-weight:var(--fw-bold);font-size:var(--fs-md);line-height:1.35}
+  .rules li b{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--chip-tile);font-size:18px}
+  .modal .subhead{font-size:var(--fs-sm);text-transform:uppercase;font-weight:var(--fw-black);letter-spacing:.12em;color:var(--sub);margin:var(--s3) 0 0}
+  .list-btn{display:flex;width:100%;align-items:center;justify-content:space-between;gap:var(--s3);min-height:56px;padding:var(--s3) var(--s4);border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-size:var(--fs-md);font-weight:var(--fw-black);text-align:left;text-decoration:none}
+  .sync-nudge{display:block;margin:var(--s3) auto 0;min-height:44px;padding:0 var(--s3);border:0;background:none;color:var(--accent);font:inherit;font-weight:var(--fw-bold);text-decoration:underline;cursor:pointer}
+  .list-btn small{display:block;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--sub);margin-top:2px}.list-btn .right{font-size:22px;color:var(--sub);flex:none}
+  .option-row,.friend-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);padding:var(--s3) 0;border-bottom:1px solid var(--line);font-size:var(--fs-md);font-weight:var(--fw-black)}
+  .option-row small,.friend-row small{display:block;font-size:var(--fs-sm);color:var(--sub);margin-top:2px;font-weight:var(--fw-bold)}
+  .option-row.me{color:var(--accent)}
+  .friend-row .right{display:flex;gap:var(--s2);flex:none}
+  .switch{flex:none;height:30px;width:52px;border:0;border-radius:var(--r-pill);background:var(--switch-off);padding:4px;transition:background .2s}.switch.on{background:var(--switch-on)}.switch::after{content:"";display:block;height:22px;width:22px;background:white;border-radius:50%;box-shadow:0 2px 3px #0002;transition:transform .2s}.switch.on::after{transform:translateX(22px)}
+  .field{display:block;width:100%;min-height:48px;padding:var(--s3);border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:var(--fs-md);font-weight:var(--fw-bold)}
+  .field::placeholder{color:var(--sub)}.field.code{text-transform:uppercase;letter-spacing:.2em;text-align:center}.field.time{width:auto;min-height:40px;padding:var(--s1) var(--s3)}
+  .note{font-size:var(--fs-sm)!important;color:var(--sub)}.note.center{text-align:center}.version-line{cursor:default;margin-top:var(--s2)!important}
+  .code-display{display:block;font-size:30px;letter-spacing:.2em;font-weight:var(--fw-black);text-align:center;margin:var(--s2) 0;color:var(--ink)}
+  .friend-code{letter-spacing:.2em;font-weight:var(--fw-black);font-size:var(--fs-lg)}
+  .stack{display:flex;flex-direction:column;gap:var(--s2)}.rows{display:block;max-height:min(46dvh,460px);overflow-y:auto;overscroll-behavior:contain}
+  .level-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
+  .level-tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:1px solid var(--border);border-radius:var(--r-md);background:var(--tile-idle);color:var(--tile-idle-ink);box-shadow:var(--shadow);font-weight:var(--fw-black);font-size:var(--fs-md)}
+  .level-tile.done{background:var(--tile-done);border-color:var(--tile-done-line);color:var(--tile-done-ink)}.level-tile.current{background:var(--tile-now);border-color:var(--tile-now-line);color:var(--tile-now-ink)}.level-tile:disabled svg.i{width:18px;height:18px;opacity:.55;stroke-width:2}.level-tile:disabled{background:var(--tile-off);border-color:transparent;color:var(--tile-off-ink);box-shadow:none;opacity:1}
+  .level-tile .tiny-star{font-size:9px;line-height:1;display:block;color:var(--star)}
+  .tiers{display:flex;flex-direction:column;gap:var(--s4);margin-top:var(--s2)}
+  .tier-head{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s2)}
+  .modal .tier-head h3,.modal .tier-locked h3{margin:0;padding:0;font-size:var(--fs-md);font-weight:var(--fw-black);line-height:1.2;color:var(--ink)}
+  .tier-flames{display:inline-flex;align-items:center;gap:var(--s1);font-size:var(--fs-sm);font-weight:var(--fw-black);color:var(--sub);white-space:nowrap}.tier-flames svg.i{width:14px;height:14px}
+  .modal .tier-sub{margin:2px 0 0;font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--sub);line-height:1.35}
+  .tier .level-list{margin-top:var(--s2)}
+  .modal .tier-more{display:flex;align-items:center;gap:var(--s2);margin:var(--s2) 0 0;padding:var(--s2) var(--s3);border:1px dashed var(--edge);border-radius:var(--r-md);background:var(--surface);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--sub)}.tier-more svg.i{width:16px;height:16px;flex:none}
+  .tier-locked{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);border:1px dashed var(--edge);border-radius:var(--r-md);background:var(--surface)}
+  .tier-lock-icon{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:var(--r-md);background:var(--tile-off);color:var(--ink)}.tier-lock-icon svg.i{width:22px;height:22px}
+  .pagination{display:flex;justify-content:space-between;align-items:center;gap:var(--s2);margin-top:var(--s2);color:var(--sub);font-weight:var(--fw-black);font-size:var(--fs-sm)}
+  .pagination button{min-height:36px;padding:0 var(--s3);border:1px solid var(--border);border-radius:var(--r-sm);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:var(--fw-black);font-size:var(--fs-sm)}
+  .theme-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
+  .theme-opt{min-height:44px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--surface);color:var(--ink);box-shadow:var(--shadow);font-weight:var(--fw-black);font-size:var(--fs-sm);padding:var(--s2) var(--s1);white-space:nowrap}
+  .theme-opt.on{background:var(--go);border-color:var(--go-edge);color:var(--on-go);box-shadow:0 3px 0 var(--go-edge),0 8px 18px var(--glow)}
+  /* full-screen Settings (web + native). */
+  .veil-full{align-items:stretch;padding:0;background:var(--cream)}
+  .modal-full{width:100%;max-width:560px;margin:0 auto;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(env(safe-area-inset-top,0px) + var(--s4)) calc(env(safe-area-inset-right,0px) + var(--s5)) calc(env(safe-area-inset-bottom,0px) + var(--s5)) calc(env(safe-area-inset-left,0px) + var(--s5));box-shadow:none}
+  /* Daily Sudoku (testing) — js/sudoku/ui.js */
+  .sdk{display:flex;flex-direction:column;gap:var(--s3);max-width:520px;margin:0 auto}
+  .sdk h2 small{display:block;font-size:var(--fs-sm);color:var(--sub);font-weight:var(--fw-bold);margin-top:2px}
+  .sdk-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+  .sdk-tab{min-height:40px;padding:0 2px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font-weight:var(--fw-black);font-size:var(--fs-sm);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sdk-tab.on{background:var(--forest);border-color:var(--forest);color:#fff8dd}
+  .sdk-stats{display:flex;justify-content:space-between;font-size:var(--fs-sm);color:var(--sub);font-weight:var(--fw-bold)}.sdk-stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .sdk-board{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));aspect-ratio:1;width:100%;border:3px solid var(--forest);border-radius:var(--r-sm);overflow:hidden;background:var(--forest);gap:1px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .sdk-cell{position:relative;padding:0;border:0;min-width:0;min-height:0;display:grid;place-items:center;background:var(--card);color:#2a6fdb;font:inherit;font-weight:var(--fw-bold);font-size:clamp(16px,5.4vw,28px);line-height:1;-webkit-tap-highlight-color:transparent}
+  .sdk-cell.given{color:var(--ink);font-weight:var(--fw-black)}
+  .sdk-row{display:contents}
+  .sdk-cell.bx{margin-right:2px}.sdk-cell.by{margin-bottom:2px}
+  .sdk-cell.peer{background:#eef4e6}.sdk-cell.same{background:#d9ecd3}.sdk-cell.sel{background:#fbe3a6;outline:none}
+  .sdk-cell.wrong{color:#c62828;background:#fbe1dd}
+  .sdk-notes{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:clamp(7px,2vw,11px);color:var(--sub);font-weight:var(--fw-bold)}.sdk-notes i{font-style:normal;display:grid;place-items:center}
+  .dark .sdk-cell{color:#8fb8ff}.dark .sdk-cell.given{color:var(--ink)}.dark .sdk-cell.peer{background:#22382f}.dark .sdk-cell.same{background:#2c4a3c}.dark .sdk-cell.sel{background:#5a4a1c}.dark .sdk-cell.wrong{color:#ff8a80;background:#4a2622}
+  .sdk-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2)}.sdk-tools .tool{font-size:var(--fs-lg)}.sdk-tools .tool span{font-size:var(--fs-sm);font-weight:var(--fw-black)}.sdk-tools .tool.on{background:var(--forest);color:#fff8dd;border-color:var(--forest)}
+  .sdk-pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
+  .sdk-key{min-height:48px;padding:0;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card);color:var(--ink);font:inherit;font-size:clamp(18px,5vw,26px);font-weight:var(--fw-black)}.sdk-key.full{opacity:.35}
+  /* Symbol art (js/sudoku/symbols.js): images replace digits only when a symbol set is passed; numbers are the default. Wrong entries rely on the cell background, since art can't turn red; entered art is drawn a little smaller than givens. */
+  .sdk-sym{display:block;width:76%;height:76%;object-fit:contain;pointer-events:none}.sdk-cell:not(.given) .sdk-sym{width:64%;height:64%}.sdk-notes .sdk-sym{width:92%;height:92%}.sdk-key .sdk-sym{width:72%;height:auto;max-height:34px;margin:auto}
+  /* Short portrait screens (Duo outer, SE-class): the board gives up height so the pad stays on screen without scrolling. */
+  .sdk-board{width:min(100%,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 330px));justify-self:center;margin-inline:auto}
+  @media (max-height:760px){.sdk>.note{display:none}}
+  /* Landscape / short screens (phone landscape, Duo inner landscape): board left at full height, controls right — no scrolling to reach the pad. */
+  @media (orientation:landscape) and (max-height:860px){
+    .modal-full:has(.sdk){max-width:none}
+    .sdk{--sdk-h:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 2 * var(--s4) - 20px);max-width:none;display:grid;grid-template-columns:min(var(--sdk-h),58vw) minmax(240px,420px);justify-content:center;column-gap:var(--s5);row-gap:var(--s2);align-content:start}
+    .sdk>.sdk-board{grid-column:1;grid-row:1 / span 8;align-self:start;width:100%;margin-inline:0}
+    .sdk>:not(.sdk-board):not(.close){grid-column:2}
+    .sdk>.note{display:none}
+    .sdk .sdk-key{min-height:44px}
+  }
+  .sdk-done{padding:var(--s3);border-radius:var(--r-md);background:var(--forest);color:#fff8dd;text-align:center;font-weight:var(--fw-black)}
+  .modal-full .close{top:calc(env(safe-area-inset-top,0px) + var(--s3));right:calc(env(safe-area-inset-right,0px) + var(--s3))}
+  .toast{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + var(--s5));background:var(--toast);color:var(--toast-ink);border:1px solid var(--toast-line);border-radius:var(--r-pill);max-width:min(calc(100vw - 2 * var(--s4)),420px);width:max-content;text-align:center;font-weight:var(--fw-bold);padding:var(--s3) var(--s5);font-size:var(--fs-sm);line-height:1.35;box-shadow:0 8px 18px rgba(23,63,53,.3);pointer-events:none;animation:toastin .25s ease-out}
+  .confetti{position:fixed;z-index:48;pointer-events:none;width:12px;height:17px;border-radius:4px;animation:confetti 1.8s ease-out forwards}
+  @keyframes popin{from{transform:scale(.15) rotate(-18deg)}to{transform:scale(1) rotate(0)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes fadein{from{opacity:0}to{opacity:1}}@keyframes hintglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.4)}}@keyframes toastin{from{opacity:0;transform:translate(-50%,15px)}to{opacity:1;transform:translate(-50%,0)}}@keyframes confetti{0%{opacity:1;transform:translateY(-10px) rotate(0)}100%{opacity:0;transform:translateY(88vh) rotate(850deg)}}@keyframes successpulse{0%{transform:scale(1)}50%{transform:scale(1.15)}100%{transform:scale(1)}}
+
+  /* ---- Big screens (layout modes) ----
+     A debounced ResizeObserver sets data-layout="stacked"|"side" on <html> from width/height only and
+     writes --board (the measured board edge) in the fill layouts. The board stage has contain:size so
+     it takes the space it is given, never its content's size (no feedback loop with --board). */
+  @media (min-width:600px){.app-shell{padding-top:max(var(--s5),calc(env(safe-area-inset-top,0px) + var(--s3)));padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--s5));gap:var(--s4)}}
+  @media (min-width:900px) and (min-height:600px){:root{--gutter:var(--s6)}.tool{min-height:64px;font-size:var(--fs-md)}}
+  /* Tablet portrait: stacked, the board grows to fill the height; the column follows the board's width. */
+  @media (min-width:700px) and (min-height:480px){
+    html:not([data-layout="side"]) .app-shell{--col:var(--board,min(100%,max(240px,calc(100dvh - 380px))));width:min(100%,1000px)}
+    html:not([data-layout="side"]) .board-section{flex:1 1 0;min-height:0}
+    html:not([data-layout="side"]) .board-stage{flex:1 1 0;min-height:0;contain:size;display:flex;align-items:center;justify-content:center}
+    html:not([data-layout="side"]) .board-frame{width:var(--col)}}
+  /* Side layout (landscape tablet, foldable, desktop): the board column + a fixed panel, centred
+     together, so the header and footer line up with the board's left edge and the panel's right edge. */
+  html[data-layout="side"] .app-shell{--col:auto;width:100%;max-width:none;height:100dvh;min-height:420px;display:grid;grid-template-columns:var(--board,minmax(0,1fr)) var(--panel);justify-content:center;grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto;grid-template-areas:"topbar topbar" "board stats" "board tip" "board ." "board toolbar" "board actionline" "footer footer";column-gap:var(--s6);row-gap:var(--s4)}
+  html[data-layout="side"] .app-shell>*{width:auto;margin-inline:0}
+  html[data-layout="side"] .topbar{grid-area:topbar}
+  html[data-layout="side"] .stats{grid-area:stats}
+  html[data-layout="side"] .board-section{grid-area:board;min-height:0;min-width:0}
+  html[data-layout="side"] .board-section>:not(.board-stage){width:auto;margin-inline:0}
+  html[data-layout="side"] .board-stage{flex:1 1 0;min-height:0;contain:size;display:flex;align-items:flex-start}
+  html[data-layout="side"] .board-frame{width:var(--board,100%)}
+  html[data-layout="side"] .tip{grid-area:tip;justify-content:flex-start;text-align:left;min-height:0}
+  html[data-layout="side"] .toolbar{grid-area:toolbar}
+  html[data-layout="side"] .actionline{grid-area:actionline}
+  html[data-layout="side"] .footer{grid-area:footer;margin-top:0}
+  /* Narrow side panel (foldable inner display in landscape, small landscape phones): the three stat
+     tiles and four toolbar buttons no longer fit on one row, which truncated "Level…" and "Rest…".
+     Puzzle gets its own row, puff + time share the next, and the toolbar becomes a 2x2 grid. */
+  html[data-layout="side"] .actionline{gap:var(--s2);flex-wrap:wrap;row-gap:var(--s1)}
+  html[data-layout="side"] .actionline .secondary-text{flex:0 0 auto;overflow:visible;text-overflow:clip}
+  html[data-layout="side"] .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html[data-layout="side"] .stats>.stat:first-child{grid-column:1/-1}
+  @media (max-width:1100px){
+    html[data-layout="side"] .toolbar{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  /* Long puzzle names ("Daily Nov 6") in a narrow tile: step the size down instead of clipping. */
+  @container (max-width:9em){#levelText{font-size:var(--fs-md)}}
+  /* Short screens (landscape Duo/phones): sheets use more of the height and the daily calendar is compact,
+     so every row and button is reachable without clipping. */
+  @media (max-height:720px){
+    .modal{max-height:min(calc(100dvh - var(--s3)*2 - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)),780px);padding:var(--s4)}
+    .cal{gap:3px;margin:var(--s2) 0}.cal i{aspect-ratio:auto;height:32px}
+    .level-list{gap:6px}.level-tile{aspect-ratio:auto;height:46px}
+    .modal .modal-icon{display:none}
+  }
+  @media (max-height:520px){.cal i{height:24px}.modal{gap:var(--s1);padding:var(--s3) var(--s4)}.walk-board{width:min(112px,40%);margin:var(--s1) auto}.level-list{gap:4px}.level-tile{height:34px}}
+  @media (max-height:520px){html[data-layout="side"] .app-shell{row-gap:var(--s2);padding-top:var(--s3);padding-bottom:var(--s3)}}
+
+  /* paused: the board is covered (can't be studied or tapped) and the timer blinks red. */
+  .pause-cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2);border:0;border-radius:calc(var(--r-lg) - 4px);background:var(--pause-cover);color:var(--pause-cover-ink);text-align:center;touch-action:manipulation}
+  .pause-cover[hidden]{display:none}
+  .pause-cover .pause-icon{font-size:clamp(34px,12vw,64px);line-height:1}.pause-icon svg.i{width:1em;height:1em;stroke-width:2.6}.pause-cover b{font-size:clamp(20px,6vw,30px);letter-spacing:-.02em}.pause-cover small{font-size:clamp(13px,3.6vw,16px);font-weight:var(--fw-bold);opacity:.85}
+  .stat-value.time.paused{color:var(--pause-red);animation:pauseblink 1s steps(1,end) infinite}.stat-value.time.paused::before{content:"";display:inline-block;width:.3em;height:.56em;margin-right:.22em;border-left:.12em solid;border-right:.12em solid}
+  @keyframes pauseblink{0%,100%{opacity:1}50%{opacity:.25}}
+  @media (prefers-reduced-motion:reduce){.stat-value.time.paused,.stink{animation:none}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="app-shell" id="app">
+  <header class="topbar">
+    <div class="brand"><span class="logo-bubble" id="tinyLogo" aria-hidden="true"></span><span class="brand-text"><span class="brand-name">STINK<span class="brand-accent">DOKU</span></span></span></div>
+    <div class="top-actions"><button class="icon-btn" id="h2hButton" title="Play a friend" aria-label="Play a friend"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l11 11M13 17l4-4M15.5 15.5l4 4M20 4 9 15M7 13l4 4M8.5 15.5l-4 4"/></svg></button><button class="icon-btn" id="statsButton" title="Stats" aria-label="Stats"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V4M19 20v-5"/></svg></button><button class="icon-btn" id="dailyButton" title="Daily puzzle" aria-label="Daily puzzle"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><button class="icon-btn" id="settingsButton" title="Settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+  </header>
+  <section class="stats" aria-label="Puzzle status">
+    <div class="stat"><span class="stat-label">PUZZLE</span><span class="stat-value" id="levelText">Level 1</span></div>
+    <div class="stat"><span class="stat-label">PUFF<span class="wide"> POWER</span></span><span class="stat-value puffs" id="livesText" aria-label="3 puffs of puff power remain"><svg class="puff" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg><svg class="puff" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg><svg class="puff" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg></span></div>
+    <div class="stat"><span class="stat-label">TIME</span><span class="stat-value time" id="timeText">0:00</span></div>
+  </section>
+  <section class="board-section" aria-label="Logic puzzle">
+    <div class="board-topline"><strong>Place the little stinkers</strong><span class="count" id="dragonCount">0 / 4 dragons</span></div>
+    <div id="h2hBar" class="h2h-bar hidden"><span id="h2hDot" class="h2h-dot"></span><span id="h2hOppName">Opponent</span><span id="h2hOppDragons">0/6</span><span id="h2hOppHearts" class="puffs" aria-label="Opponent puff power"><svg class="puff" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg><svg class="puff" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg><svg class="puff" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg></span></div>
+    <div class="progress-track" role="progressbar" aria-label="Dragons found" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="board-stage"><div class="board-frame"><div class="board" id="board" role="grid" aria-label="Dragon puzzle grid"></div><div class="board-sparkle"></div><button type="button" class="pause-cover" id="pauseCover" hidden aria-label="Paused. Tap to resume."><span class="pause-icon" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></span><b>Paused</b><small>Tap to resume</small></button></div></div>
+  </section>
+  <div class="reveal-host" id="revealBarHost"></div>
+  <div class="tip" id="tipText" aria-live="polite">Tap a space to scratch it, tap again to clear, double-tap for a dragon. Hold for dragon. Arrows + Enter to play.</div>
+  <section class="toolbar" aria-label="Puzzle tools">
+    <button class="tool" id="undoButton"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span class="label">Undo</span></button>
+    <button class="tool" id="hintButton"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="label">Hint</span></button>
+    <button class="tool" id="pauseButton"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span class="label">Pause</span></button>
+    <button class="tool" id="resetButton"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span class="label">Restart</span></button>
+  </section>
+  <div class="actionline"><span class="secondary-text" id="difficultyText">Baby dragon · 5 × 5</span><button class="level-switch" id="levelsButton">Choose level ↗</button></div>
+  <footer class="footer"><span>No ads. No accounts. Just dragons and gas.</span><span><span class="dots" aria-hidden="true">✦</span> by brewdad labs</span></footer>
+</div>
+<div id="modalRoot"></div><div id="toastRoot" aria-live="polite"></div>
+<script>
+// Safety net: if a new service worker takes over while the game has not started (the page and its cached scripts came
+// from different versions, so the module failed to load), load the page again once. A running game is never reloaded.
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',function(){if(window.__sdBooted)return;try{if(sessionStorage.getItem('sd-reload'))return;sessionStorage.setItem('sd-reload','1')}catch(e){}location.reload()});
+</script>
+<script type="module">
+'use strict';
+import { hashString, randIndex, generate, countSolutions, levelSize, todayUTC } from './js/puzzle.js';
+import { api, ensureDevice, loadCreds, clearCreds, saveCreds, onIdentityReset, recoverIdentity, apiErrorMessage, withRetry } from './js/api.js';
+import { createSyncer } from './js/sync.js';
+import { H2HClient, normalizeRoomCode, quickMatchSocketUrl, roomSocketUrl, h2hFailureText, h2hErrorText } from './js/h2h.js';
+import { IS_NATIVE, VERSION, BUILD, loadBuild, refreshApiBase, PUBLIC_URL, API_BASE } from './js/config.js';
+import { storage } from './js/storage.js';
+import * as native from './js/native.js';
+import * as lb from './js/leaderboards.js';
+import { buildPlatformSync, formatFriendCode, friendErrorMessage, friendsApi, normalizeFriendCode, platformLabel } from './js/friends.js';
+import { syncPayload, applyServerProgress, resetOldCampaign } from './js/progress.js';
+import { linkApi, normalizeLinkCode, isLinkCode, formatLinkCode, deviceLabel, linkErrorMessage, gameCenterConfirmation, syncNudgeDue } from './js/link.js';
+import { layoutMode, fitSquare, isFillLayout, sideBoardWidth, matchFitWidth } from './js/layout.js';
+import { cellLabel, patternClass } from './js/a11y.js';
+import { dragonImg, dragonSlot } from './js/dragons.js';
+ import { createAnimator } from './js/anim.js';
+import { flameLine, flameHeadline, flamesLabel, flameEmoji } from './js/rating.js';
+import { parSeconds, underPar } from './js/par.js';
+import { calendarMonth, untilNextDaily } from './js/calendar.js';
+import { walkthroughSteps, REGIONS as WALK_REGIONS, N as WALK_N } from './js/walkthrough.js';
+import { nextMark, tapOutcome, tapHelpText, swipeMode, swipePaint } from './js/marks.js';
+import { adjustedMs, penaltyMs, HINT_PENALTY_MS, MISTAKE_PENALTY_MS } from './js/scoring.js';
+import { pickHint, hintsLeft } from './js/hints.js';
+import { isPausedView, autoPausable, restoreState, shouldPersist } from './js/pause.js';
+ import { createSceneLibrary, clearSceneLocalData, BUNDLED_BASE } from './js/scenes.js';
+import { createSudokuLibrary, BUNDLED_BASE as SUDOKU_BASE } from './js/sudoku/library.js';
+import { createSudokuView, TESTING_KEY as SUDOKU_TESTING_KEY } from './js/sudoku/ui.js';
+ import { createReveal } from './js/reveal.js';
+import { levelPuzzle, samePuzzle, tutorialTip, isTutorialLevel, canSkipLevel } from './js/levels.js';
+import { checkTesterPassword } from './js/gate.js';
+import { esc } from './js/escape.js';
+ import { isMilestoneLevel } from './js/milestones.js';
+ import { mapTiers, tierProgress, tierLevels, tierEndCard, flamesSummary, tierSubline, previewLine, lockedLine } from './js/tiers.js';
+ import { needsFirstRun, levelAfterLink } from './js/firstrun.js';
+ import { tapHintDue, TAP_HINT_TEXT, KEY_TAPHINT } from './js/taphint.js';
+
+
+(async () => {
+ // Mark the native shell as early as possible — synchronously, before the first
+ // `await` — so the no-browser-feel CSS applies before the first paint.
+ if (IS_NATIVE) document.documentElement.classList.add('native');
+ // responsive layout. One debounced handler flips data-layout on
+ // <html> between 'stacked' and 'side'. It only reads viewport size and toggles an
+ // attribute; it never touches game state, the timer, selection or any open modal,
+ // so fold/unfold, rotation and Split View drags preserve everything. visualViewport
+ // is used so safe areas and multitasking are reflected (no device/orientation
+ // sniffing; we only ever look at width and height).
+ let layoutTimer=0;
+ function applyLayout(){
+   const vv=typeof window!=='undefined'&&window.visualViewport;
+   const w=vv?vv.width:window.innerWidth;
+   const h=vv?vv.height:window.innerHeight;
+   const mode=layoutMode(w,h);
+   if(document.documentElement.dataset.layout!==mode)document.documentElement.dataset.layout=mode;
+   syncBoard(mode,w,h);
+ }
+ // Size the board square to the space its flex-grown stage actually has, so the
+ // column fills the screen on big screens. fitSquare() (layout.js) is the tested
+ // rule; only a CSS var and an attribute are touched — never game state, the timer,
+ // selection or an open modal. Narrow phones keep the fixed CSS board width.
+ function syncBoard(mode,w,h){
+   if(!isFillLayout(mode,w,h)){document.documentElement.style.removeProperty('--board');fitMatch(h);return;}
+   document.documentElement.style.removeProperty('--fit-col');
+   const stage=document.querySelector('.board-stage');
+   if(!stage)return;
+   const r=stage.getBoundingClientRect();
+   // Side layout: the board column is sized to the board itself (so header/footer line up
+   // with it), so its width comes from the shell minus the fixed panel, not from the stage.
+   let availW=r.width;
+   if(mode==='side'){const shell=document.getElementById('app'),stats=document.querySelector('.stats');if(shell&&stats){const cs=getComputedStyle(shell);availW=sideBoardWidth(shell.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),stats.getBoundingClientRect().width,parseFloat(cs.columnGap)||0)}}
+   const edge=fitSquare(availW,r.height);
+   if(edge>0)document.documentElement.style.setProperty('--board',edge+'px');
+   else document.documentElement.style.removeProperty('--board');
+ }
+ // Head-to-head on a phone: the opponent bar adds a row, so the board gives up that height and the toolbar stays on screen
+ // (matchFitWidth in js/layout.js). --fit-col caps the column; it is cleared whenever no match is showing.
+ function fitMatch(h){
+   const de=document.documentElement,bar=document.getElementById('h2hBar'),stage=document.querySelector('.board-stage');
+   de.style.removeProperty('--fit-col');
+   if(!bar||bar.classList.contains('hidden')||!stage)return;
+   const width=matchFitWidth(stage.getBoundingClientRect().width,de.scrollHeight-Math.round(h));
+   if(width>0)de.style.setProperty('--fit-col',width+'px');
+ }
+ function scheduleLayout(){clearTimeout(layoutTimer);layoutTimer=setTimeout(applyLayout,120);}
+ applyLayout();
+ if(typeof ResizeObserver!=='undefined'){
+   new ResizeObserver(scheduleLayout).observe(document.documentElement);
+   const stage=document.querySelector('.board-stage');if(stage)new ResizeObserver(scheduleLayout).observe(stage);
+ }
+ else if(typeof window!=='undefined'){window.addEventListener('resize',scheduleLayout);}
+ if(typeof window!=='undefined'&&window.visualViewport)window.visualViewport.addEventListener('resize',scheduleLayout);
+ // Boot order: load the persisted keys into the storage
+ // adapter's cache first, then read settings/progress and start the game.
+ await storage.init();
+ // First screen: decided before boot writes anything. Only a device with NO trace of earlier play
+ // (see js/firstrun.js) opens into the walkthrough; every returning player skips it. Also looks at localStorage, in case a
+ // native Preferences copy is partial.
+ const lsRead=key=>{try{return localStorage.getItem(key)}catch(e){return null}};
+ const isFreshInstall=needsFirstRun(key=>{const v=storage.get(key);return v===null||v===undefined?lsRead(key):v});
+ loadBuild();
+ refreshApiBase();
+ const SAVE_KEY='stinky-dragons-v2'; const SETTINGS_KEY='stinky-dragons-settings-v2';
+ const SUPPORT_EMAIL='support@brewdadlabs.com';
+ // Ten region colours (build 11 art brief): Peach, Lime, Lavender, Aqua, Rose, Sky, Butter, Mint, Apricot, Periwinkle. Slot = colored-area index.
+ const PALETTE=['#f6d7ab','#d6e7af','#e0d4f3','#b4e2df','#f2c4d2','#c3ddf2','#f3e7a5','#c7e8cb','#edbea5','#c8c9ec'];
+ const $=id=>document.getElementById(id);
+ // one stroke icon set (24px grid, currentColor) for the header and tool row; tool() builds a tool button's icon + label.
+ const ICON={"swords": "<path d=\"M4 4l11 11M13 17l4-4M15.5 15.5l4 4M20 4 9 15M7 13l4 4M8.5 15.5l-4 4\"/>", "stats": "<path d=\"M5 20v-8M12 20V4M19 20v-5\"/>", "calendar": "<rect x=\"3.5\" y=\"5\" width=\"17\" height=\"15.5\" rx=\"3\"/><path d=\"M3.5 10h17M8 3v4M16 3v4\"/>", "settings": "<path d=\"M4 7h10M18 7h2M4 17h4M12 17h8\"/><circle cx=\"16\" cy=\"7\" r=\"2\"/><circle cx=\"10\" cy=\"17\" r=\"2\"/>", "undo": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 0 11H11\"/>", "hint": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "pause": "<path d=\"M9 5v14M15 5v14\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\"/>", "restart": "<path d=\"M20 12a8 8 0 1 1-2.3-5.7\"/><path d=\"M20 4v5h-5\"/>", "flag": "<path d=\"M5 21V4h11l-2 4 2 4H5\"/>", "trophy": "<path d=\"M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4\"/>", "race": "<path d=\"M5 21V4M5 5h14v9H5\"/><path d=\"M9.7 5v9M14.3 5v9M5 9.5h14\" stroke-width=\"1.4\"/>", "link": "<path d=\"M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1\"/>", "bell": "<path d=\"M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4\"/>", "grid": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16\" stroke-width=\"1.6\"/>", "sprout": "<path d=\"M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 15c0-3 2.5-5 7-5 0 3.5-3 5-7 5z\"/>", "dice": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.5\" cy=\"8.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"8.5\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>", "friends": "<circle cx=\"9\" cy=\"8\" r=\"3.2\"/><path d=\"M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.8c2.1.600 3.5 2.5 3.5 5.2\"/>", "gamepad": "<path d=\"M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.4 1.8L16 15H8l-.600.8A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5zM7.5 10.5v3M6 12h3\"/><circle cx=\"16\" cy=\"12\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>", "trash": "<path d=\"M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5\"/>", "lock": "<rect x=\"5\" y=\"10.5\" width=\"14\" height=\"10\" rx=\"3\"/><path d=\"M8 10.5V8a4 4 0 0 1 8 0v2.5M12 14.5v2\"/>", "hourglass": "<path d=\"M7 3h10M7 21h10M8 3v3.5c0 2 4 3.5 4 5.5s-4 3.5-4 5.5V21M16 3v3.5c0 2-4 3.5-4 5.5s4 3.5 4 5.5V21\"/>", "keyboard": "<rect x=\"2.5\" y=\"6\" width=\"19\" height=\"12\" rx=\"3\"/><path d=\"M6.5 10h.01M10.2 10h.01M13.8 10h.01M17.5 10h.01M8 14h8\"/>", "phone": "<rect x=\"7\" y=\"2.5\" width=\"10\" height=\"19\" rx=\"3\"/><path d=\"M11 18h2\"/>", "bolt": "<path d=\"M13 2 5 13.5h6L10 22l9-12h-6z\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.3l2.8 2.8 5.4-5.6\"/>", "palette": "<path d=\"M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2 0-1.5-1-1.8-1-3 0-1 .800-1.8 2-1.8h2a4 4 0 0 0 4-4C21 6.2 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"12\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"9.5\" cy=\"7.8\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"14.5\" cy=\"7.5\" r=\"1.2\" fill=\"currentColor\" stroke=\"none\"/>", "block": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M5.7 5.7l12.6 12.6\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3.5 2\"/>", "skip": "<path d=\"M5 5v14l9-7zM18 5v14\"/>", "sound": "<path d=\"M4 9.5v5h3.5L12 19V5L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\"/>", "vibrate": "<rect x=\"8\" y=\"4\" width=\"8\" height=\"16\" rx=\"2.5\"/><path d=\"M4.5 8.5v7M19.5 8.5v7\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/>", "moon": "<path d=\"M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z\"/>", "monitor": "<rect x=\"3\" y=\"4.5\" width=\"18\" height=\"12\" rx=\"2.5\"/><path d=\"M8.5 20.5h7M12 16.5v4\"/>", "pencil": "<path d=\"M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5zM14 6.5l3 3\"/>", "mail": "<rect x=\"3\" y=\"5.5\" width=\"18\" height=\"13\" rx=\"3\"/><path d=\"M4 8l8 5.5L20 8\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18\"/>", "signal": "<path d=\"M5 19v-3M10 19v-7M15 19V8M20 19V4\"/>", "home": "<path d=\"M4 11l8-7 8 7v9h-5.5v-5.5h-5V20H4z\"/>", "map": "<path d=\"M3.5 6.5l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.5v13M15 6.5v13\"/>", "share": "<path d=\"M12 15V4M8 7.5l4-4 4 4M5 12v7.5h14V12\"/>", "flame": "<path d=\"M12.3 2.2c.600 3.2 2.3 4.6 3.9 6.4 1.5 1.7 2.6 3.5 2.6 6 0 3.9-3 6.9-6.8 6.9s-6.8-3-6.8-6.9c0-2.3 1-4.2 2.3-5.7.200 1.5.800 2.6 1.9 3.2-.300-3.8.800-7.4 2.9-9.9z\"/>", "puff": "<path d=\"M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z\"/>", "leaf": "<path d=\"M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8\"/>", "rowcol": "<path d=\"M3 12h18M6.5 8.5 3 12l3.5 3.5M17.5 8.5 21 12l-3.5 3.5\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "claw": "<path d=\"M6.5 19.5C6.5 13 8.5 8.5 12 4.5M11.5 20.5c0-6 2-9.5 5.5-13.5M16.5 20c0-4.5 1.2-7 3.5-10\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 11v6M12 7.5v.01\"/>", "pattern": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M4 12 12 4M8 20 20 8M14 20l6-6\" stroke-width=\"1.6\"/>", "prev": "<path d=\"M15 5l-7 7 7 7\"/>", "next": "<path d=\"M9 5l7 7-7 7\"/>"};
+ const tool=(icon,label)=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICON[icon]+'</svg><span class="label">'+label+'</span>';
+ // ico(): the same icon inline in text (sized by the font). 'dragon' is the mascot picture, not a line icon.
+ const DRG='<img class="ii" src="art/mascot-head.webp" alt="" draggable="false">';
+ const ico=name=>name==='dragon'?DRG:'<svg class="i ii" viewBox="0 0 24 24" aria-hidden="true">'+ICON[name]+'</svg>';
+ // The mascot is the green board dragon (slot 03), so the logo, the app icon and the board are one character style.
+ const MASCOT='art/dragons/dragon-03-lavender-green.webp';
+ $('tinyLogo').innerHTML='<img src="art/mascot-head.webp" alt="" draggable="false">';
+ const safeRead=(key, fallback)=>{try{const raw=storage.get(key);if(raw===null||raw===undefined)return fallback;const x=JSON.parse(raw);return x===null?fallback:x}catch(e){return fallback}};
+ const storedSettings=safeRead(SETTINGS_KEY,{});
+ // `vibration` was renamed to `haptics` and the boolean `dark` became a
+ // `theme` of Light/Dark/System — an existing save keeps its choice.
+ const settings=Object.assign({sound:true,autoShade:true,patterns:false,haptics:true,theme:'system',dailyReminder:false,dailyReminderTime:'17:00',settingsUpdatedAt:0},storedSettings);
+ if(storedSettings.haptics===undefined&&storedSettings.vibration!==undefined)settings.haptics=Boolean(storedSettings.vibration);
+ if(storedSettings.theme===undefined)settings.theme=storedSettings.dark?'dark':'system';
+ delete settings.vibration;delete settings.dark;
+ applyTheme();
+ // While the theme is "System", follow the OS light/dark switch live.
+ if(typeof matchMedia!=='undefined'){const mq=matchMedia('(prefers-color-scheme: dark)');const onScheme=()=>{if(settings.theme==='system')applyTheme()};if(mq.addEventListener)mq.addEventListener('change',onScheme);else if(mq.addListener)mq.addListener(onScheme)}
+ let data=Object.assign({unlocked:1,levels:{},daily:{},streak:0,lastDaily:'',race:{},raceResult:null,stats:{games:0,stars:0,bestStreak:0,totalTime:0,wins:0},progressUpdatedAt:0,syncedStats:{games:0,stars:0,bestStreak:0,totalTime:0,wins:0}},safeRead(SAVE_KEY,{}));
+ // Build 11 remapped the campaign: drop levels/unlocked saved under the old one (daily, stats, settings are kept).
+ if(resetOldCampaign(data))storage.set(SAVE_KEY,JSON.stringify(data));
+ const save=()=>{storage.set(SAVE_KEY,JSON.stringify(data))};
+ const saveSettings=()=>{settings.settingsUpdatedAt=Date.now();storage.set(SETTINGS_KEY,JSON.stringify(settings));scheduleSync()};
+ // Status bar content. On iOS the status bar overlays the web view, so the
+ // glyphs track the theme: light app background → dark glyphs, dark → light. On Android
+ // the WebView is inset below the system bars, so the status bar sits over the
+ // brand-coloured decor (see `AppTheme.NoActionBar`) and light glyphs are always right.
+ // Safe no-op on web (no StatusBar plugin).
+ function systemPrefersDark(){try{return typeof matchMedia!=='undefined'&&matchMedia('(prefers-color-scheme: dark)').matches}catch(e){return false}}
+ function effectiveDark(){return settings.theme==='dark'||(settings.theme!=='light'&&systemPrefersDark())}
+ // Applies the resolved theme: the `.dark` class on <html> plus the matching status bar.
+ // Called at boot, when the theme changes, and when the OS flips while theme is "System".
+ function applyTheme(){document.documentElement.classList.toggle('dark',effectiveDark());applyStatusBar()}
+ function applyStatusBar(){
+   const android=native.platform==='android';
+   native.statusBar(android||effectiveDark()?'dark':'light');
+ }
+ // ---- Offline + page-link helpers ----
+ // `navigator.onLine` is the cheap check; a failed fetch still surfaces the same card.
+ function isOffline(){return typeof navigator!=='undefined'&&navigator.onLine===false}
+ function showOfflineCard(){showModal('offline')}
+ // On native, Capacitor's local server only serves files WITH an extension, so the
+ // bundled privacy/about pages must be linked as `.html`; the web keeps the
+ // extensionless canonical URL (cached by the service worker).
+ function pageHref(name){return native.isNative?'./'+name+'.html':'./'+name}
+ function feedbackHref(){const ua=(navigator.userAgent||'').slice(0,120),body='\n\n---\nStinkDoku '+VERSION+(BUILD?' (build '+BUILD+')':'')+'\n'+ua;return 'mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('StinkDoku feedback')+'&body='+encodeURIComponent(body)}
+ function dailyLabel(d){return new Date(d+'T12:00:00Z').toLocaleDateString(undefined,{month:'short',day:'numeric',timeZone:'UTC'})}
+ // ---- Daily reminder (native only) ----------------------------
+ // A purely local notification: off by default, at most one nudge a day, and
+ // never when today's daily is already finished. "Today" is the puzzle's UTC day
+ // (`todayUTC()`), the same day the daily race uses.
+ function reminderParts(){const t=settings.dailyReminderTime||'17:00';const [h,m]=String(t).split(':').map(Number);return [Number.isFinite(h)?h:17,Number.isFinite(m)?m:0]}
+ // The UTC day of the daily the player already finished today, or null.
+ function dailyDoneDate(){const t=todayUTC();if(data.raceResult&&data.raceResult.date===t)return t;if(data.daily[t]&&data.daily[t].done)return t;return null}
+ function dailyDoneToday(){return dailyDoneDate()!==null}
+ // (Re)schedule or cancel the reminder to match the settings. No-op on the web.
+ async function scheduleDailyReminder(){
+   if(!native.isNative)return;
+   if(!settings.dailyReminder){await native.notify.cancelDaily();return}
+   const [h,m]=reminderParts();
+   await native.notify.scheduleDaily(h,m,native.dailyReminderAt(h,m,dailyDoneDate(),new Date(),todayUTC()));
+ }
+ // Turning the reminder on is the ONLY time we ask for notification permission
+ //. If it is denied the toggle snaps back with a friendly hint.
+ async function setDailyReminder(on){
+   if(on){
+     const status=await native.notify.requestPermission();
+     if(status!=='granted'){
+       settings.dailyReminder=false;saveSettings();showModal('settings');
+       showToast('Notifications are off for StinkDoku — allow them in your system settings to get the reminder.');
+       return;
+     }
+     settings.dailyReminder=true;
+     if(!settings.dailyReminderTime)settings.dailyReminderTime='17:00';
+     saveSettings();await scheduleDailyReminder();showModal('settings');
+     showToast('Daily reminder on — one nudge a day.');
+   }else{
+     settings.dailyReminder=false;saveSettings();await native.notify.cancelDaily();showModal('settings');
+     showToast('Daily reminder off.');
+   }
+ }
+ async function setReminderTime(value){
+   const [h,m]=String(value||'').split(':').map(Number);
+   if(!Number.isFinite(h)||!Number.isFinite(m))return;
+   settings.dailyReminderTime=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');
+   saveSettings();if(settings.dailyReminder)await scheduleDailyReminder();showModal('settings');
+   showToast('Reminder set for '+settings.dailyReminderTime+'.');
+ }
+ // The Settings block: a real toggle + time picker on the native apps; on the web
+ // it explains that reminders are app-only instead of showing a dead control.
+ function reminderSection(){
+   if(!native.isNative)return `<p class="note">${ico('bell')} Daily reminders are available in the iPhone and Android app.</p>`;
+   const on=Boolean(settings.dailyReminder),time=settings.dailyReminderTime||'17:00';
+   return `<div class="subhead">Daily reminder</div>`
+     +`<div class="option-row"><span>${ico('bell')} &nbsp;Daily reminder<small>One friendly nudge a day — only if you haven't played yet</small></span><button class="switch ${on?'on':''}" role="switch" aria-checked="${on}" data-action="dailyReminder" aria-label="Toggle daily reminder"></button></div>`
+     +(on?`<div class="option-row"><span>${ico('clock')} &nbsp;Reminder time</span><input type="time" id="reminderTimeInput" value="${time}" aria-label="Reminder time" class="field time"></div>`:'');
+ }
+ // Tapping the reminder opens the Daily modal (never interrupts a live
+ // head-to-head, and waits for the first render on a cold start).
+ function openDailyFromNotification(){if(!current){setTimeout(openDailyFromNotification,150);return}if(current.mode==='h2h')return;showModal('daily')}
+ // ---- Post-win picture reveal (build 11) -------------------------------------------------------
+ // Scenes ship in the app (offline) and new ones stream in from /scenes/manifest.json without an app update.
+ // The library lives in js/scenes.js; the flip animation in js/reveal.js. H2H never reveals.
+ let sceneLib=null,revealNext=null,revealCtl=null,afterRevealFn=null,winCtl=null;
+ const killWin=()=>{if(winCtl){winCtl.cancel();winCtl=null}};
+ const prefersReducedMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+ async function initScenes(){
+   try{
+     sceneLib=createSceneLibrary({fetchImpl:(u,o)=>fetch(u,o),storage:window.localStorage,caches:window.caches||null,bundledBase:BUNDLED_BASE,remoteBase:IS_NATIVE?new URL(API_BASE).origin+'/scenes/':null,subtle:(window.crypto&&window.crypto.subtle)||null});
+     await sceneLib.loadBundled();prepareReveal();
+     await sceneLib.syncRemote();setTimeout(()=>sceneLib.prefetch().then(()=>prepareReveal()),1500);
+   }catch(e){sceneLib=null}
+ }
+ async function prepareReveal(){
+   if(revealNext||!sceneLib)return;
+   try{const scene=sceneLib.pick();if(!scene)return;const url=await sceneLib.urlFor(scene);if(!url)return;
+     const img=new Image();img.src=url;await img.decode();revealNext={scene,url,w:img.naturalWidth,h:img.naturalHeight}}catch(e){revealNext=null}
+ }
+ function runReveal(done){
+   const rv=revealNext;revealNext=null;
+   const frame=document.querySelector('.board-frame');
+   if(!rv||!frame||!current||current.mode==='h2h'){prepareReveal();return false}
+   const withDragon=current.mode==='campaign'&&isMilestoneLevel(current.level)&&animator.canWin(); // full ceremony on milestone levels only
+   revealCtl=createReveal({frame,board:$('board'),barHost:$('revealBarHost'),scene:rv.scene,url:rv.url,imgW:rv.w,imgH:rv.h,reducedMotion:prefersReducedMotion(),deferFlip:withDragon,onSkipWait:killWin,
+     onShown:()=>{sceneLib.markShown(rv.scene.id);confetti()},
+     onContinue:()=>{killWin();revealCtl=null;prepareReveal();done();if(afterRevealFn){const f=afterRevealFn;afterRevealFn=null;f()}}});
+   if(withDragon){const ctl=revealCtl;winCtl=animator.winSequence({frame,board:$('board'),n:current.puzzle.n,dragons:marks.map((m,k)=>m===2?k:-1).filter(k=>k>=0),regions:current.puzzle.regions,onImpact:t=>{if(revealCtl===ctl)ctl.begin(t)}});setTimeout(()=>{if(revealCtl===ctl&&ctl.phase()==='wait')ctl.begin()},7000)}
+   return true;
+ }
+ /** Run fn once the reveal (if any) has finished; otherwise after the usual short beat. */
+ function afterReveal(fn){if(revealCtl)afterRevealFn=fn;else setTimeout(fn,350)}
+ /** Another sheet or a new game interrupts: end the reveal at once (its own continuation still runs for sheets). */
+ function endRevealForSheet(){if(revealCtl)revealCtl.finishNow()}
+ function endRevealForNewGame(){killWin();if(revealCtl){revealCtl.destroy();revealCtl=null;afterRevealFn=null}}
+ const DEFAULT_TIP='Tap a space to scratch it, tap again to clear, double-tap for a dragon. Hold for dragon. Arrows + Enter to play.';
+ let calOffset=0;
+ let popIndex=-1; // the one tile whose dragon pops in (render() rebuilds every tile on every tap; only a newly placed dragon may animate)
+ const animator=createAnimator({doc:document,reducedMotion:prefersReducedMotion,isSleepy:()=>paused&&!!current&&!completed});
+ animator.attach($('board'));animator.load().then(ok=>{if(ok&&current)render()});
+ let current=null,marks=[],hearts=3,history=[],hintIndex=-1,hintsUsed=0,elapsed=0,clockStart=0,paused=true,completed=false,modalOpen=false,resumeAfterModal=false,audioCtx,focusedTile=0,race=null,raceReady=null,secondWindUsed=false;
+ function progressRef(){return current.mode==='race'?null:current.mode==='daily'?data.daily[current.date]:data.levels[current.level]}
+ let raceMistakes=0;
+ // The practice streak as it stands today: it only still counts if the last daily was finished today or yesterday (UTC).
+ function liveStreak(){if(!data.streak||!data.lastDaily)return 0;const t=todayUTC(),y=new Date(t+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);return data.lastDaily===t||data.lastDaily===y.toISOString().slice(0,10)?data.streak:0}
+ function isTestPlay(){return Boolean(current&&current.mode==='campaign'&&current.level>data.unlocked)}
+ function persistInProgress(){if(!current||completed)return;if(current.mode==='race'){if(!race)return;data.race=data.race||{};data.race[current.date]={startedAt:race.startedAt,serverOffset:race.serverOffset,marks:[...marks],hearts,hintsUsed,mistakes:raceMistakes,done:false};save();return}
+   // Never saved: a head-to-head board (it wrote a junk levels[0]) and a tester's jump above the unlocked level (the saved
+   // board made that level open already solved when the player reached it for real).
+   if(current.mode==='h2h'||isTestPlay())return;const o=progressRef()||{};if(!shouldPersist(o))return;const value={...o,puzzle:current.puzzle,marks:[...marks],hearts,hintsUsed,elapsed:getElapsed(),done:false};if(current.mode==='daily')data.daily[current.date]=value;else data.levels[current.level]=value;save()}
+ function getElapsed(){if(race&&!completed)return Math.max(0,Math.floor((Date.now()+race.serverOffset-race.startedAt)/1000));return elapsed+(paused||completed?0:Math.floor((Date.now()-clockStart)/1000))}
+ function updatePauseView(){const on=isPausedView({hasGame:!!current,paused,completed,hearts,mode:current?.mode}),cover=$('pauseCover');if(!cover)return;if(cover.hidden===on)cover.hidden=!on;const b=$('board');if(b.inert!==on)b.inert=on;$('timeText').classList.toggle('paused',on)}
+ function touchPrimary(){try{return IS_NATIVE||matchMedia('(pointer:coarse)').matches}catch(e){return false}}
+ function tick(){updatePauseView();if(!modalOpen&&!completed&&!paused)$('timeText').textContent=formatTime(getElapsed())}
+ function formatTime(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+ function pauseClock(){if(!paused){elapsed=getElapsed();paused=true}updatePauseView()}
+ function resumeClock(){if(paused&&!completed){clockStart=Date.now();paused=false}updatePauseView()}
+ function togglePause(){if(!current||completed||modalOpen)return;if(hearts<=0){showModal('lost');return}if(paused){resumeClock();$('pauseButton').innerHTML=tool('play','Resume');showToast('Timer resumed')}else{pauseClock();$('pauseButton').innerHTML=tool('pause','Pause');showToast(current.mode==='race'?'Taps paused. The race clock is still running!':'Timer paused')}render()}
+ // ---- Daily Race (ranked) ----
+ function raceElapsed(){return race?Math.max(0,Math.floor((Date.now()+race.serverOffset-race.startedAt)/1000)):0}
+ function raceDragons(){const n=current.puzzle.n;return Array.from({length:n},(_,r)=>{const i=marks.findIndex((m,k)=>m===2&&Math.floor(k/n)===r);return i<0?-1:i%n})}
+ function raceBoard(regions){const n=Math.round(Math.sqrt(regions.length));return {n,regions,solution:countSolutions(n,regions).first}}
+ function raceSetup(info,startToken,stored){
+   const puzzle=raceBoard(info.regions);
+   race={date:info.date,startedAt:stored?stored.startedAt:info.startedAt,serverOffset:info.serverOffset,token:startToken||null};
+   // Wrong dragons in this race, kept across a restart (the ranked time adds seconds per mistake; puffs alone reset on restart).
+   raceMistakes=stored?(stored.mistakes??(3-(stored.hearts??3))):0;
+   current={mode:'race',level:0,date:info.date,puzzle};
+   marks=stored&&stored.marks&&stored.marks.length===puzzle.n*puzzle.n?[...stored.marks]:Array(puzzle.n*puzzle.n).fill(0);
+   secondWindUsed=false;hearts=stored?(stored.hearts??3):3;hintsUsed=stored?(stored.hintsUsed||0):0;history=[];hintIndex=-1;completed=false;paused=false;clockStart=Date.now();focusedTile=0;
+ }
+ async function raceFetchBoard(){const t=await api.get('/daily/today');return {date:t.date,n:t.n,regions:t.regions,serverOffset:t.serverNow-Date.now()}}
+ // "Nobody is ever blocked": on first use we register a random device
+ // and the server hands back an auto-assigned preset nickname. No sign-in, no name
+ // picker, no dead ends — the player is always one tap from playing.
+ async function ensureOnlineIdentity(){try{return await ensureDevice(null,native.platform)}catch(error){raceFail(error);return null}}
+ // ---- Campaign-progress sync + cross-device linking ----
+ // Progress (unlocked level, stars, stats, settings) syncs through the server and is
+ // merged so nothing is lost. Offline play keeps working: a failed sync is ignored and
+ // retried on the next trigger (boot, a win, a settings change, a link).
+ function persistSettings(){storage.set(SETTINGS_KEY,JSON.stringify(settings))}
+ // One sync round trip; throws when it fails so the scheduler (js/sync.js) retries it.
+ // serverLevels: the levels in the server's last reply this session, so later syncs send only what it lacks (js/progress.js).
+ let serverLevels=null;
+ async function syncOnce(){
+   // A reset made while offline is told to the server first, so the sync below cannot bring the old progress back.
+   if(data.resetPending){const reset=await api.del('/progress');if(reset&&reset.r)data.progressReset=reset.r;data.resetPending=false;save()}
+   const sentStats={...data.stats},resetBefore=data.progressReset||0;
+   const payload=syncPayload(data,settings,data.syncedStats,Date.now(),serverLevels);
+   // seq = how many sync replies this device has applied. If a reply is lost and this request is sent again, the server sees
+   // the same seq and does not add the stats a second time (src/worker/progress.js).
+   const res=await api.put('/progress',{progress:payload,seq:data.syncSeq||0});
+   if(res&&res.progress){
+     serverLevels=res.progress.levels||null;
+     const changed=applyServerProgress(data,settings,res.progress,sentStats);
+     data.syncSeq=(data.syncSeq||0)+1;
+     // Always saved: the reply also moves the stats baseline (syncedStats), and a baseline lost on restart would send the same stats again.
+     save();
+     if(changed){
+       persistSettings();lbStars();
+       if(effectiveDark()!==document.documentElement.classList.contains('dark'))applyTheme()
+     }
+     // Progress was reset on another device: this one was cleared too (js/progress.js). Leave the level that no longer counts.
+     if((data.progressReset||0)!==resetBefore){showToast('Progress was reset on another device.');if(current&&(current.mode==='campaign'||current.mode==='daily'))startGame('campaign',data.unlocked)}
+   }
+ }
+ const syncer=createSyncer({run:syncOnce,canRun:()=>Boolean(loadCreds())&&!isOffline()});
+ function scheduleSync(){syncer.request()}
+ function syncNow(){return syncer.now()}
+ // The server no longer knew this device (unlinked or deleted from another device): js/api.js has registered a new identity.
+ // Send the whole local progress to it, stats included, and stop treating this device as linked.
+ onIdentityReset(()=>{serverLevels=null;data.syncedStats={games:0,stars:0,bestStreak:0,totalTime:0,wins:0};data.progressUpdatedAt=0;save();storage.remove('stinky-synced');scheduleSync();showToast('This device is no longer linked. Your progress here is kept.')});
+ if(typeof window!=='undefined')window.addEventListener('online',()=>scheduleSync());
+ async function openLinkMenu(){if(isOffline()){showOfflineCard();return}hideModal();if(!loadCreds()&&!await ensureOnlineIdentity())return;showModal('linkMenu')}
+ async function showLinkCode(){hideModal();try{const res=await linkApi.createCode();showModal('linkCode',res)}catch(error){showToast(linkErrorMessage(error));showModal('linkMenu')}}
+ function linkCopyCode(code){const text=formatLinkCode(code);if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>showToast('Code copied!')).catch(()=>showToast(text));else showToast(text)}
+ function linkShareCode(code){const text='Link your StinkDoku to mine! Code: '+formatLinkCode(code)+' (works once, expires in 10 minutes)';if(navigator.share){navigator.share({text}).catch(()=>{});return}linkCopyCode(code)}
+ let firstRun=false;
+ // After a first-screen link the merged progress can be far past level 1: open the player's own level, not the untouched level 1 behind the card.
+ function openLinkedProgress(){const to=levelAfterLink(current,data.unlocked,marks.some(Boolean)||hintsUsed>0||hearts<3);if(to)startGame('campaign',to)}
+ async function joinLinkCode(){
+   const input=$('linkCodeInput'),code=normalizeLinkCode(input?input.value:'');
+   if(!isLinkCode(code)){showToast('Link codes are 8 letters and numbers.');return}
+   if(!loadCreds()&&!await ensureOnlineIdentity())return;
+   try{
+     const res=await linkApi.join(code);
+     const creds=loadCreds();if(creds&&res&&res.nickname)saveCreds({...creds,nickname:res.nickname});
+     storage.set('stinky-synced','1');
+     const wasFirstRun=firstRun;firstRun=false;
+     hideModal();await syncNow();
+     if(wasFirstRun)openLinkedProgress();
+     showToast('Linked! You are now '+(res&&res.nickname||myNickname())+'.');
+     if(!wasFirstRun)showModal('settings');
+   }catch(error){showToast(linkErrorMessage(error))}
+ }
+ async function openDevices(){hideModal();if(!loadCreds()&&!await ensureOnlineIdentity())return;try{const res=await linkApi.devices();showModal('devices',res)}catch(error){showToast(linkErrorMessage(error))}}
+ async function unlinkDevice(id){
+   try{
+     const res=await linkApi.unlink(id);
+     showToast('Device unlinked.');
+     if(res&&res.self){clearCreds();data.syncedStats={games:0,stars:0,bestStreak:0,totalTime:0,wins:0};save();await ensureOnlineIdentity();await syncNow()}
+     await openDevices();
+   }catch(error){showToast(linkErrorMessage(error))}
+ }
+ async function startRaceFlow(){if(isOffline()){showOfflineCard();return}hideModal();if(!await ensureOnlineIdentity())return;await raceBeginFlow()}
+ async function raceBeginFlow(){try{raceReady=await raceFetchBoard();showModal('raceReady')}catch(error){raceFail(error)}}
+ async function beginRace(){try{const info=raceReady||await raceFetchBoard();const start=await api.post('/daily/start',{date:info.date});raceSetup({...info,startedAt:start.startedAt},start.startToken,null);hideModal();render();persistInProgress();showToast('Go! The race clock is running.')}catch(error){raceFail(error)}}
+ async function resumeActiveRace(){
+   const date=todayUTC(),stored=data.race&&data.race[date];
+   if(!stored||stored.done)return false;
+   // /daily/start returns the same start time and a fresh token every time, so a resumed race can still be submitted (a race
+   // resumed after a reload had no token and the server refused its result).
+   try{const info=await raceFetchBoard();if(info.date!==date)return false;const start=await api.post('/daily/start',{date});raceSetup({...info,startedAt:start.startedAt},start.startToken,stored);render();
+     // Solved already, but the result never reached the server (offline at the finish): send it now.
+     if(marks.filter(v=>v===2).length===current.puzzle.n){completed=true;pauseClock();render();showToast('Sending your time…');submitRace();return true}
+     persistInProgress();showToast('Race resumed — the clock kept running.');return true}catch(error){return false}
+ }
+ async function submitRace(){
+   // The time is taken from the server clock and a repeated submit returns the saved result, so a dropped connection at the
+   // finish line is retried (2 s, 4 s, 8 s) instead of losing the race.
+   const date=current.date,body={date,startToken:race.token,dragons:raceDragons(),hints:hintsUsed,mistakes:raceMistakes};
+   const sameRace=()=>Boolean(current&&current.mode==='race'&&current.date===date);
+   try{const result=await withRetry(()=>api.post('/daily/submit',body),{onRetry:attempt=>{if(attempt===0)showToast('Sending your time…')},keepGoing:sameRace});if(!sameRace())return;storeRaceResult(result);afterReveal(()=>showModal('raceDone',data.raceResult))}
+   catch(error){if(!sameRace())return;if(error.status===409&&error.body&&error.body.accepted){storeRaceResult(error.body);afterReveal(()=>showModal('raceDone',data.raceResult));return}raceFail(error)}
+ }
+ function storeRaceResult(result){data.raceResult={date:current.date,elapsedMs:result.elapsedMs,penaltyMs:result.penaltyMs||0,adjustedMs:result.adjustedMs||result.elapsedMs,rank:result.rank,total:result.total,streak:result.streak,flagged:!!result.flagged};data.race=data.race||{};data.race[current.date]={done:true};save();scheduleDailyReminder();lbAfterRace(result,current.date)}
+ async function openLeaderboard(date,scope='global'){hideModal();try{const d=date||todayUTC();const board=scope==='friends'?await friendsApi.friendsLeaderboard(d):await api.get('/daily/leaderboard?date='+d+'&limit=50');showModal('leaderboard',{...board,date:d,scope})}catch(error){if(scope==='friends'){showToast(friendErrorMessage(error));return openLeaderboard(date,'global')}showToast('Leaderboard unavailable right now.')}}
+ function raceFail(error){
+   if(error&&error.code==='network'){showOfflineCard();return}
+   if(error&&error.code==='too_fast'){showToast('Whoa — too fast to count. Try again.');return}
+   if(error&&error.code==='already_submitted'){showToast('You already raced today!');return}
+   showToast(apiErrorMessage(error,'Race unavailable right now — practice instead.'));
+ }
+ async function openNicknamePicker(){hideModal();try{showModal('nickname',await api.get('/nicknames/options',{auth:false}))}catch(error){showToast('Could not load names right now.')}}
+ async function chooseNickname(name){
+   const value=String(name||'').trim();
+   if(!value){showToast('Pick a name first.');return}
+   try{
+     const existing=loadCreds();
+     if(existing){const res=await api.put('/device/nickname',{nickname:value});saveCreds({...existing,nickname:res.nickname});showToast('Nickname updated!');hideModal();showModal('settings');return}
+     const created=await api.post('/device',{nickname:value},{auth:false});
+     saveCreds({deviceId:created.deviceId,deviceKey:created.deviceKey,nickname:created.nickname});
+     hideModal();await raceBeginFlow();
+   }catch(error){showToast(error.code==='bad_nickname'?'That name is not allowed — try another.':'Could not save that name.')}
+ }
+ // 🎲 re-rolls a fresh preset straight from the server.
+ async function randomNickname(){try{const res=await friendsApi.randomNickname();await chooseNickname(res.nickname)}catch(error){showToast('Could not fetch a name right now.')}}
+ async function fillOnlineStats(){try{const d=await api.get('/device');const el=$('onlineStats');if(el)el.innerHTML=`<div class="mini-stats"><div><strong>${d.streak}</strong><small>Race streak</small></div><div><strong>${d.bestStreak}</strong><small>Best race streak</small></div><div><strong>${d.dailyPlayed}</strong><small>Races played</small></div></div><div class="mini-stats two"><div><strong>${(d.h2h&&d.h2h.wins)||0}</strong><small>H2H wins</small></div><div><strong>${(d.h2h&&d.h2h.losses)||0}</strong><small>H2H losses</small></div></div><div class="nick-stat"><strong>${esc(d.nickname||'—')}</strong><small>Nickname</small></div>`}catch(error){const el=$('onlineStats');if(el)el.innerHTML=''}}
+ async function doDeleteMyData(){
+  try{
+    await api.del('/device');
+    await native.notify.cancelDaily();   // cancel the scheduled daily reminder
+    syncer.cancel();                     // drop any pending progress sync
+    storage.clear();                     // game keys, device credentials, Sudoku saves
+    lb.clearAll();                       // Game Center leaderboard queue and opt-in
+    if(sceneLib) await sceneLib.clearLocal();
+    else await clearSceneLocalData({storage:window.localStorage,caches:window.caches||null});
+    data.unlocked=1;data.levels={};data.daily={};data.streak=0;data.lastDaily='';
+    data.race={};data.raceResult=null;
+    data.stats={games:0,stars:0,bestStreak:0,totalTime:0,wins:0};
+    data.syncedStats={games:0,stars:0,bestStreak:0,totalTime:0,wins:0};
+    data.progressUpdatedAt=0;data.progressReset=0;data.resetPending=false;
+    settings.sound=true;settings.haptics=true;settings.autoShade=true;settings.patterns=false;settings.theme='system';
+    settings.dailyReminder=false;settings.dailyReminderTime='17:00';settings.settingsUpdatedAt=0;
+    save();persistSettings();applyTheme();
+    hideModal();startGame('campaign',1);
+    showToast('Your data was deleted.');
+  }catch(error){hideModal();showToast(error.code==='bad_auth'?'Nothing to delete.':'Could not delete right now.')}
+ }
+ // Local-only reset: clears levels/stars/streak/stats on THIS device
+ // but keeps the player's settings. Everything (online + local) is removed by
+ // "Delete my data".
+ async function doResetProgress(){
+   // Local reset always happens, so this works offline.
+   data.unlocked=1;data.levels={};data.daily={};data.streak=0;data.lastDaily='';data.race={};data.raceResult=null;data.stats={games:0,stars:0,bestStreak:0,totalTime:0,wins:0};data.syncedStats={games:0,stars:0,bestStreak:0,totalTime:0,wins:0};data.progressUpdatedAt=0;data.resetPending=true;save();
+   hideModal();startGame('campaign',1);
+   // Also wipe the synced copy (every linked device) when online — best-effort, so
+   // an offline reset above still stands.
+   let synced=false;
+   // A sync that is waiting or running would put the old progress back on the server after the delete.
+   syncer.cancel();await syncer.idle();
+   // resetPending stays set when this fails (offline): the next sync sends the reset first.
+   if(loadCreds()){try{const reset=await api.del('/progress');if(reset&&reset.r)data.progressReset=reset.r;data.resetPending=false;save();synced=true}catch(error){}}
+   showToast(synced?'Progress reset on every device.':'Progress reset — your settings are kept.')
+ }
+ // Debug: tap the version line 7 times to reveal the API-base override.
+ let versionTaps=0;
+ // 7 taps on the version line reveal the tester options (Daily Sudoku switch). The API base field is NOT shown to testers:
+ // only on a local web dev server (devApiField). Developers can still set `stinky-api-base` directly (simctl defaults / devtools).
+ function devApiField(){return !IS_NATIVE&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname)}
+ let testerPassed=false;
+ function revealTesterBox(){const tb=$('testerBox');if(tb)tb.classList.remove('hidden');const box=$('apiBaseBox');if(box){box.classList.remove('hidden');const input=$('apiBaseInput');if(input)input.value=storage.get('stinky-api-base')||''}}
+ function wireVersionTaps(){const line=$('versionLine');if(!line)return;versionTaps=0;line.onclick=()=>{versionTaps+=1;if(versionTaps<7)return;versionTaps=0;if(testerPassed){revealTesterBox();showToast('Tester options unlocked');return}const g=$('testerGate');if(g){g.classList.remove('hidden');const i=$('gateInput');if(i)i.focus()}}}
+ function gateSubmit(){const i=$('gateInput');if(!i)return;if(checkTesterPassword(i.value)){testerPassed=true;i.value='';const g=$('testerGate');if(g)g.classList.add('hidden');revealTesterBox();showToast('Tester options unlocked')}else{i.value='';showToast('Not the password')}}
+ function jumpLevel(){const i=$('jumpInput'),n=Math.floor(Number(i&&i.value));if(!(n>=1&&n<=9999)){showToast('Enter a level from 1 to 9999');return}hideModal();startGame('campaign',n);if(n>data.unlocked)showToast('Test play: level '+n+' is not saved')}
+ function wireNickLimit(){const input=$('nicknameInput'),el=$('nickLimit');if(!input||!el)return;const paint=()=>{el.textContent=input.value.length+' / 16'};paint();input.addEventListener('input',paint)}
+ // ---- Daily Sudoku (testing; device-local switch, off by default) ----
+ // Separate from the Dragon Finder daily: no race, leaderboard, streak or server results. See js/sudoku/.
+ let sudokuLib=null,sudokuView=null;
+ function sudokuTesting(){return storage.get(SUDOKU_TESTING_KEY)==='1'}
+ function openSudokuView(){const root=$('sdkRoot');if(!root)return;if(!sudokuLib)sudokuLib=createSudokuLibrary({fetchImpl:(u,o)=>fetch(u,o),bundledBase:SUDOKU_BASE,remoteBase:IS_NATIVE?new URL(API_BASE).origin+'/sudoku/':null});sudokuView=createSudokuView({root,lib:sudokuLib,storage,today:todayUTC(),toast:showToast,sound,haptic})}
+ function closeSudokuView(){if(sudokuView){sudokuView.destroy();sudokuView=null}}
+ function saveApiBase(){const input=$('apiBaseInput'),value=input?input.value.trim():'';if(value)storage.set('stinky-api-base',value);else storage.remove('stinky-api-base');showToast('Saved — reloading…');setTimeout(()=>location.reload(),500)}
+ // ---- Friends + optional platform sign-in ----
+ //
+ // Everything here is optional: with no friends and no sign-in the game plays exactly
+ // as before. Errors always surface as a friendly toast, never as a dead end.
+ let challengeCount=0,challengeNotified=false;
+ function myNickname(){const creds=loadCreds();return (creds&&creds.nickname)||'a dragon'}
+ async function openFriends(){
+   if(isOffline()){showOfflineCard();return}
+   hideModal();
+   // "Nobody is ever blocked": opening Friends registers the random device first,
+   // so this screen works on a fresh install before any race has been played.
+   if(!loadCreds()&&!await ensureOnlineIdentity())return;
+   try{
+     const [data,challengeData]=await Promise.all([friendsApi.list(),friendsApi.challenges()]);
+     showModal('friends',{...(data||{}),challenges:(challengeData&&challengeData.challenges)||[]});
+   }catch(error){showToast(friendErrorMessage(error))}
+ }
+ async function friendsAdd(){
+   const input=$('friendCodeInput'),code=normalizeFriendCode(input?input.value:'');
+   if(code.length!==6){showToast('Friend codes are 6 letters and numbers.');return}
+   try{const res=await friendsApi.add(code);showToast(((res&&res.friend&&res.friend.nickname)||'Friend')+' added!');await openFriends()}
+   catch(error){showToast(friendErrorMessage(error))}
+ }
+ async function friendsRemove(id,name){
+   try{await friendsApi.remove(id);showToast((name||'Friend')+' removed.');await openFriends()}
+   catch(error){showToast(friendErrorMessage(error))}
+ }
+ async function friendsRotate(){
+   try{const res=await friendsApi.rotateCode();showToast('New friend code: '+formatFriendCode(res.friendCode));await openFriends()}
+   catch(error){showToast(friendErrorMessage(error))}
+ }
+ function friendsShareCode(code){
+   const text='Add me on StinkDoku! My friend code is '+formatFriendCode(code);
+   if(navigator.share){navigator.share({text}).catch(()=>{});return}
+   friendsCopyCode(code);
+ }
+ function friendsCopyCode(code){
+   const text=formatFriendCode(code);
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>showToast('Code copied!')).catch(()=>showToast(text));
+   else showToast(text);
+ }
+ async function friendsChallenge(id,name){
+   try{
+     const res=await friendsApi.challenge(id,6);
+     hideModal();h2hStart(res.roomCode,false,name);
+     showToast('Challenge sent to '+name+'!');
+     showModal('h2hWait',{roomCode:res.roomCode,challenged:name});
+   }catch(error){showToast(friendErrorMessage(error))}
+ }
+ async function friendsJoinChallenge(code){
+   try{await friendsApi.dismissChallenge(code)}catch(error){}
+   challengeCount=0;updateChallengeBadge();
+   hideModal();h2hStart(code,false);showModal('h2hWait',{roomCode:code});
+ }
+ function updateChallengeBadge(){
+   const btn=$('h2hButton');if(!btn)return;
+   if(challengeCount>0)btn.dataset.badge=String(challengeCount);else delete btn.dataset.badge;
+ }
+ // Cheap check on boot/resume: a pending challenge should be impossible to miss.
+ async function checkChallenges(){
+   if(!loadCreds())return;
+   try{
+     const data=await friendsApi.challenges(),list=(data&&data.challenges)||[];
+     challengeCount=list.length;updateChallengeBadge();
+     if(list.length&&!challengeNotified){challengeNotified=true;showToast(''+list[0].fromNickname+' challenged you! Tap the crossed swords to join.')}
+   }catch(error){}
+ }
+ async function fillFriendCodeSub(){
+   const sub=$('friendsSub');if(!sub||!loadCreds())return;
+   try{const data=await friendsApi.list();sub.textContent='Your code: '+formatFriendCode(data.friendCode)+' · '+((data.friends||[]).length)+' friend(s)'}
+   catch(error){}
+ }
+ // Optional platform sign-in (Game Center / Play Games). The row only appears when the
+ // device actually supports it; otherwise nothing changes and the nickname is used.
+ async function fillPlatformRow(){
+   const row=$('platformSignInRow');if(!row)return;
+   const status=await native.gameServices.isAvailable();
+   if(!status||!status.available){row.classList.add('hidden');return}
+   row.classList.remove('hidden');
+   const sub=$('platformSignInSub');
+   if(sub)sub.textContent='Optional — use your '+platformLabel(status.platform)+' name and friends';
+ }
+ // Game Center leaderboards (public/js/leaderboards.js): native iOS only, after an explicit Game Center
+ // sign-in. The four boards are fed by existing values — see lbStars / lbAfterRace / lbSyncServer.
+ async function fillLeaderboardsRow(){
+   const row=$('leaderboardsRow');if(!row)return;
+   try{if(lb.enabled()&&await lb.restore())row.classList.remove('hidden')}catch(error){}
+ }
+ async function openGcLeaderboards(){
+   const res=await lb.showLeaderboards();
+   if(!res.ok)showToast(res.reason==='not_signed_in'?'Sign in to Game Center first.':'Leaderboards are not available right now.');
+ }
+ // Flames board: first clears only. The total is the best stars per campaign level (never data.stats.stars,
+ // which grows on every replay), so replaying easy levels cannot pad it.
+ function lbStars(){lb.submitScore(lb.IDS.stars,lb.levelStarsTotal(data.levels))}
+ // Daily race: the ranked time (elapsed + penalties, ms) and the server's best race streak. A result the
+ // server flagged "under review" is not posted.
+ function lbAfterRace(result,date){
+   if(!result||result.flagged)return;
+   lb.submitScore(lb.IDS.daily,result.adjustedMs||result.elapsedMs,{day:date});
+   lb.submitScore(lb.IDS.streak,result.bestStreak);
+ }
+ // Server-authoritative values: best race streak and head-to-head wins, from GET /device.
+ async function lbSyncServer(){
+   if(!lb.enabled()||!loadCreds())return;
+   try{const d=await api.get('/device');lb.submitScore(lb.IDS.streak,d&&d.bestStreak);lb.submitScore(lb.IDS.h2h,d&&d.h2h&&d.h2h.wins)}catch(error){}
+ }
+ // Everything the boards need, sent quietly: after sign-in and on boot. No-op on web / Android / signed out.
+ async function lbSyncAll(){
+   try{if(!lb.enabled()||!await lb.restore())return;lbStars();await lbSyncServer()}catch(error){}
+ }
+ async function platformSignIn(){
+   const status=await native.gameServices.isAvailable();
+   if(!status||!status.available){showToast('Platform sign-in is not set up yet.');return}
+   if(!loadCreds()&&!await ensureOnlineIdentity())return;
+   showToast('Signing in…');
+   const result=await native.gameServices.signIn();
+   if(!result||!result.signedIn){
+     const reason=result&&result.reason;
+     showToast(reason==='not_signed_in'?('Sign in to '+platformLabel(status.platform)+' on this device first.'):reason==='timeout'?('Game Center did not respond — keep playing as '+myNickname()+'!'):('Could not sign in — keep playing as '+myNickname()+'!'));
+     return;
+   }
+   if(status.platform==='ios'){lb.markOptIn();lbSyncAll()}
+   await syncPlatformFriends(status.platform,result.playerId);
+   const name=String(result.displayName||'').trim();
+   if(status.platform==='ios'){
+     const synced=await claimGameCenter();
+     if(synced){
+       const wasFirstRun=firstRun;firstRun=false;
+       if(wasFirstRun&&synced.merged)openLinkedProgress();
+       // A merged dragon keeps its established nickname; a brand-new link may take the Game Center name.
+       const offer=!synced.merged&&name&&name!==myNickname()&&/^[\w ]{1,16}$/.test(name)?name:'';
+       if(wasFirstRun&&!synced.merged){showToast('Game Center is connected — your progress will follow you.');showModal('welcome',{step:0,first:true});return}
+       showModal('gcSynced',{...synced,offerName:offer});
+       return;
+     }
+   }
+   if(name&&name!==myNickname())showModal('platformName',{name});
+   else showToast('Signed in!');
+ }
+ // Game Center auto-sync: Apple's signed identity lets the server recognise this account and
+ // merge any dragon that already uses it (same rules as a link code). Only an explicit sign-in
+ // gets here, so an online id is never created behind the player's back.
+ async function claimGameCenter(){
+   try{
+     const id=await native.gameServices.getIdentity();
+     if(!id||!id.ok){showToast('Game Center could not confirm who you are. Try again in a moment.');return null}
+     const res=await linkApi.platform(id);
+     const creds=loadCreds();if(creds&&res&&res.nickname)saveCreds({...creds,nickname:res.nickname});
+     storage.set('stinky-synced','1');
+     if(res&&res.merged)await syncNow();
+     return res;
+   }catch(error){showToast(linkErrorMessage(error));return null}
+ }
+ // The quiet "Played before?" link on the first walkthrough card. Opens the same link-a-device flow as Settings → Link a device;
+ // on a platform with Game Center it first offers that too (the old first-run card, now only shown when asked for).
+ async function firstRunPlayedBefore(){
+   if(isOffline()){showToast('Connect to the internet to continue from another device.');return}
+   let gc=false;try{const st=await native.gameServices.isAvailable();gc=!!(st&&st.available&&st.platform==='ios')}catch(error){}
+   firstRun=true;
+   if(gc)showModal('playedBefore',{gc});else showModal('linkJoin',{firstRun:true});
+ }
+ async function firstRunGameCenter(){firstRun=true;hideModal();await platformSignIn();if(firstRun){firstRun=false;showModal('welcome',{step:0,first:true})}}
+ async function usePlatformName(name){
+   try{
+     const res=await api.put('/device/nickname',{nickname:name});
+     const creds=loadCreds();if(creds)saveCreds({...creds,nickname:res.nickname});
+     hideModal();showModal('settings');showToast('Name updated to '+res.nickname+'!');
+   }catch(error){hideModal();showModal('settings');showToast('That name was not allowed — keeping yours.')}
+ }
+ // Sends only hashes: the raw platform ids never leave the device.
+ async function syncPlatformFriends(platform,playerId){
+   try{
+     const list=await native.gameServices.getFriends();
+     const ids=((list&&list.friends)||[]).map(f=>f.playerId);
+     const payload=await buildPlatformSync(platform,playerId,ids);
+     if(!payload)return;
+     const res=await friendsApi.syncPlatform(payload);
+     if(res&&res.linked)showToast(res.linked+' platform friend'+(res.linked===1?'':'s')+' found!');
+   }catch(error){}
+ }
+
+
+
+ // ---- Head-to-head ----
+ let h2h=null,h2hSeq=0,h2hPending=null,lastH2H=null;
+ function puffMarks(n){const left=Math.max(0,Math.min(3,n|0));return Array.from({length:3},(_,i)=>`<svg class="puff${i<left?'':' empty'}" viewBox="0 3 24 18" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z"/></svg>`).join('')}
+ function puffLabel(n){const left=Math.max(0,n|0);return left===1?'1 puff of puff power remains':left+' puffs of puff power remain'}
+ function h2hBar(){const bar=$('h2hBar');if(!h2h||!h2h.roomCode){if(!bar.classList.contains('hidden')){bar.classList.add('hidden');scheduleLayout()}return}if(bar.classList.contains('hidden')){bar.classList.remove('hidden');scheduleLayout()}const o=h2h.opponent,n=current&&current.puzzle?current.puzzle.n:6;$('h2hOppName').textContent=h2h.opponentName||'Opponent';$('h2hOppDragons').innerHTML=DRG+' '+o.dragons+'/'+n;$('h2hOppHearts').innerHTML=puffMarks(o.hearts);$('h2hOppHearts').setAttribute('aria-label','Opponent: '+puffLabel(o.hearts));$('h2hDot').classList.toggle('on',!!o.connected);$('h2hDot').classList.toggle('off',!o.connected)}
+ function h2hClient(){return new H2HClient({ message:onH2HMessage, status:onH2HStatus, failed:onH2HFailed })}
+ function h2hLeave(silent){if(h2h&&h2h.client)h2h.client.close();h2h=null;$('h2hBar').classList.add('hidden');scheduleLayout();if(!silent){hideModal();startGame('campaign',data.unlocked);showToast('Left the match.')}}
+ async function h2hEnsureDevice(){if(loadCreds())return true;return Boolean(await ensureOnlineIdentity())}
+ function h2hOpen(){if(isOffline()){showOfflineCard();return}showModal('h2hMenu');checkChallenges()}
+ function h2hStart(code,quick,challenged){h2h={client:h2hClient(),roomCode:quick?null:code,slot:null,players:[],opponent:{dragons:0,hearts:3,connected:true},opponentName:challenged||'Opponent',challenged:challenged||null,startedAt:null};h2h.client.connect(quick?quickMatchSocketUrl():roomSocketUrl(code))}
+ async function h2hCreate(){if(!await h2hEnsureDevice())return;hideModal();api.post('/h2h/rooms',{n:6}).then((r)=>{h2hStart(r.roomCode,false);showModal('h2hWait',{roomCode:r.roomCode})}).catch((error)=>{showToast(apiErrorMessage(error,'Could not create a room.'));showModal('h2hMenu')})}
+ async function h2hJoin(){const input=$('h2hCodeInput'),code=normalizeRoomCode(input?input.value:'');if(code.length!==6){showToast('Enter the 6-letter room code.');return}if(!await h2hEnsureDevice())return;hideModal();h2hStart(code,false);showModal('h2hWait',{roomCode:code})}
+ async function h2hQuick(){if(!await h2hEnsureDevice())return;hideModal();h2hStart(null,true);showModal('h2hSearch')}
+ function h2hCancel(){h2hLeave(true);showModal('h2hMenu')}
+ function h2hReady(){if(h2h&&h2h.client)h2h.client.send({type:'ready'})}
+ function h2hRematch(){if(h2h&&h2h.client){h2h.client.send({type:'rematch'});showToast('Rematch requested — waiting for the other dragon.')}}
+ function h2hForfeit(){if(h2h&&h2h.client)h2h.client.send({type:'forfeit'})}
+ // Android hardware back button: close an open modal first, otherwise
+ // offer to leave a live head-to-head, otherwise send the app to the background.
+ // Only ever fires on Android — the App plugin emits `backButton` there alone.
+ function handleBackButton(){
+   if(modalOpen){hideModal();return}
+   if(current&&current.mode==='h2h'){showModal('h2hLeaveConfirm');return}
+   native.minimizeApp();
+ }
+ function h2hShareCode(code){const text='Race me on StinkDoku! Room code: '+code;if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>showToast('Code copied!')).catch(()=>showToast(text));else showToast(text)}
+ // The connection gave up (js/h2h.js): a wrong room code, a closed room, or a drop that did not come back.
+ function onH2HFailed(failure){
+   if(!h2h||h2h.reauth==='pending')return;
+   if(current&&current.mode==='h2h'&&completed){h2h.client.close();return} // the result sheet stays; the room is simply gone
+   const text=h2hFailureText(failure,{joined:Boolean(h2h.slot),quick:!h2h.roomCode}),playing=current&&current.mode==='h2h';
+   h2hLeave(true);if(playing)startGame('campaign',data.unlocked);
+   showToast(text);showModal('h2hMenu');
+ }
+ // The room did not know this device (see recoverIdentity in js/api.js): get a new identity and join again, once.
+ function h2hReauth(){
+   const client=h2h.client;h2h.reauth='pending';
+   recoverIdentity().then(creds=>{
+     if(!h2h||h2h.client!==client)return;
+     h2h.reauth='done';
+     if(creds){client.connect(client.url);return}
+     h2hLeave(true);showToast('Could not join the match. Try again!');showModal('h2hMenu');
+   });
+ }
+ function onH2HStatus(status){if(!h2h)return;h2h.opponent.connected=status.connected;h2hBar();if(!status.connected)showToast('Connection lost — reconnecting…')}
+ function onH2HMessage(data){
+   if(!h2h)return;
+   if(data.type==='queued')return;
+   if(data.type==='matched'){const code=normalizeRoomCode(data.roomCode);h2h.client.close();if(code.length!==6){h2hLeave(true);showToast('Could not join the match. Try again!');showModal('h2hMenu');return}h2hStart(code,false);return}
+   if(data.type==='welcome'){h2h.slot=data.you.slot;h2h.players=data.players||[];h2h.opponentName=(h2h.players.filter((p)=>p.slot!==h2h.slot)[0]||{}).nickname||h2h.challenged||'Opponent';showModal('h2hLobby',{players:h2h.players,slot:h2h.slot,challenged:h2h.challenged,roomCode:h2h.roomCode});return}
+   if(data.type==='lobby'){h2h.players=data.players||[];h2h.opponentName=(h2h.players.filter((p)=>p.slot!==h2h.slot)[0]||{}).nickname||h2h.opponentName;if(modalOpen)showModal('h2hLobby',{players:h2h.players,slot:h2h.slot,challenged:h2h.challenged,roomCode:h2h.roomCode});return}
+   if(data.type==='countdown'){h2hPending={n:data.n,regions:data.regions};showModal('h2hCountdown');return}
+   if(data.type==='start'){h2h.startedAt=data.startedAt;h2hBegin(null);return}
+   if(data.type==='state'){h2hBegin(data);return}
+   if(data.type==='mark_result'){h2hApplyMark(data);return}
+   if(data.type==='opponent_progress'){const size=current&&current.puzzle?current.puzzle.n:6;const finished=data.dragons>=size&&h2h.opponent.dragons<size;h2h.opponent.dragons=data.dragons;h2h.opponent.hearts=data.hearts;h2hBar();if(finished)haptic('heavy');return}
+   if(data.type==='opponent_status'){h2h.opponent.connected=!!data.connected;h2hBar();return}
+   if(data.type==='game_over'){h2hEnd(data);return}
+   if(data.type==='room_full'){h2hLeave(true);showToast('That room is already full.');showModal('h2hMenu');return}
+   if(data.type==='no_match'){h2hLeave(true);showToast('No dragons around. Try again!');showModal('h2hMenu');return}
+   if(data.type==='error'){if(data.code==='bad_auth'&&!h2h.reauth){h2hReauth();return}const text=data.code==='bad_auth'?'Could not join the match. Try again!':h2hErrorText(data.code);if(text)showToast(text)}
+ }
+ function h2hBegin(resync){
+   const info=resync&&resync.regions?{n:resync.n,regions:resync.regions,yourMarks:resync.yourMarks,yourHearts:resync.yourHearts,opponent:resync.opponent}:h2hPending;
+   if(!info||!info.regions)return;
+   const puzzle=raceBoard(info.regions);
+   current={mode:'h2h',level:0,date:todayUTC(),puzzle};
+   marks=info.yourMarks&&info.yourMarks.length===puzzle.n*puzzle.n?[...info.yourMarks]:Array(puzzle.n*puzzle.n).fill(0);
+   hearts=info.yourHearts!=null?info.yourHearts:3;hintsUsed=0;history=[];hintIndex=-1;completed=false;paused=false;elapsed=0;race=null;focusedTile=0;clockStart=Date.now();
+   if(info.opponent)h2h.opponent={dragons:info.opponent.dragons||0,hearts:info.opponent.hearts!=null?info.opponent.hearts:3,connected:info.opponent.connected!==false};
+   hideModal();render();h2hBar();showToast('Go!');
+ }
+ function h2hApplyMark(data){
+   if(!current||current.mode!=='h2h')return;
+   if(!data.ok){marks[data.index]=0;hearts=data.hearts;render();sound('wrong');haptic('error');showToast('Wrong spot!');return}
+   marks[data.index]=data.mark;render();
+ }
+ function h2hEnd(data){
+   pauseClock();completed=true;const won=data.winner===h2h.slot,lost=Boolean(data.winner)&&data.winner!==h2h.slot;
+   const reason={solved:'all dragons tucked in',forfeit:'forfeit',out_of_hearts:won?'Your opponent ran out of puff':lost?'You ran out of puff':'out of puff',timeout:'time ran out',disconnect:'the other dragon dropped',abandoned:'the room closed'}[data.reason]||data.reason;
+   if(won){sound('win');haptic('success');confetti()}else if(lost){sound('wrong');haptic('heavy')}
+   lastH2H={won,lost,draw:!data.winner,reason};if(won)setTimeout(lbSyncServer,2500);showModal('h2hResult',lastH2H);
+ }
+ let lastTap=null; // last tap that made a claw mark (double-tap window; see marks.js)
+ function h2hPlace(index,forcePlace=false){
+   if(!h2h||!h2h.client)return;
+   // A placed dragon is locked in head-to-head too: nothing is sent, so it cannot be cycled back to empty.
+   const t=forcePlace?{next:nextMark(marks[index],true),lastTap:null}:tapOutcome(marks[index],index,lastTap,performance.now());lastTap=t.lastTap;const next=t.next;if(next===null)return;
+   h2hSeq+=1;
+   if(!h2h.client.send({type:'mark',seq:h2hSeq,index,mark:next})){showToast('Not connected — reconnecting…');return}
+   hintIndex=-1;
+   if(next!==2){marks[index]=next;render()}else{sound('place')}
+ }
+
+ const lossCounts={};
+ function startGame(mode='campaign',level=data.unlocked){
+   endRevealForNewGame();if(mode!=='race')race=null;
+   if(mode!=='h2h'&&h2h)h2hLeave(true);
+   const date=todayUTC(),seed=mode==='daily'?hashString(date):hashString('level-'+level),n=mode==='daily'?6:levelSize(level);
+   // Daily keeps the plain generator (unchanged); campaign levels are the tutorial + difficulty-graded puzzles.
+   const puzzle=mode==='daily'?generate(n,seed):levelPuzzle(level);
+   current={mode,level,date,puzzle};
+   let saved=progressRef();
+   // A saved in-progress board only applies if it is the same puzzle (campaign levels 1-85 were re-graded in 3.27).
+   if(saved&&!saved.done&&saved.puzzle&&!samePuzzle(saved.puzzle,puzzle)){saved=null;if(mode!=='daily')delete data.levels[level]}
+   {const st=restoreState(saved,n);marks=st.marks;hearts=st.hearts;hintsUsed=st.hintsUsed;elapsed=st.elapsed;completed=st.completed}
+   // A game that was lost and then closed comes back as a fresh try, not as a board that can be played on with no puffs.
+   if(hearts<=0&&!completed){marks=Array(n*n).fill(0);hearts=3;hintsUsed=0;elapsed=0}
+   secondWindUsed=false;focusedTile=0; // per board: second wind is offered once on each new board; the keyboard cursor starts on the first space
+   history=[];hintIndex=-1;paused=false;clockStart=Date.now();
+   render();
+   if(!saved)showToast(mode==='daily'?'Daily puzzle is ready!':'Level '+level+' is ready!');
+ }
+ function render(){if(!current)return;const {n,regions,solution}=current.puzzle;const dragons=marks.filter(x=>x===2).length;
+   $('levelText').textContent=current.mode==='h2h'?'Match':current.mode==='race'?'Daily Race':current.mode==='daily'?'Daily '+dailyLabel(current.date):'Level '+current.level;
+   $('dragonCount').textContent=dragons+' / '+n+' dragons';$('progressBar').style.width=(dragons/n*100)+'%';$('progressTrack').setAttribute('aria-valuenow',String(Math.round(dragons/n*100)));
+   $('livesText').innerHTML=puffMarks(hearts);
+   $('livesText').setAttribute('aria-label',puffLabel(hearts));$('timeText').textContent=formatTime(getElapsed());
+   $('difficultyText').innerHTML=(n<=5?''+ico('sprout')+' Baby':n<=7?''+ico('leaf')+' Young':''+ico('flame')+' Fire')+' dragon · '+n+' × '+n;
+   $('levelsButton').textContent=current.mode==='h2h'?'Leave match':(current.mode==='daily'||current.mode==='race')?'Back to levels ↗':'Choose level ↗';
+   const h2hMode=current.mode==='h2h';
+   updatePauseView();
+   $('tipText').textContent=(current.mode==='campaign'&&tutorialTip(current.level))||DEFAULT_TIP;
+   $('undoButton').disabled=h2hMode||paused||history.length===0;
+   $('hintButton').classList.toggle('hidden',h2hMode);
+   {const left=hintsLeft(hintsUsed);$('hintButton').innerHTML=tool('hint','Hint '+left);$('hintButton').disabled=left===0||completed;$('hintButton').setAttribute('aria-label','Hint, '+left+' left')}
+   $('resetButton').classList.toggle('hidden',h2hMode);
+   $('pauseButton').innerHTML=h2hMode?tool('flag','Forfeit'):completed?(current.mode==='campaign'?tool('next','Next level'):tool('map','Levels')):paused?tool('play','Resume'):tool('pause','Pause');
+   // the grid is n stacked rows (role=row), each its own n-column grid, so iOS/VoiceOver
+   // see grid > row > gridcell. Same 1px gaps as the old flat n x n grid, so the geometry is identical.
+   $('board').style.gridTemplateColumns='minmax(0,1fr)';$('board').style.gridTemplateRows=`repeat(${n},minmax(0,1fr))`;
+   $('board').setAttribute('aria-rowcount',String(n));$('board').setAttribute('aria-colcount',String(n));
+   const usedRows=new Set(),usedCols=new Set(),usedRegs=new Set();for(let k=0;k<marks.length;k++)if(marks[k]===2){usedRows.add(Math.floor(k/n));usedCols.add(k%n);usedRegs.add(regions[k])}
+   // A tap changes one or two squares, so patch only those. Rebuilding the whole grid on every tap made every dragon,
+   // claw mark and square repaint (visible as a flash on every touch); an untouched square is now never re-created.
+   const makeTile=i=>{
+      const r=Math.floor(i/n),c=i%n,reg=regions[i],mark=marks[i],tile=document.createElement('button');
+      tile.type='button';tile.className='tile'+(i===hintIndex?' hinted':'')+' '+patternClass(reg);tile.dataset.index=String(i);
+      tile.setAttribute('role','gridcell');tile.setAttribute('aria-colindex',String(c+1));tile.setAttribute('aria-label',cellLabel(r,c,mark,reg));
+      if(i===focusedTile)tile.setAttribute('tabindex','0');else tile.setAttribute('tabindex','-1');
+      const pal=PALETTE[reg%PALETTE.length];tile.style.setProperty('--cell',pal);const ed=regionEdges(i,n,regions);if(ed.bw!=='0px 0px 0px 0px')tile.style.setProperty('--bw',ed.bw);
+      if(mark===2){if(i===popIndex)tile.classList.add('pop');tile.innerHTML=(animator.canAnimate(dragonSlot(reg))?animator.dragonHtml(dragonSlot(reg),i):dragonImg(reg))+STINK;tile.classList.add('success')}
+      else if(mark===1)tile.innerHTML='<span class="cross" aria-hidden="true"></span>';
+      else if(settings.autoShade&&(usedRows.has(r)||usedCols.has(c)||usedRegs.has(reg)))tile.classList.add('blocked');
+      if(ed.rc)tile.insertAdjacentHTML('beforeend',ed.rc);
+      tile.dataset.k=[mark,tile.classList.contains('blocked')?1:0,i===hintIndex?1:0,mark===2&&animator.canAnimate(dragonSlot(reg))?1:0].join('|');
+      return tile};
+   const sig=n+'|'+regions.join(',')+'|'+(settings.autoShade?1:0),boardEl=$('board');
+   if(boardEl.dataset.sig===sig&&boardEl.querySelectorAll('.tile').length===n*n){
+      const old=boardEl.querySelectorAll('.tile');
+      for(let i=0;i<n*n;i++){const t=makeTile(i);if(old[i].dataset.k!==t.dataset.k)old[i].replaceWith(t);else old[i].setAttribute('tabindex',i===focusedTile?'0':'-1')}
+   }else{
+      const frag=document.createDocumentFragment();let rowEl=null;
+      for(let i=0;i<n*n;i++){if(i%n===0){rowEl=document.createElement('div');rowEl.className='board-row';rowEl.setAttribute('role','row');rowEl.setAttribute('aria-rowindex',String(i/n+1));rowEl.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;frag.appendChild(rowEl)}rowEl.appendChild(makeTile(i))}
+      boardEl.replaceChildren(frag);boardEl.dataset.sig=sig;
+   }
+   popIndex=-1;
+   $('board').classList.toggle('patterns',!!settings.patterns);
+   const focusEl=$('board').querySelector(`[data-index="${focusedTile}"]`);if(focusEl&&(document.activeElement===document.body||!document.activeElement||$('board').contains(document.activeElement)))focusEl.focus();
+ }
+ // Small drawn stink puff on a placed dragon (replaces the emoji, which was clipped and looked different per device).
+ const STINK='<svg class="stink" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19a4.5 4.5 0 0 1-.7-8.95A6 6 0 0 1 17.8 9a5 5 0 0 1-.3 10z" fill="#e3f2bd" stroke="#4f8a3c" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 15.5c1.5 1 3 .2 3-1.2" fill="none" stroke="#4f8a3c" stroke-width="1.8" stroke-linecap="round"/></svg>';
+ // One path through every edge between two different areas plus the outer edge, in an n x n viewBox. Redrawn only when the puzzle changes.
+ // Area borders for one square, as background layers for .tile::before (see the CSS note).
+ function regionEdges(i,n,regions){const r=Math.floor(i/n),c=i%n,g=regions[i],at=(rr,cc)=>rr<0||cc<0||rr>=n||cc>=n?-1:regions[rr*n+cc],
+   T=at(r-1,c)!==g,B=at(r+1,c)!==g,L=at(r,c-1)!==g,R=at(r,c+1)!==g,w='var(--region)',z=x=>x?w:'0px';let rc='';
+   if(!T&&!L&&at(r-1,c-1)!==g)rc+='<i class="rc tl"></i>';if(!T&&!R&&at(r-1,c+1)!==g)rc+='<i class="rc tr"></i>';
+   if(!B&&!L&&at(r+1,c-1)!==g)rc+='<i class="rc bl"></i>';if(!B&&!R&&at(r+1,c+1)!==g)rc+='<i class="rc br"></i>';
+   return {bw:z(T)+' '+z(R)+' '+z(B)+' '+z(L),rc}}
+ function place(index,forcePlace=false){if(!current||modalOpen||completed)return;if(hearts<=0){showModal('lost');return}if(paused)return;
+   if(current.mode==='h2h'){h2hPlace(index,forcePlace);return}
+   // A placed dragon is locked (tap or long-press): change nothing — no sound, no history entry. Undo removes it.
+   if(marks[index]===2)return;
+   animator.poke();hintIndex=-1;const old=marks[index],tap=forcePlace?{next:nextMark(old,true),lastTap:null}:tapOutcome(old,index,lastTap,performance.now()),next=tap.next;lastTap=tap.lastTap;
+   if(next===1&&tapHintDue(marks.filter(m=>m===1).length+1,data.stats&&data.stats.wins,storage.get(KEY_TAPHINT))){storage.set(KEY_TAPHINT,'1');showToast(TAP_HINT_TEXT)}
+   if(next===2){const n=current.puzzle.n;if(current.puzzle.solution[Math.floor(index/n)]!==index%n){
+      // Wrong placement always spends puff power, including tutorial levels 1-3.
+      hearts--;if(current.mode==='race')raceMistakes++;sound('wrong');haptic('error');
+      render();{const t=$('board').querySelector(`[data-index="${index}"]`);animator.puff(document.querySelector('.board-frame'),t,dragonSlot(current.puzzle.regions[index]))}
+      if(hearts<=0){pauseClock();if(current.mode==='campaign')lossCounts[current.level]=(lossCounts[current.level]||0)+1;setTimeout(()=>showModal('lost'),310)}else{showToast(current.mode==='campaign'&&isTutorialLevel(current.level)?'Not that one — that cost a puff. Read the tip under the board and try again!':['Oops! That den belongs to another dragon.','Phew! Wrong spot. Try another.','That dragon says: nope!'][randIndex(Math.random,3)]);persistInProgress()};return;
+   }}
+   if(next===old)return;
+   history.push([...marks]);if(history.length>120)history.shift();marks[index]=next;
+   if(next===2){popIndex=index;animator.markPlaced(index);sound('place');haptic('light');if(!isTestPlay())data.stats.wins=(data.stats.wins||0)+1}else{sound('tap');haptic('selection')}
+   focusedTile=index;render();persistInProgress();if(marks.filter(v=>v===2).length===current.puzzle.n)win();
+ }
+ function undo(){if(!current||modalOpen||completed||paused||history.length===0)return;marks=history.pop();hintIndex=-1;sound('tap');render();persistInProgress()}
+ function hint(){if(!current||modalOpen||completed||paused||current.mode==='h2h')return;
+   if(hintsLeft(hintsUsed)<=0){showToast('No hints left in this game.');return}
+   // A hint never reveals a dragon: it X's out one cell that cannot hold one.
+   const h=pickHint({n:current.puzzle.n,regions:current.puzzle.regions,solution:current.puzzle.solution,marks});
+   if(!h){showToast('Nothing left to rule out — trust the dragons!');return}
+   history.push([...marks]);if(history.length>120)history.shift();marks[h.index]=1;
+   hintIndex=h.index;focusedTile=h.index;hintsUsed++;sound('tap');haptic('selection');render();
+   showToast(''+h.reason+' ('+hintsLeft(hintsUsed)+' left)');
+   persistInProgress();
+ }
+ function reset(confirm=false){if(!current)return;const hasProgress=marks.some(x=>x)||getElapsed()>10;if(!confirm&&hasProgress){showModal('reset');return}// In a Daily Race a restart clears the board and refills the puffs, but hints used and mistakes made still count.
+   const racing=current.mode==='race';marks.fill(0);hearts=3;secondWindUsed=false;history=[];hintIndex=-1;if(!racing){hintsUsed=0;elapsed=0;clockStart=Date.now()}completed=false;paused=false;hideModal();render();persistInProgress();showToast('The puzzle is ready for a fresh start!')}
+ function win(){
+   pauseClock();completed=true;updatePauseView();render();const {mode,level,date}=current,seconds=getElapsed(),stars=hearts===3&&hintsUsed===0?3:hearts>=2&&hintsUsed<=1?2:1;
+   if(mode==='race'){data.stats.games=(data.stats.games||0)+1;data.stats.totalTime=(data.stats.totalTime||0)+seconds;save();scheduleSync();sound('win');haptic('success');if(!runReveal(()=>{}))confetti();submitRace();return}
+   const old=progressRef(),best=old?.done?Math.max(old.stars||0,stars):stars;
+    // Tester jump (Settings, password gated) can start a level above the unlocked one: such test plays are never recorded.
+    const testPlay=mode==='campaign'&&level>data.unlocked;
+    if(!testPlay){data.stats.games=(data.stats.games||0)+1;data.stats.stars=(data.stats.stars||0)+stars;data.stats.totalTime=(data.stats.totalTime||0)+seconds;}
+   if(mode==='daily'){
+      if(!old?.done){if(data.lastDaily!==date){const y=new Date(date+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);const prev=y.toISOString().slice(0,10);data.streak=data.lastDaily===prev?(data.streak||0)+1:1;data.lastDaily=date;data.stats.bestStreak=Math.max(data.stats.bestStreak||0,data.streak)}}
+      data.daily[date]={done:true,stars:best,seconds:old?.done?Math.min(old.seconds||seconds,seconds):seconds};
+   }else if(!testPlay){data.levels[level]={done:true,stars:best,seconds:old?.done?Math.min(old.seconds||seconds,seconds):seconds};data.unlocked=Math.max(data.unlocked,level+1)}
+   save();scheduleSync();lbStars();if(mode==='daily')scheduleDailyReminder();sound('win');haptic('success');
+   const showWon=()=>showModal('won',{reg:current.puzzle.regions[focusedTile]??0,stars,seconds,par:parSeconds(current.puzzle.n),underPar:underPar(seconds,current.puzzle.n),syncNudge:syncNudgeDue(data.stats&&data.stats.games,!!storage.get('stinky-synced'))});
+   if(runReveal(showWon)){if(stars===3)setTimeout(()=>showToast('You’re on fire! 3 flames!'),1200)}
+   else{confetti();if(stars===3)showToast('You’re on fire! 3 flames!');setTimeout(showWon,350)}
+ }
+ function confetti(){const colors=['#eea99a','#f4dc75','#80c9a4','#bad8eb','#b8a4df','#91c4b0'];for(let i=0;i<40;i++){const x=document.createElement('div');x.className='confetti';x.style.background=colors[i%colors.length];x.style.left=(3+Math.random()*94)+'vw';x.style.top=(-15-Math.random()*200)+'px';x.style.animationDelay=(Math.random()*.45)+'s';x.style.animationDuration=(1.4+Math.random()*1.1)+'s';document.body.appendChild(x);setTimeout(()=>x.remove(),2800)}}
+ function shareResultText(){
+   const {mode,level,date,puzzle}=current;
+   const nl=String.fromCharCode(10);
+   if(mode==='race'){const r=data.raceResult||{};return 'StinkDoku Daily Race '+dailyLabel(date)+nl+'🏁 '+(r.rank?'#'+r.rank+' of '+r.total+' in ':'')+formatTime(((r.adjustedMs||r.elapsedMs)||getElapsed()*1000)/1000)+(r.penaltyMs?' (+'+Math.round(r.penaltyMs/1000)+'s)':'')}
+   if(mode==='h2h'){const r=lastH2H||{};return 'StinkDoku Head-to-Head'+nl+(r.won?'🏆 You win!':r.draw?'🤝 A draw!':'💨 You lost')+(r.reason?' ('+r.reason+')':'')}
+   const stars=progressRef()?.stars||1,n=puzzle.n;
+   const emoji=flameEmoji(stars);
+   return 'StinkDoku '+(mode==='daily'?'Daily '+dailyLabel(date):'Level '+level)+nl+emoji+' in '+formatTime(getElapsed())+(underPar(getElapsed(),n)?' ⛳ under par':'')+nl+n+'×'+n+' puzzle';
+ }
+ async function shareResult(){
+   if(!current||!completed)return;
+   const text=shareResultText();
+   if(!text)return;
+   const ok=await native.share({title:'StinkDoku',text,url:PUBLIC_URL});
+   if(!ok)showToast(text);
+   else if(!native.isNative&&typeof navigator.share!=='function')showToast('Copied! Share your stink!');
+ }
+ function showModal(type,extra={}){closeSudokuView();if(revealCtl&&type!=='won'&&type!=='raceDone')endRevealForSheet();if(!current&&!['sudoku','stats','settings','linkMenu','linkCode','linkJoin','devices','resetProgress','offline','playedBefore','gcSynced'].includes(type))return;if(!modalOpen)resumeAfterModal=!paused;pauseClock();modalOpen=true;
+   let body='';const close='<button class="close" data-action="close" aria-label="Close">×</button>';
+   if(type==='welcome'){const steps=walkthroughSteps(touchPrimary()),i=Math.min(Math.max(extra.step||0,0),steps.length-1),st=steps[i],last=i===steps.length-1;
+     const cells=WALK_REGIONS.map((g,k)=>{const cls='w'+g+(st.hi.includes(k)?' hi':'')+(st.bad.includes(k)?' bad':'');return `<i class="${cls}" aria-hidden="true">${st.dragons.includes(k)||st.bad.includes(k)?dragonImg(g,'walk-dragon'):(st.marks||[]).includes(k)?'<span class="cross"></span>':''}</i>`}).join('');
+     body=`<button class="close" data-action="walkSkip" aria-label="Skip walkthrough">×</button><div class="modal-head"><div class="modal-icon">${ico(st.icon)}</div><h2>${st.title}</h2><p>${st.text}</p></div><div class="walk-board" aria-hidden="true">${cells}</div><div class="walk-dots" aria-hidden="true">${steps.map((_,k)=>`<span class="${k===i?'on':''}"></span>`).join('')}</div><div class="btn-row">${i>0?`<button class="secondary" data-action="walkBack" data-step="${i-1}"${extra.first?' data-first="1"':''}>Back</button>`:`<button class="secondary" data-action="walkSkip">Skip</button>`}<button class="primary${last?' green':''}" data-action="${last?'walkSkip':'walkNext'}" data-step="${i+1}"${extra.first?' data-first="1"':''}>${last?'Let’s play!':'Next'}</button></div>${extra.first?'<button class="text-link" data-action="firstRunPlayedBefore">Played before? Link a device</button>':''}`}
+   else if(type==='how')body=`${close}<div class="modal-head"><div class="modal-icon">${ico('dragon')}</div><h2>How to play</h2><p>Dragons are fussy. Each wants a den of their own!</p></div><ul class="rules"><li><b>${ico('rowcol')}</b> One dragon in every row and column.</li><li><b>${ico('palette')}</b> One dragon in each colored area.</li><li><b>${ico('block')}</b> Dragons must not touch — even at the corners.</li><li><b>${ico('hint')}</b> Stuck? You get 3 hints per game. Each one rules out a space that can’t hold a dragon.</li><li><b><img class="how-claw" src="art/marks/claw-dark.svg" alt=""></b> ${tapHelpText(touchPrimary())}</li><li><b>${ico('puff')}</b> Three puffs of puff power. Wrong dragon costs one.</li></ul><button class="primary full" data-action="close">Got it. Let’s play!</button>`;
+   else if(type==='won')body=`${close}<div class="modal-head"><div class="modal-dragon rg${(extra.reg||0)%PALETTE.length}">${dragonImg(extra.reg||0,'hero-dragon')}</div>${flameLine(extra.stars,'starline')}<h2>${flameHeadline(extra.stars)}</h2><p>The dragons are cozy. You finished in ${formatTime(extra.seconds)}.</p>${extra.par?`<p class="note">${ico('flag')} Par is ${formatTime(extra.par)} — ${extra.underPar?'you beat par!':'beat it next time!'}</p>`:''}</div><div class="mini-stats"><div><strong>${extra.stars}</strong><small>Flames</small></div><div><strong>${formatTime(extra.seconds)}</strong><small>Time</small></div><div><strong>${hearts}</strong><small>Puff power</small></div></div><div class="btn-row"><button class="primary green" data-action="next">Next level</button><button class="secondary" data-action="share">Share</button></div><button class="text-link" data-action="levels">See all levels</button>${extra.syncNudge?`<button class="sync-nudge" data-action="openLink">Play on another device</button>`:''}`;
+   else if(type==='lost')body=`${close}<div class="modal-head"><div class="modal-icon">${ico('puff')}</div><h2>Out of puff</h2><p>Those dragons were too picky. Try again?</p></div>${current&&current.mode==='campaign'&&!secondWindUsed?'<button class="secondary full" data-action="secondWind">Keep going with 1 puff (1 flame)</button>':''}<button class="primary full" data-action="resetConfirm">Try again</button>${current&&current.mode==='campaign'&&canSkipLevel(current.level,lossCounts[current.level]||0)?'<button class="list-btn" data-action="skipLevel"><span>'+ico('skip')+' &nbsp;Skip this level<small>Move on — you can come back to it from the map</small></span><span class="right">›</span></button>':''}`;
+   else if(type==='reset')body=`${close}<h2>Fresh start?</h2><p>This will clear your current progress on this puzzle.</p><div class="btn-row"><button class="primary" data-action="resetConfirm">Yes, restart</button><button class="secondary" data-action="close">Keep going</button></div>`;
+   else if(type==='settings')body=`${close}<div class="modal-icon">${ico('settings')}</div><h2>Dragon settings</h2><p>Make the den yours.</p><button class="list-btn" data-action="openLink"><span>${ico('link')} &nbsp;Link a device<small>Same dragon, stars and streak on every device you play on.</small></span><span class="right">›</span></button>${[["sound","Game sounds",ico('sound')],["haptics","Haptics",ico('vibrate')],["autoShade","Shade blocked spaces","<img class=\"how-claw\" src=\"art/marks/claw-dark.svg\" alt=\"\">"],["patterns","Colour-blind patterns",ico('pattern')]].map(([k,label,icon])=>`<div class="option-row"><span>${icon} ${label}</span><button class="switch ${settings[k]?'on':''}" role="switch" aria-checked="${settings[k]}" data-action="setting" data-key="${k}" aria-label="Toggle ${label}"></button></div>`).join('')}<div class="subhead">Theme</div><div class="theme-row">${[["light",""+ico('sun')+" Light"],["dark",""+ico('moon')+" Dark"],["system",""+ico('monitor')+" System"]].map(([t,label])=>`<button class="theme-opt ${settings.theme===t?'on':''}" data-action="setTheme" data-theme="${t}" aria-pressed="${settings.theme===t}">${label}</button>`).join('')}</div><p class="note">Play offline after opening once from your home screen. No ads, trackers or accounts.</p>${reminderSection()}<button class="list-btn" data-action="walkthrough"><span>${ico('dragon')} &nbsp;How to play<small>A quick tour of the rules</small></span><span class="right">›</span></button><button class="list-btn" data-action="openFriends"><span>${ico('dragon')} &nbsp;Friends<small id="friendsSub">Add friends by code · streaks · challenges</small></span><span class="right">›</span></button><button class="list-btn" data-action="changeNickname"><span>${ico('pencil')} &nbsp;Change nickname<small>Pick or type a new dragon name (up to 16 characters)</small></span><span class="right">›</span></button><button class="list-btn hidden" id="platformSignInRow" data-action="signInPlatform"><span>${ico('gamepad')} &nbsp;Sign in<small id="platformSignInSub">Optional — platform name and friends</small></span><span class="right">›</span></button><button class="list-btn hidden" id="leaderboardsRow" data-action="showLeaderboards"><span>${ico('trophy')} &nbsp;Leaderboards<small>Game Center boards — they show Game Center names, not dragon names</small></span><span class="right">›</span></button><button class="list-btn" data-action="resetProgress"><span>${ico('restart')} &nbsp;Reset progress<small>Clear levels, stars and streak everywhere</small></span><span class="right">›</span></button>${loadCreds()?`<button class="list-btn" data-action="deleteMyData"><span>${ico('trash')} &nbsp;Delete my data<small>Erase your nickname, results and progress everywhere</small></span><span class="right">›</span></button>`:''}<a class="list-btn" id="feedbackRow" href="${feedbackHref()}"><span>${ico('mail')} &nbsp;Send feedback<small>Found a bug or have an idea? Email us</small></span><span class="right">›</span></a><a class="list-btn" href="${pageHref('privacy')}"><span>${ico('lock')} &nbsp;Privacy<small>What we save — and what we don't</small></span><span class="right">›</span></a><a class="list-btn" href="${pageHref('about')}"><span>${ico('info')} &nbsp;About StinkDoku<small>Version, credits and the free-forever promise</small></span><span class="right">›</span></a><button class="primary full green" data-action="close">Back to dragons</button><div id="testerGate" class="hidden"><div class="subhead">Tester options</div><input id="gateInput" class="field" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tester password" aria-label="Tester password"><button class="secondary full" data-action="gateSubmit">Unlock tester options</button></div><div id="testerBox" class="hidden"><div class="subhead">Tester options (this device only)</div><div class="option-row"><span>Jump to a level<small>Test play for recording. Not saved: your progress and stars stay as they are.</small></span></div><input id="jumpInput" class="field" type="number" inputmode="numeric" min="1" max="9999" placeholder="Level number (1 to 9999)" aria-label="Level number"><button class="secondary full" data-action="jumpLevel">Play this level</button><div class="option-row"><span>${ico('grid')} Enable Daily Sudoku testing<small>Adds Daily Sudoku to the Daily sheet. Off by default; not synced.</small></span><button class="switch ${sudokuTesting()?'on':''}" role="switch" aria-checked="${sudokuTesting()}" data-action="sudokuTesting" aria-label="Enable Daily Sudoku testing"></button></div></div>${devApiField()?'<div id="apiBaseBox" class="hidden"><input id="apiBaseInput" class="field" placeholder="http://10.0.2.2:8787/api/v1"><button class="secondary full" data-action="apiBaseSave">Save API base</button></div>':''}<p id="versionLine" class="note center version-line">StinkDoku ${VERSION}${BUILD?' (build '+BUILD+')':''}</p>`;
+   else if(type==='stats'){
+     const s=data.stats||{},avg=s.games?Math.round(s.totalTime/s.games):0;
+     body=`${close}<div class="modal-icon">${ico('stats')}</div><h2>Your stats</h2><div class="mini-stats"><div><strong>${s.games||0}</strong><small>Games</small></div><div><strong>${s.stars||0}</strong><small>Flames</small></div><div><strong>${liveStreak()}</strong><small>Streak</small></div></div><div class="mini-stats"><div><strong>${s.bestStreak||0}</strong><small>Best streak</small></div><div><strong>${formatTime(avg)}</strong><small>Avg time</small></div><div><strong>${s.wins||0}</strong><small>Dragons</small></div></div><div id="onlineStats"></div><button class="primary full" data-action="close">Back</button>`;
+   }
+   else if(type==='levels')body=levelsModal();
+   else if(type==='tierEnd'){const c=extra.card,p=c.progress;body=`${close}<div class="modal-head"><div class="modal-icon">${ico(c.kind==='tierEnd'?'trophy':'map')}</div><h2>${c.title}</h2><p>${c.text}</p>${c.nextText?`<p class="note">${c.nextText}</p>`:''}</div><div class="mini-stats two"><div><strong>${p.count===null?p.done:p.done+'/'+p.count}</strong><small>Levels</small></div><div><strong>${p.flames}</strong><small>Flames</small></div></div><div class="btn-row"><button class="primary green" data-action="tierGo" data-level="${c.nextLevel}">${c.button}</button><button class="secondary" data-action="levels">All levels</button></div>`}
+   else if(type==='daily'){
+     const today=todayUTC(),done=data.raceResult&&data.raceResult.date===today?data.raceResult:null,racing=data.race&&data.race[today]&&!data.race[today].done;
+     const nextDaily=untilNextDaily(Date.now()),played={};for(const d of Object.keys(data.daily||{}))if(data.daily[d]&&data.daily[d].done)played[d]=data.daily[d].stars||true;for(const d of Object.keys(data.race||{}))if(data.race[d]&&data.race[d].done)played[d]=played[d]||true;
+     if(!(extra&&extra.keepMonth))calOffset=0;const month=calendarMonth(today,played,calOffset);calOffset=month.offset;const cells=month.cells.concat(Array.from({length:Math.max(0,42-month.cells.length)},()=>({state:'pad'})));const cal=cells.map(c=>c.state==='pad'?'<i class="pad" aria-hidden="true"></i>':`<i class="${c.state}" aria-label="${dailyLabel(c.date)}${c.state==='played'?', played':c.state==='missed'?', missed':''}">${c.state==='played'?ico('dragon'):c.day}</i>`).join('');
+     body=`${close}<div class="modal-icon">${ico('calendar')}</div><h2>Daily puzzle</h2><p>A fresh puzzle every day. Current streak: ${liveStreak()}</p><p class="note">${ico('hourglass')} Next puzzle in ${nextDaily.label} (${nextDaily.resetAt.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})} your time)</p><div class="cal-head"><button class="cal-nav" data-action="calPrev" aria-label="Previous month" ${month.canPrev?'':'disabled'}>${ico('prev')}</button><strong>${month.title}</strong><button class="cal-nav" data-action="calNext" aria-label="Next month" ${month.canNext?'':'disabled'}>${ico('next')}</button></div><div class="cal" role="group" aria-label="${month.title}, daily puzzles">${['M','T','W','T','F','S','S'].map(x=>`<b aria-hidden="true">${x}</b>`).join('')}${cal}</div>`
+       +(done?`<div class="mini-stats"><div><strong>#${done.rank}</strong><small>of ${done.total}</small></div><div><strong>${formatTime(((done.adjustedMs||done.elapsedMs)||0)/1000)}</strong><small>Ranked time</small></div><div><strong>${done.streak}</strong><small>Streak</small></div></div><button class="primary full" data-action="leaderboard">${ico('trophy')} View leaderboard</button>`
+       :racing?`<button class="primary full" data-action="raceResume">${ico('race')} Resume today's race</button>`
+       :`<button class="primary full" data-action="raceStart">${ico('race')} Start Daily Race</button>`)
+       +`<button class="list-btn" data-action="dailyStart"><span>${ico('calendar')} &nbsp;Practice today's puzzle<small>Unranked · works offline</small></span><span class="right">›</span></button>`
+       +(sudokuTesting()?`<button class="list-btn" data-action="sudokuOpen"><span>${ico('grid')} &nbsp;Daily Sudoku<small>Testing · easy to extreme · saved on this device</small></span><span class="right">›</span></button>`:'');
+   }
+   else if(type==='raceReady')body=`${close}<div class="modal-head"><div class="modal-icon">${ico('race')}</div><h2>Ready to race?</h2></div><p>Everyone gets the same 6×6 puzzle today. Your time is measured by our clock — <b>the race clock keeps running even if you pause or leave</b>.</p><p class="note">You get 3 hints (they rule out a space). Each hint adds ${HINT_PENALTY_MS/1000} s and each wrong dragon ${MISTAKE_PENALTY_MS/1000} s to your ranked time.</p><div class="btn-row"><button class="primary" data-action="raceGo">I'm ready</button><button class="secondary" data-action="close">Not yet</button></div>`;
+   else if(type==='raceDone'){const r=extra||{};body=`${close}<div class="modal-head"><div class="modal-icon">${ico('race')}</div><h2>Race complete!</h2><p>${r.flagged?'Nice run — your time is under review.':'Rank #'+r.rank+' of '+r.total+' today.'}</p>${r.penaltyMs?'<p class="note">'+formatTime((r.elapsedMs||0)/1000)+' on the clock + '+Math.round(r.penaltyMs/1000)+'s for hints and wrong dragons.</p>':''}</div><div class="mini-stats"><div><strong>${formatTime(((r.adjustedMs||r.elapsedMs)||0)/1000)}</strong><small>Ranked time</small></div><div><strong>#${r.rank}</strong><small>of ${r.total}</small></div><div><strong>${r.streak}</strong><small>Streak</small></div></div><div class="btn-row"><button class="primary" data-action="leaderboard">${ico('trophy')} Leaderboard</button><button class="secondary" data-action="share">Share</button></div>`}
+   else if(type==='leaderboard'){
+     const list=(extra&&extra.entries)||[],me=extra&&extra.me,d=(extra&&extra.date)||todayUTC(),t=todayUTC(),y=new Date(t+'T12:00:00Z');y.setUTCDate(y.getUTCDate()-1);const yd=y.toISOString().slice(0,10),sc=(extra&&extra.scope)==='friends'?'friends':'global',den=sc==='friends'?'your den':'today';
+     body=`${close}<div class="modal-icon">${ico('trophy')}</div><h2>Daily race board</h2><div class="pagination"><button data-action="lbTab" data-date="${yd}" ${d===yd?'disabled':''}>Yesterday</button><span>${dailyLabel(d)}</span><button data-action="lbTab" data-date="${t}" ${d===t?'disabled':''}>Today</button></div><div class="pagination"><button data-action="lbScope" data-date="${d}" data-scope="global" ${sc==='global'?'disabled':''}>${ico('globe')} Everyone</button><button data-action="lbScope" data-date="${d}" data-scope="friends" ${sc==='friends'?'disabled':''}>${ico('dragon')} Friends</button></div>${list.length?`<div class="rows">${list.map(x=>`<div class="option-row${me&&x.rank===me.rank?' me':''}"><span>${x.rank}. ${esc(x.nickname)}${x.hints>0?' '+ico('hint')+'':''}</span><span>${formatTime((x.adjustedMs||x.elapsedMs)/1000)}${x.penaltyMs?` <small>(+${Math.round(x.penaltyMs/1000)}s)</small>`:''}</span></div>`).join('')}</div>`:'<p>No racers yet — be the first! '+ico('dragon')+'</p>'}${me?`<p class="note">You: #${me.rank} · ${formatTime((me.adjustedMs||me.elapsedMs)/1000)} in ${den}</p>`:'<p class="note">Race to get on the board.</p>'}<button class="primary full" data-action="close">Back to dragons</button>`;
+   }
+   else if(type==='nickname'){const opts=(extra&&extra.options)||[],custom=!!(extra&&extra.customAllowed);body=`${close}<div class="modal-icon">${ico('dragon')}</div><h2>Pick a dragon name</h2><p>This is how other racers see you — no real names.</p><div class="stack">${opts.map(o=>`<button class="list-btn" data-action="nicknamePick" data-name="${esc(o)}"><span>${esc(o)}</span><span class="right">›</span></button>`).join('')}</div>${custom?`<p class="note">Custom names are 3–16 characters.</p><label class="nick-field"><input id="nicknameInput" class="field" maxlength="16" placeholder="Or type your own" aria-describedby="nickLimit"><span id="nickLimit" class="note nick-limit">0 / 16</span></label><button class="secondary full" data-action="nicknameCustom">Use my name</button>`:''}<div class="btn-row"><button class="secondary" data-action="nicknameMore">${ico('restart')} More names</button><button class="secondary" data-action="nicknameRandom">${ico('dice')} Random name</button></div>`}
+   else if(type==='deleteMyData')body=`${close}<div class="modal-icon">${ico('trash')}</div><h2>Delete my data?</h2><p>This permanently removes your nickname, friends, race results and synced progress from our server for <b>every linked device</b>. A head-to-head result stays for your opponent, with you marked deleted. On this device it also clears progress, stats, settings, Daily Sudoku and the notes for downloaded pictures. The installed game stays. It can't be undone.</p><div class="btn-row"><button class="primary" data-action="deleteMyDataConfirm">Delete everything</button><button class="secondary" data-action="close">Cancel</button></div>`;
+   else if(type==='resetProgress')body=`${close}<div class="modal-icon">${ico('restart')}</div><h2>Reset progress?</h2><p>This clears your levels, flames, streak and stats <b>on this device and every linked device</b>. Your settings are kept.</p><div class="btn-row"><button class="primary" data-action="resetProgressConfirm">Reset</button><button class="secondary" data-action="close">Keep my progress</button></div>`;
+   else if(type==='offline')body=`${close}<div class="modal-icon">${ico('signal')}</div><h2>No connection</h2><p>Dragons need internet to race, add friends or link a device. You can still play every level and practice today's puzzle offline.</p><button class="primary full" data-action="dailyStart">Practice today's puzzle</button><button class="secondary full" data-action="close">Keep playing levels</button>`;
+   else if(type==='linkMenu')body=`${close}<div class="modal-icon">${ico('link')}</div><h2>Link a device</h2><p>Play as the same dragon on your iPhone, Android phone and the web. No accounts.</p><button class="list-btn" data-action="linkShow"><span>${ico('link')} &nbsp;Show a link code<small>Then tap “I have a link code” on your other device</small></span><span class="right">›</span></button><button class="list-btn" data-action="linkJoinPrompt"><span>${ico('keyboard')} &nbsp;I have a link code<small>Enter the code from your other device</small></span><span class="right">›</span></button><button class="list-btn" data-action="openDevices"><span>${ico('phone')} &nbsp;Devices<small>See and unlink your linked devices</small></span><span class="right">›</span></button><button class="primary full" data-action="close">Back to dragons</button>`;
+   else if(type==='linkCode'){const code=(extra&&extra.code)||'';body=`${close}<div class="modal-icon">${ico('link')}</div><h2>Your link code</h2><p>On your other device open <b>Settings → Link another device → I have a link code</b>, then type:</p><div class="code-display">${esc(formatLinkCode(code))}</div><p class="note center">Works once. Expires in 10 minutes.</p><div class="btn-row"><button class="secondary" data-action="linkCopy" data-code="${esc(code)}">Copy</button><button class="secondary" data-action="linkShare" data-code="${esc(code)}">Share</button></div><button class="primary full" data-action="close">Done</button>`}
+   else if(type==='playedBefore')body=`<div class="modal-icon">${ico('dragon')}</div><h2>Played before?</h2><p>Continue from another device and your dragon, stars and streak come with you.</p><button class="primary full" data-action="firstRunLink">Continue from another device</button>${extra.gc?'<button class="secondary full" data-action="firstRunGameCenter">Continue with Game Center</button>':''}<button class="secondary full" data-action="firstRunSkip">Skip — I’m new</button>`;
+   else if(type==='gcSynced'){const c=gameCenterConfirmation(extra);body=`${close}<div class="modal-icon">${ico('gamepad')}</div><h2>${esc(c.title)}</h2><p>${esc(c.text)}</p><button class="primary full green" data-action="close">Great!</button>${extra.offerName?`<button class="secondary full" data-action="platformNameYes" data-name="${extra.offerName}">Use my Game Center name</button>`:''}`}
+   else if(type==='linkJoin')body=`${close}<div class="modal-icon">${ico('keyboard')}</div><h2>Enter a link code</h2><p>On your other device open <b>Settings → Link a device → Show a link code</b>, then type the 8-character code here. This device joins that dragon — same name, friends and progress.</p><input id="linkCodeInput" class="field code" maxlength="9" placeholder="LINK CODE"><button class="primary full" data-action="linkJoin">Link this device</button>${extra.firstRun?'<button class="secondary full" data-action="firstRunSkip">Skip</button>':'<button class="secondary full" data-action="close">Cancel</button>'}`;
+   else if(type==='devices'){const list=(extra&&extra.devices)||[],count=(extra&&extra.count)||list.length;body=`${close}<div class="modal-icon">${ico('phone')}</div><h2>Your devices</h2><p>Every device below plays as the same dragon. Unlink one to make it its own dragon again.</p>${list.map(d=>{const added=d.createdAt?new Date(d.createdAt).toLocaleDateString():'';return `<div class="friend-row"><span>${deviceLabel(d.platform)}${d.thisDevice?' <small>(this device)</small>':''}<small>${added?'Added '+added:''}</small></span><span class="right">${count>1?`<button class="small-btn" data-action="unlinkDevice" data-id="${esc(d.id)}" aria-label="Unlink this device">${ico('x')}</button>`:''}</span></div>`}).join('')}<p class="note">${count>1?'Unlinking a device signs it out of this dragon. It keeps its local progress but gets a new online identity.':'You have one linked device. Use “Delete my data” to remove it.'}</p><button class="primary full" data-action="close">Back to dragons</button>`}
+
+   else if(type==='h2hMenu')body=`${close}<div class="modal-icon">${ico('swords')}</div><h2>Play a friend</h2><p>Race the same puzzle live. No chat — just dragons.</p><button class="primary full" data-action="h2hCreate">${ico('home')} Create a room</button><input id="h2hCodeInput" class="field code" maxlength="6" placeholder="ROOM CODE"><button class="secondary full" data-action="h2hJoin">Join with code</button><button class="list-btn" data-action="h2hQuick"><span>${ico('bolt')} &nbsp;Quick match<small>Play the next dragon in line</small></span><span class="right">›</span></button>`;
+   else if(type==='h2hWait'){const code=(extra&&extra.roomCode)||'',who=extra&&extra.challenged;body=`${close}<div class="modal-icon">${ico('hourglass')}</div><h2>${who?'Waiting for '+esc(who)+'…':'Waiting for a dragon…'}</h2><p class="code-display">${esc(code)}</p>${who?`<p class="note">They will see your challenge in their Friends list.</p>`:''}<button class="secondary full" data-action="h2hShareCode" data-code="${esc(code)}">Share code</button><button class="primary full" data-action="h2hCancel">Cancel</button>`}
+   else if(type==='h2hSearch')body=`${close}<div class="modal-icon">${ico('bolt')}</div><h2>Finding a dragon…</h2><p>Hang tight — this usually takes a few seconds.</p><button class="primary full" data-action="h2hCancel">Cancel</button>`;
+   else if(type==='h2hLobby'){const players=(extra&&extra.players)||[],slot=extra&&extra.slot,invited=extra&&extra.challenged,code=(extra&&extra.roomCode)||'';body=`${close}<div class="modal-icon">${ico('swords')}</div><h2>Lobby</h2>${invited&&players.length<2?`<p class="note">Waiting for ${esc(invited)} to join…</p>`:''}${code&&players.length<2?`<p>Room code</p><p class="code-display">${esc(code)}</p><p class="note">Ask your friend to tap ${ico('swords')} and enter this code.</p><button class="secondary full" data-action="h2hShareCode" data-code="${esc(code)}">Share code</button>`:''}${players.map(p=>`<div class="option-row"><span>${p.slot===slot?'You':''+ico('dragon')+''} ${esc(p.nickname)}${p.ready?' '+ico('check')+'':''}</span><span>${p.connected?'':'offline'}</span></div>`).join('')}<button class="primary full" data-action="h2hReady">I'm ready</button><button class="secondary full" data-action="h2hCancel">Leave</button>`}
+   else if(type==='h2hCountdown')body=`${close}<div class="modal-icon">${ico('race')}</div><h2>Get ready!</h2><p>The board appears when the countdown ends. Wrong dragons cost puff power.</p>`;
+   else if(type==='h2hResult'){const r=extra||{};body=`${close}<div class="modal-head"><div class="modal-icon">${r.won?''+ico('trophy')+'':r.draw?''+ico('friends')+'':''+ico('puff')+''}</div><h2>${r.won?'You win!':r.draw?'A draw!':'You lost'}</h2><p>${esc(r.reason||'')}</p></div><div class="btn-row"><button class="primary" data-action="h2hRematch">Rematch</button><button class="secondary" data-action="h2hLeave">Leave</button></div><button class="list-btn" data-action="share">Share result</button>`}
+   else if(type==='h2hForfeit')body=`${close}<h2>Forfeit?</h2><p>You'll lose this match and the other dragon wins.</p><div class="btn-row"><button class="primary" data-action="h2hForfeitYes">Forfeit</button><button class="secondary" data-action="close">Keep playing</button></div>`;
+   else if(type==='h2hLeaveConfirm')body=`${close}<h2>Leave the match?</h2><p>You'll drop out of this head-to-head and the other dragon wins.</p><div class="btn-row"><button class="primary" data-action="h2hLeaveYes">Leave</button><button class="secondary" data-action="close">Stay</button></div>`;
+   else if(type==='friends'){
+     const fe=extra||{},flist=fe.friends||[],code=fe.friendCode||'',pending=fe.challenges||[];
+     body=`${close}<div class="modal-icon">${ico('dragon')}</div><h2>Friends</h2><p>Add friends by code. No accounts, no chat — just dragons.</p>`
+       +`<div class="friend-row"><span>Your friend code<small>Share it so friends can add you</small></span><span class="friend-code">${code?formatFriendCode(code):'…'}</span></div>`
+       +`<div class="btn-row"><button class="secondary" data-action="friendsShare" data-code="${code}">Share</button><button class="secondary" data-action="friendsCopy" data-code="${code}">Copy</button><button class="secondary" data-action="friendsRotate">New code</button></div>`
+       +(pending.length?`<div class="subhead">Challenges</div>${pending.map(c=>`<button class="list-btn" data-action="friendsJoinChallenge" data-code="${esc(c.roomCode)}"><span>${ico('swords')} &nbsp;${esc(c.fromNickname)}<small>Tap to join their race</small></span><span class="right">›</span></button>`).join('')}`:'')
+       +`<div class="subhead">Add a friend</div><input id="friendCodeInput" class="field code" maxlength="8" placeholder="FRIEND CODE"><button class="secondary full" data-action="friendsAdd">Add friend</button>`
+       +(flist.length?`<div class="subhead">Your dragons · ${flist.length}/100</div>${flist.map(f=>`<div class="friend-row"><span>${esc(f.nickname)}${f.playedToday?' '+ico('check')+'':''}<small>${ico('flame')} ${f.streak} streak · vs you ${f.vsMe.wins}–${f.vsMe.losses}</small></span><span class="right"><button class="small-btn" data-action="friendsChallenge" data-id="${esc(f.id)}" data-name="${esc(f.nickname)}" aria-label="Challenge ${esc(f.nickname)}">${ico('swords')}</button><button class="small-btn" data-action="friendsRemove" data-id="${esc(f.id)}" data-name="${esc(f.nickname)}" aria-label="Remove ${esc(f.nickname)}">${ico('x')}</button></span></div>`).join('')}`:'<p>No friends yet — share your code, or add theirs.</p>')
+       +`<button class="primary full" data-action="close">Back to dragons</button>`;
+   }
+   else if(type==='platformName'){const name=(extra&&extra.name)||'';body=`${close}<div class="modal-icon">${ico('gamepad')}</div><h2>Use your platform name?</h2><p>We can call you <b>${esc(name)}</b>. Other dragons will see it on boards and friend lists.</p><div class="btn-row"><button class="primary" data-action="platformNameYes" data-name="${esc(name)}">Use it</button><button class="secondary" data-action="close">Keep mine</button></div>`}
+   else if(type==='sudoku')body='<div id="sdkRoot" class="sdk"></div>';
+   const full=type==='settings'||type==='sudoku';
+   const prevFocus=document.activeElement,reopen=modalOpen&&type===lastSheet?sheetFocusKey():null,scrollTop=reopen?($('modalRoot').querySelector('.modal')||{}).scrollTop:0;
+   $('modalRoot').innerHTML=`<div class="veil${full?' veil-full':''}"><div class="modal${full?' modal-full':''}" role="dialog" aria-modal="true">${body}</div></div>`;
+   openSheet(type,prevFocus,reopen,scrollTop);
+   if(type==='stats'&&loadCreds())fillOnlineStats();
+   if(type==='nickname')wireNickLimit();
+   if(type==='sudoku')openSudokuView();
+   if(type==='settings'){wireVersionTaps();fillFriendCodeSub();fillPlatformRow();fillLeaderboardsRow();const rt=$('reminderTimeInput');if(rt)rt.addEventListener('change',()=>setReminderTime(rt.value))}
+   $('modalRoot').onclick=e=>{const btn=e.target.closest('[data-action]');if(btn)dispatchAction(btn.dataset.action,btn);else if(e.target.classList.contains('veil'))hideModal()};
+ }
+ function levelsModal(){
+   const {open,preview}=mapTiers(data.unlocked);
+   const tile=level=>{const entry=data.levels[level],done=entry?.done,unlocked=level<=data.unlocked,now=level===data.unlocked;
+     return `<button class="level-tile ${done?'done':now?'current':''}" data-action="level" data-level="${level}" ${unlocked?'':'disabled'} ${now&&!done?'aria-current="step"':''} aria-label="Level ${level}${done?', complete, '+flamesLabel(entry.stars||1):unlocked?', unlocked':', locked'}">${!unlocked?''+ico('lock')+'':level}<span class="tiny-star">${done?flameLine(entry.stars||1,'tiny-flames'):unlocked?'GO!':'&nbsp;'}</span></button>`};
+   const sections=open.map(t=>{const p=tierProgress(t,data.levels);
+     return `<section class="tier" aria-labelledby="tierHead${t.index}"><div class="tier-head"><h3 id="tierHead${t.index}">${t.label} levels</h3><span class="tier-flames">${ico('flame')} ${flamesSummary(p)}</span></div><p class="tier-sub">${tierSubline(t,p)}</p><div class="level-list">${tierLevels(t,data.unlocked).map(tile).join('')}</div>${lockedLine(t,data.unlocked)?`<p class="tier-more">${ico('lock')} ${lockedLine(t,data.unlocked)}</p>`:''}</section>`}).join('');
+   const lock=preview?`<section class="tier tier-locked" aria-labelledby="tierLockHead"><div class="tier-lock-icon">${ico('lock')}</div><div><h3 id="tierLockHead">Next: ${preview.label} levels</h3><p class="tier-sub">${previewLine(preview)}</p></div></section>`:'';
+   return `<button class="close" data-action="close" aria-label="Close">×</button><div class="modal-icon">${ico('map')}</div><h2>Choose a level</h2><p>Finish each level to unlock the next.</p><div class="tiers">${sections}${lock}</div>
+     <button class="list-btn" data-action="dailyStart"><span>${ico('calendar')} &nbsp;Daily puzzle<small>Fresh puzzle every day</small></span><span class="right">›</span></button>`}
+ // ---- Sheets for keyboards and screen readers ----
+ // A sheet gets a name (its heading), takes focus when it opens, makes the page behind it inert while it is open, and gives
+ // focus back to what opened it. Settings rebuilds the whole sheet on every toggle, so the same control is focused again and
+ // the scroll position is kept.
+ let lastSheet='',sheetOpener=null,sheetUid=0;
+ function sheetFocusKey(){const a=document.activeElement;if(!a||!$('modalRoot').contains(a))return null;return a.dataset&&a.dataset.action?{action:a.dataset.action,key:a.dataset.key||'',id:a.id||''}:null}
+ function openSheet(type,prevFocus,reopen,scrollTop){
+   const root=$('modalRoot'),dialog=root.querySelector('.modal');if(!dialog)return;
+   const heading=dialog.querySelector('h2');if(heading){heading.id='sheetTitle'+(++sheetUid);dialog.setAttribute('aria-labelledby',heading.id)}else dialog.setAttribute('aria-label','StinkDoku')
+   const app=$('app');if(app){app.setAttribute('inert','');app.setAttribute('aria-hidden','true')}
+   if(!reopen)sheetOpener=prevFocus&&prevFocus!==document.body&&document.contains(prevFocus)?prevFocus:sheetOpener;
+   lastSheet=type;
+   let target=null;
+   if(reopen){target=[...dialog.querySelectorAll('[data-action]')].find(b=>b.dataset.action===reopen.action&&(b.dataset.key||'')===reopen.key&&(!reopen.id||b.id===reopen.id));if(scrollTop)dialog.scrollTop=scrollTop}
+   // First visible control in reading order (hidden tester fields and zero-size elements cannot take focus); the close button is the fallback.
+   if(!target)target=[...dialog.querySelectorAll('input:not([type=hidden]),textarea,select,button:not(.close),a[href]')].find(el=>!el.closest('.hidden')&&el.offsetWidth>0&&el.offsetHeight>0&&!el.disabled)||dialog.querySelector('.close');
+   if(target&&target.focus)target.focus({preventScroll:true})
+ }
+ function closeSheetFocus(){
+   const app=$('app');if(app){app.removeAttribute('inert');app.removeAttribute('aria-hidden')}
+   const back=sheetOpener;sheetOpener=null;lastSheet='';
+   if(back&&document.contains(back)&&back.focus)back.focus({preventScroll:true})
+ }
+ function hideModal(){closeSudokuView();modalOpen=false;$('modalRoot').replaceChildren();closeSheetFocus();if(resumeAfterModal&&!completed)resumeClock();resumeAfterModal=false;render();persistInProgress()}
+ function openLevels(){
+   if(current?.mode==='daily'){if(!completed)persistInProgress();startGame('campaign',data.unlocked)}
+   showModal('levels');
+   const here=document.querySelector('.level-tile.current');
+   if(here)here.scrollIntoView({block:'center'}); // instant: no scroll animation to turn off for reduced motion
+ }
+ // A live head-to-head (not yet finished) is dropped by anything that starts another game. Those actions ask first.
+ const LEAVES_MATCH=['dailyStart','raceStart','tierGo'];
+ function matchIsLive(){return Boolean(h2h&&h2h.client&&!h2h.client.closed&&current&&current.mode==='h2h'&&!completed)}
+ function dispatchAction(action,el){
+   if(LEAVES_MATCH.includes(action)&&matchIsLive()){showModal('h2hLeaveConfirm');return}
+   if(action==='close'||action==='walkSkip'){firstRun=false;hideModal()}
+   else if(action==='walkthrough')showModal('welcome',{step:0});
+   else if(action==='walkNext'||action==='walkBack')showModal('welcome',{step:Number(el.dataset.step),first:el.dataset.first==='1'});
+   else if(action==='firstRunPlayedBefore')firstRunPlayedBefore();
+   else if(action==='resetConfirm')reset(true);
+   else if(action==='secondWind'){secondWindUsed=true;hearts=1;hideModal();resumeClock();render();persistInProgress();showToast('One puff left — make it count!')}
+   else if(action==='skipLevel'){const lvl=current.level;data.unlocked=Math.max(data.unlocked,lvl+1);save();scheduleSync();hideModal();startGame('campaign',lvl+1);showToast('Skipped — level '+lvl+' is still on the map.')}
+   else if(action==='next'){const card=current.mode==='campaign'?tierEndCard(current.level,data.levels):null;if(card){showModal('tierEnd',{card});return}hideModal();if(current.mode==='daily')startGame('daily');else startGame('campaign',current.level+1)}
+   else if(action==='tierGo'){hideModal();startGame('campaign',+el.dataset.level)}
+   else if(action==='share')shareResult();
+   else if(action==='levels'||action==='openLevels')openLevels();
+   else if(action==='dailyStart'){hideModal();startGame('daily')}
+   else if(action==='level'){const lvl=+el.dataset.level;if(lvl<=data.unlocked){hideModal();startGame('campaign',lvl)}}
+   else if(action==='calPrev'){calOffset--;showModal('daily',{keepMonth:true})}
+   else if(action==='calNext'){calOffset++;showModal('daily',{keepMonth:true})}
+   else if(action==='setting'){const key=el.dataset.key;settings[key]=!settings[key];saveSettings();showModal('settings');render();return}
+   else if(action==='setTheme'){settings.theme=el.dataset.theme;applyTheme();saveSettings();showModal('settings');render();return}
+   else if(action==='dailyReminder')setDailyReminder(!settings.dailyReminder);
+   else if(action==='raceStart')startRaceFlow();
+   else if(action==='raceGo')beginRace();
+   else if(action==='raceResume')resumeActiveRace();
+   else if(action==='leaderboard')openLeaderboard();
+   else if(action==='nicknamePick')chooseNickname(el.dataset.name);
+   else if(action==='nicknameMore')openNicknamePicker();
+   else if(action==='nicknameCustom')chooseNickname(($('nicknameInput')||{}).value);
+   else if(action==='changeNickname')openNicknamePicker();
+   else if(action==='lbTab')openLeaderboard(el.dataset.date);
+   else if(action==='deleteMyData')showModal('deleteMyData');
+   else if(action==='deleteMyDataConfirm')doDeleteMyData();
+   else if(action==='resetProgress')showModal('resetProgress');
+   else if(action==='resetProgressConfirm')doResetProgress();
+   else if(action==='h2hCreate')h2hCreate();
+   else if(action==='h2hJoin')h2hJoin();
+   else if(action==='h2hQuick')h2hQuick();
+   else if(action==='h2hCancel')h2hCancel();
+   else if(action==='h2hReady')h2hReady();
+   else if(action==='h2hRematch')h2hRematch();
+   else if(action==='h2hLeave')h2hLeave(false);
+   else if(action==='h2hForfeit')showModal('h2hForfeit');
+   else if(action==='h2hForfeitYes'){hideModal();h2hForfeit()}
+   else if(action==='h2hLeaveYes')h2hLeave(false);
+   else if(action==='h2hShareCode')h2hShareCode(el.dataset.code);
+   else if(action==='apiBaseSave'){if(devApiField())saveApiBase()}
+   else if(action==='gateSubmit')gateSubmit();
+   else if(action==='jumpLevel')jumpLevel();
+   else if(action==='sudokuTesting'){const on=!sudokuTesting();if(on)storage.set(SUDOKU_TESTING_KEY,'1');else storage.remove(SUDOKU_TESTING_KEY);el.classList.toggle('on',on);el.setAttribute('aria-checked',String(on));showToast(on?'Daily Sudoku testing on (this device)':'Daily Sudoku testing off')}
+   else if(action==='sudokuOpen'){if(sudokuTesting())showModal('sudoku')}
+   else if(action==='nicknameRandom')randomNickname();
+   else if(action==='lbScope')openLeaderboard(el.dataset.date,el.dataset.scope);
+   else if(action==='openFriends')openFriends();
+   else if(action==='openLink')openLinkMenu();
+   else if(action==='firstRunLink'){if(isOffline()){showToast('Connect to the internet to continue from another device.');return}firstRun=true;showModal('linkJoin',{firstRun:true})}
+   else if(action==='firstRunGameCenter')firstRunGameCenter();
+   else if(action==='firstRunSkip'){firstRun=false;hideModal();showModal('welcome',{step:0,first:true})}
+   else if(action==='linkShow')showLinkCode();
+   else if(action==='linkJoinPrompt')showModal('linkJoin');
+   else if(action==='linkJoin')joinLinkCode();
+   else if(action==='linkCopy')linkCopyCode(el.dataset.code);
+   else if(action==='linkShare')linkShareCode(el.dataset.code);
+   else if(action==='openDevices')openDevices();
+   else if(action==='unlinkDevice')unlinkDevice(el.dataset.id);
+   else if(action==='friendsAdd')friendsAdd();
+   else if(action==='friendsRemove')friendsRemove(el.dataset.id,el.dataset.name);
+   else if(action==='friendsChallenge')friendsChallenge(el.dataset.id,el.dataset.name);
+   else if(action==='friendsShare')friendsShareCode(el.dataset.code);
+   else if(action==='friendsCopy')friendsCopyCode(el.dataset.code);
+   else if(action==='friendsRotate')friendsRotate();
+   else if(action==='friendsJoinChallenge')friendsJoinChallenge(el.dataset.code);
+   else if(action==='signInPlatform')platformSignIn();else if(action==='showLeaderboards')openGcLeaderboards();
+   else if(action==='platformNameYes')usePlatformName(el.dataset.name);
+ }
+ function showToast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('toastRoot').appendChild(t);setTimeout(()=>t.remove(),2400)}
+ function sound(kind){if(!settings.sound)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audioCtx=audioCtx||new A();if(audioCtx.state==='suspended')audioCtx.resume();const now=audioCtx.currentTime;const make=(fr,duration,type='sine',vol=.06,delay=0)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(fr,now+delay);g.gain.setValueAtTime(.001,now+delay);g.gain.exponentialRampToValueAtTime(vol,now+delay+.012);g.gain.exponentialRampToValueAtTime(.001,now+delay+duration);o.connect(g).connect(audioCtx.destination);o.start(now+delay);o.stop(now+delay+duration+.02)};
+   if(kind==='place'){make(520,.08);make(680,.1,undefined,.05,.05)}else if(kind==='wrong'){make(180,.15,'triangle');make(140,.18,undefined,.04,.08)}else if(kind==='win'){make(440,.12);make(554,.12,undefined,.05,.1);make(659,.2,undefined,.06,.2)}else make(380,.05)}catch(e){}}
+ function haptic(kind){if(!settings.haptics)return;native.haptic(kind)}
+ document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('kbd'),true);
+ document.addEventListener('keydown',e=>{
+   document.documentElement.classList.add('kbd');
+   if(modalOpen){if(e.key==='Escape'){hideModal();return}if(sudokuView&&sudokuView.key(e))e.preventDefault();return}
+   if(!current||completed)return;
+   // Board keys act only while the board (or nothing) has focus. They used to fire from every focused control, so Enter on
+   // Hint, Undo or Settings marked a board space instead of pressing the button.
+   const target=e.target,onBoard=!target||target===document.body||target===document.documentElement||Boolean(target.closest&&target.closest('#board'));
+   if(!onBoard){if(target.closest&&target.closest('input,textarea,select,[contenteditable]'))return;if(e.key==='Enter'||e.key===' '||e.key.startsWith('Arrow'))return}
+   const n=current.puzzle.n;
+   if(e.key==='ArrowRight'){focusedTile=Math.min(n*n-1,focusedTile+1);render();e.preventDefault()}
+   else if(e.key==='ArrowLeft'){focusedTile=Math.max(0,focusedTile-1);render();e.preventDefault()}
+   else if(e.key==='ArrowDown'){focusedTile=Math.min(n*n-1,focusedTile+n);render();e.preventDefault()}
+   else if(e.key==='ArrowUp'){focusedTile=Math.max(0,focusedTile-n);render();e.preventDefault()}
+   else if(e.key==='Enter'||e.key===' '){place(focusedTile);e.preventDefault()}
+   else if(e.key==='z'&&(e.metaKey||e.ctrlKey)){undo();e.preventDefault()}
+   else if(e.key==='h'){hint();e.preventDefault()}
+   else if(e.key==='p'){togglePause();e.preventDefault()}
+ });
+  // Delegated tile input (attached once, NOT in render() which rebuilds the tiles).
+  // Tap: empty -> claw mark; second tap within DOUBLE_TAP_MS -> dragon, any later tap -> clear (marks.js tapOutcome). Hold 450 ms = dragon.
+  // Index is always read from data-index, never from the (replaced) element.
+  let boardPointer=null,longPressFired=false,longPressTimer=0,swipe=null;
+  // Swipe to mark: dragging across empty cells paints X's; starting on an X erases X's.
+  // Dragons are never touched; the whole swipe is one Undo step (solo / daily race). In head-to-head each painted cell sends the same {type:'mark'} message a tap does (X or erase only); Undo does not exist there.
+  const tileAt=(x,y)=>{const el=document.elementFromPoint(x,y),t=el&&el.closest?el.closest('#board .tile'):null;return t?Number(t.dataset.index):null};
+  const paintSwipe=i=>{const nm=swipePaint(marks[i],swipe.mode);if(nm===null)return false;if(current.mode==='h2h'){if(!h2h||!h2h.client)return false;h2hSeq+=1;if(!h2h.client.send({type:'mark',seq:h2hSeq,index:i,mark:nm}))return false}marks[i]=nm;haptic('selection');return true};
+  function startSwipe(){
+    if(!current||modalOpen||completed||paused)return false;
+    if(current.mode==='h2h'&&(!h2h||!h2h.client))return false;
+    const mode=swipeMode(marks[boardPointer.index]);if(!mode)return false;
+    if(current.mode!=='h2h'){history.push([...marks]);if(history.length>120)history.shift()}
+    swipe={mode,x:boardPointer.x,y:boardPointer.y};hintIndex=-1;
+    paintSwipe(boardPointer.index);sound('tap');focusedTile=boardPointer.index;
+    return true;
+  }
+  function walkSwipe(x,y){
+    let changed=false;const dx=x-swipe.x,dy=y-swipe.y,steps=Math.max(1,Math.ceil(Math.hypot(dx,dy)/8));
+    for(let s=1;s<=steps;s++){const i=tileAt(swipe.x+dx*s/steps,swipe.y+dy*s/steps);if(i!==null&&paintSwipe(i))changed=true}
+    swipe.x=x;swipe.y=y;
+    if(changed)render();
+  }
+  const endSwipe=()=>{if(!swipe)return;swipe=null;render();if(current&&current.mode!=='h2h')persistInProgress()};
+  const clearBoardPointer=()=>{clearTimeout(longPressTimer);endSwipe();boardPointer=null;longPressFired=false};
+  const boardEl=$('board');
+  boardEl.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    const tile=e.target.closest('.tile');if(!tile)return;
+    const index=Number(tile.dataset.index);if(!Number.isInteger(index))return;
+    boardPointer={index,pointerId:e.pointerId,x:e.clientX,y:e.clientY};longPressFired=false;
+    clearTimeout(longPressTimer);
+    longPressTimer=setTimeout(()=>{if(boardPointer&&!swipe){longPressFired=true;place(index,true)}},450);
+    try{boardEl.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  boardEl.addEventListener('pointermove',e=>{
+    if(!boardPointer||e.pointerId!==boardPointer.pointerId)return;
+    if(swipe){walkSwipe(e.clientX,e.clientY);return}
+    if(Math.abs(e.clientX-boardPointer.x)>10||Math.abs(e.clientY-boardPointer.y)>10){
+      clearTimeout(longPressTimer);
+      if(longPressFired||!startSwipe()){clearBoardPointer();return}
+      walkSwipe(e.clientX,e.clientY);
+    }
+  });
+  boardEl.addEventListener('pointerup',e=>{
+    if(!boardPointer||e.pointerId!==boardPointer.pointerId)return;
+    if(swipe){clearBoardPointer();return}
+    const index=boardPointer.index,wasLong=longPressFired;
+    clearBoardPointer();
+    if(!wasLong)place(index);
+  });
+  boardEl.addEventListener('pointercancel',clearBoardPointer);
+  boardEl.addEventListener('lostpointercapture',clearBoardPointer);
+  boardEl.addEventListener('click',e=>{if(e.detail===0){const tile=e.target.closest('.tile');if(tile)place(Number(tile.dataset.index))}});
+  boardEl.addEventListener('contextmenu',e=>e.preventDefault());
+
+ $('pauseCover').onclick=()=>{if(!modalOpen&&paused)togglePause()};$('undoButton').onclick=undo;$('hintButton').onclick=hint;$('pauseButton').onclick=()=>{if(current&&current.mode==='h2h'){showModal(completed&&lastH2H?'h2hResult':'h2hForfeit',completed&&lastH2H?lastH2H:{});return}if(current&&completed){endRevealForNewGame();if(current.mode==='campaign')startGame('campaign',current.level+1);else openLevels();return}togglePause()};$('resetButton').onclick=()=>reset();
+ $('settingsButton').onclick=()=>showModal('settings');$('dailyButton').onclick=()=>showModal('daily');$('statsButton').onclick=()=>showModal('stats');$('h2hButton').onclick=h2hOpen;$('levelsButton').onclick=()=>{if(current&&current.mode==='h2h'){showModal(completed&&lastH2H?'h2hResult':'h2hForfeit',completed&&lastH2H?lastH2H:{});return}openLevels()};
+ setInterval(tick,250);
+ // Android hardware back button — no-op on web and iOS.
+ native.onBackButton(handleBackButton);
+ // Tapping the daily reminder opens the app on the Daily modal.
+ native.notify.onAction(openDailyFromNotification);
+ // Lifecycle (no-ops on web). Pausing the app pauses the single-player timer
+ // and saves; on resume, a rolled-over UTC day refreshes the daily state and a dropped
+ // head-to-head socket is reconnected.
+ native.onAppPause(()=>{
+   if(current&&!completed&&autoPausable(current.mode)){pauseClock();render()}
+   persistInProgress();
+ });
+ native.onAppResume(()=>{
+   if(current&&current.date!==todayUTC()&&(current.mode==='daily'||current.mode==='race')){
+     if(current.mode==='daily'){startGame('daily');showToast('A new daily puzzle is ready!')}
+     else{data.raceResult=null;save();startGame('campaign',data.unlocked)}
+   }
+   if(h2h&&h2h.client&&!h2h.client.closed){const s=h2h.client.ws;if(!s||s.readyState!==1){h2h.client.attempt=0;h2h.client.open()}}
+   scheduleSync(); // pick up what another device did while this one was in the background
+ });
+ if(!data.unlocked)data.unlocked=1;
+ startGame();
+ window.__sdBooted=true; // see the controllerchange safety net in <head>
+ // Re-arm the daily reminder on native (no-op on web and when it is off): this
+ // keeps it scheduled after a device reboot and drops it once today's daily is done.
+ scheduleDailyReminder();
+ // Hide the native splash once the first render() has painted. The
+ // timeout is a fallback for the rare case where rAF doesn't fire.
+ requestAnimationFrame(()=>native.hideSplash());
+ setTimeout(()=>native.hideSplash(),700);
+ resumeActiveRace();
+ initScenes();
+ // A pending friend challenge should be impossible to miss.
+ setTimeout(()=>checkChallenges(),1200);
+ // Pull/push campaign progress on boot (only when this device already has an identity).
+ if(loadCreds())setTimeout(()=>syncNow(),1500);
+ lb.init(native.onAppResume);setTimeout(lbSyncAll,2500);
+ if(isFreshInstall){
+   // Brand-new install: straight into the walkthrough on level 1. "Played before?" is a quiet link on the card.
+   storage.set('stinky-seen-how','1');
+   setTimeout(()=>showModal('welcome',{step:0,first:true}),250);
+ }else if(!storage.get('stinky-seen-how')){
+   // An existing player with no flag (older save, partly cleared data): record it so they are never taken for new.
+   storage.set('stinky-seen-how','1');
+ }
+  // Register the offline service worker. Web only — the native apps skip this in Phase 3.
+  if(!IS_NATIVE&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+})();
+</script>
+</body>
+</html>

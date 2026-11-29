@@ -1,0 +1,143 @@
+/* The painted skins. Each piece is a 9-slice picture worn through `border-image`; the slice and the widths are in
+   skin-slices.css (the measurements of each picture, made in the art repository). A skin replaces only the background
+   layer of the plain look in ui.css: sizes, text, focus rings and the pressed / disabled states stay as they are.
+   It applies only under html[data-skins~='name'], which brand/ui/skins.ts sets once the picture has really loaded, so a
+   picture that fails leaves the CSS look untouched. The widths are 1x CSS pixels (--w-), or three quarters / half of that
+   (--wm-, --ws-) for small controls that cannot hold the full corners. */
+:root {
+  --sk-btn-amber: url(/art/ui/skins/btn-amber.webp);
+  --sk-btn-go: url(/art/ui/skins/btn-go.webp);
+  --sk-tile-amber: url(/art/ui/skins/tile-amber.webp);
+  --sk-tile-locked: url(/art/ui/skins/tile-locked.webp);
+  --sk-btn-cream: url(/art/ui/skins/btn-cream-light.webp);
+  --sk-token: url(/art/ui/skins/token-light.webp);
+  --sk-panel: url(/art/ui/skins/panel-light.webp);
+  --sk-sheet: url(/art/ui/skins/sheet-light.webp);
+  --sk-speech: url(/art/ui/skins/speech-light.webp);
+  --sk-tail: url(/art/ui/skins/tail-light.webp);
+  --sk-shelf: url(/art/ui/skins/shelf-light.webp);
+  --sk-miniframe: url(/art/ui/skins/miniframe-light.webp);
+}
+.dark {
+  --sk-btn-cream: url(/art/ui/skins/btn-cream-dark.webp);
+  --sk-token: url(/art/ui/skins/token-dark.webp);
+  --sk-panel: url(/art/ui/skins/panel-dark.webp);
+  --sk-sheet: url(/art/ui/skins/sheet-dark.webp);
+  --sk-speech: url(/art/ui/skins/speech-dark.webp);
+  --sk-tail: url(/art/ui/skins/tail-dark.webp);
+  --sk-shelf: url(/art/ui/skins/shelf-dark.webp);
+  --sk-miniframe: url(/art/ui/skins/miniframe-dark.webp);
+}
+
+/* Pillow buttons. The picture holds the outline, highlight and ledge, so the CSS border turns transparent (it keeps its
+   3px so the box does not change size) and the CSS shadow goes. Pressed: it sinks 3px and darkens a little (ui.css). */
+html[data-skins~='btn-amber'] .btn-primary,
+html[data-skins~='btn-go'] .btn-go,
+html[data-skins~='btn-cream'] .btn:not(.btn-primary, .btn-go, .btn-text) {
+  border-color: transparent;
+  background-image: none; background-clip: content-box;
+  box-shadow: none;
+  padding-block: calc(var(--s3) - 6px) calc(var(--s3) + 2px);
+}
+html[data-skins~='btn-amber'] .btn-primary { background-color: var(--btn-amber); }
+html[data-skins~='btn-go'] .btn-go { background-color: var(--btn-go); }
+html[data-skins~='btn-cream'] .btn:not(.btn-primary, .btn-go, .btn-text) { background-color: var(--btn-cream); }
+html[data-skins~='btn-amber'] .btn-primary { border-image: var(--sk-btn-amber) var(--sl-btn-amber) fill / var(--wm-btn-amber) / 0 var(--r-btn-amber); }
+html[data-skins~='btn-go'] .btn-go { border-image: var(--sk-btn-go) var(--sl-btn-go) fill / var(--wm-btn-go) / 0 var(--r-btn-go); }
+html[data-skins~='btn-cream'] .btn:not(.btn-primary, .btn-go, .btn-text) { border-image: var(--sk-btn-cream) var(--sl-btn-cream) fill / var(--wm-btn-cream) / 0 var(--r-btn-cream); }
+html[data-skins~='btn-amber'] .btn-primary:active:not(:disabled),
+html[data-skins~='btn-go'] .btn-go:active:not(:disabled),
+html[data-skins~='btn-cream'] .btn:not(.btn-primary, .btn-go, .btn-text):active:not(:disabled) { box-shadow: none; filter: brightness(0.94); }
+/* The big Resume button and the Daily button keep room for the taller picture. */
+html[data-skins~='btn-amber'] .screen-home > .btn-primary { border-image-width: var(--w-btn-amber); padding-block: calc(var(--s3) - 4px) calc(var(--s3) + 4px); }
+/* Disabled: washed out (the picture's ledge cannot be taken off, so it is dimmed with the rest). */
+.btn:disabled { filter: saturate(0.4) brightness(1.04); }
+
+/* Wooden tokens: icon buttons, the tools, the Home button in the header, Home's menu and the stat tiles. The face color
+   stays on the element (clipped to its content box, which the opaque picture covers), so a disabled tool still reads
+   its own colors. Pressed: sinks 3px and darkens a little. */
+html[data-skins~='token'] :is(.icon-btn, .tool, .hud-home, .screen-home button.list-row, .stat:not(.hud .stat)) {
+  border-color: transparent;
+  background-image: none;
+  background-clip: content-box;
+  box-shadow: none;
+  border-image: var(--sk-token) var(--sl-token) fill / var(--wm-token) / 0 var(--r-token);
+}
+html[data-skins~='token'] :is(.icon-btn, .tool, .hud-home, .screen-home button.list-row):active:not(:disabled) { box-shadow: none; filter: brightness(0.94); }
+html[data-skins~='token'] .screen-home button.list-row { border-image-width: var(--w-token); padding-bottom: calc(var(--s3) + 2px); }
+html[data-skins~='token'] .stat:not(.hud .stat) { border-image-width: var(--wm-token); padding-bottom: calc(var(--s3) + 4px); }
+html[data-skins~='token'] .stat:not(.hud .stat) .stat-label { color: var(--ink); }
+/* A pressed-in toggle (a switch button that is on) wears the amber pillow. */
+html[data-skins~='btn-amber'] .icon-btn[aria-pressed='true'] { border-image: var(--sk-btn-amber) var(--sl-btn-amber) fill / var(--ws-btn-amber) / 0 var(--r-btn-amber); background-clip: content-box; }
+html[data-skins~='token'] :is(.icon-btn, .tool, .hud-home):disabled { filter: saturate(0.35); }
+
+/* Parchment panels: the Daily card, hint card, settings groups and the small cards for time and puffs. */
+html[data-skins~='panel'] :is(.parchment, .daily-card, .hint-panel, .settings-group, .hud .stat, .tier, .family-row, .lesson-row) {
+  border-color: transparent;
+  background-image: none; background-clip: content-box;
+  box-shadow: none;
+  border-image: var(--sk-panel) var(--sl-panel) fill / var(--wm-panel) / 0 var(--r-panel);
+}
+html[data-skins~='panel'] :is(.parchment, .daily-card, .hint-panel, .settings-group, .hud .stat, .tier, .family-row, .lesson-row), html[data-skins~='sheet'] .sheet, html[data-skins~='speech'] :is(.coach-bubble, .speech) { background-color: var(--parch); }
+html[data-skins~='panel'] .hud .stat { border-image-width: var(--ws-panel); }
+html[data-skins~='panel'] :is(.tier, .family-row, .lesson-row) { border-width: 3px; padding: calc(var(--s3) + 6px); }
+
+/* The tip card and the dragons' speech bubbles: a speech panel, the tail on the left. */
+html[data-skins~='speech'] :is(.coach-bubble, .speech) {
+  border-color: transparent;
+  background-image: none; background-clip: content-box;
+  box-shadow: none;
+  border-image: var(--sk-speech) var(--sl-speech) fill / var(--wm-speech) / 0 var(--r-speech);
+}
+html[data-skins~='speech'] .coach-bubble { position: relative; padding: calc(var(--s2) + 3px) calc(var(--s3) + 4px); }
+html[data-skins~='speech'][data-skins~='tail'] .coach-bubble::before {
+  content: ""; position: absolute; left: -14px; top: 50%; width: 18px; height: 18px; margin-top: -9px; pointer-events: none;
+  background: var(--sk-tail) center / contain no-repeat;
+}
+/* Toasts are always dark green, so they wear the dark speech panel in both themes. */
+html[data-skins~='speech'] .toast {
+  background-color: var(--toast);
+  border: 3px solid transparent;
+  border-image: url(/art/ui/skins/speech-dark.webp) var(--sl-speech) fill / var(--ws-speech) / 0 var(--r-speech);
+  background-image: none; background-clip: content-box;
+  padding-block: var(--s2) calc(var(--s2) + 2px);
+}
+
+/* Bottom sheets: the sheet picture with its leaf rim on top. Where a sheet floats in the middle of a big screen (below), it
+   is a panel instead, because the sheet picture has no bottom edge. */
+html[data-skins~='sheet'] .sheet {
+  border: 0 solid transparent;
+  background-image: none; background-clip: content-box;
+  box-shadow: none;
+  border-image: var(--sk-sheet) var(--sl-sheet) fill / var(--wm-sheet) / 0 var(--r-sheet);
+  padding-top: calc(var(--s5) + 6px);
+}
+@media (min-width: 600px) and (min-height: 600px) {
+  html[data-skins~='sheet'][data-skins~='panel'] .sheet { border: 3px solid transparent; border-image: var(--sk-panel) var(--sl-panel) fill / var(--w-panel) / 0 var(--r-panel); box-shadow: none; padding: calc(var(--s5) + 8px); }
+}
+
+/* The toolbar shelf (drawn behind the tools, a little past them). */
+html[data-skins~='shelf'] .toolbar::before {
+  border: 0 solid transparent;
+  background-image: none; background-clip: content-box;
+  box-shadow: none;
+  border-image: var(--sk-shelf) var(--sl-shelf) fill / var(--wm-shelf) / 0 var(--r-shelf);
+}
+
+/* Level select: a tile for the level to play next, a green pillow for finished ones, a cream one for the rest. */
+html[data-skins~='tile-amber'] .level-tile.current { background-color: var(--btn-amber); }
+html[data-skins~='btn-go'] .level-tile.done { background-color: var(--btn-go); }
+html[data-skins~='btn-cream'] .level-tile:not(.current, .done) { background-color: var(--btn-cream); }
+html[data-skins~='tile-amber'] .level-tile.current { border-color: transparent; background-image: none; background-clip: content-box; border-image: var(--sk-tile-amber) var(--sl-tile-amber) fill / var(--ws-tile-amber) / 0 var(--r-tile-amber); }
+html[data-skins~='btn-go'] .level-tile.done { border-color: transparent; background-image: none; background-clip: content-box; border-image: var(--sk-btn-go) var(--sl-btn-go) fill / var(--ws-btn-go) / 0 var(--r-btn-go); }
+html[data-skins~='btn-cream'] .level-tile:not(.current, .done) { border-color: transparent; background-image: none; background-clip: content-box; border-image: var(--sk-btn-cream) var(--sl-btn-cream) fill / var(--ws-btn-cream) / 0 var(--r-btn-cream); }
+/* A board size that is still locked: the padlock tile beside its name instead of the dashed outline. */
+html[data-skins~='tile-locked'] .tier.locked { display: grid; grid-template-columns: 3.25rem 1fr; align-items: center; column-gap: var(--s3); }
+html[data-skins~='tile-locked'] .tier.locked::before { content: ""; grid-row: 1 / span 2; width: 3.25rem; height: 3.25rem; background: var(--sk-tile-locked) center / contain no-repeat; }
+html[data-skins~='tile-locked'] .tier.locked h2 .ii { display: none; }
+
+/* A finished level tile is a light pillow, so its text and flames use the dark ink in both themes. */
+html[data-skins~='btn-go'] .level-tile.done, html[data-skins~='tile-amber'] .level-tile.current { color: var(--on-btn); }
+/* Scrapbook pictures sit in a small carved frame; the picture is inset by the width of the frame's ring (about 8px here). */
+html[data-skins~='miniframe'] .pic-frame { box-sizing: border-box; padding: 9px; border: 0 solid transparent; border-radius: 0; background-image: none; background-clip: content-box; border-image: var(--sk-miniframe) var(--sl-miniframe) / var(--wm-miniframe) / 0 var(--r-miniframe); }
+html[data-skins~='miniframe'] .pic-frame img { border-radius: 4px; }

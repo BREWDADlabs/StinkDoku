@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash background. The Android 12+ launch splash is drawn by the system from
+         `windowSplashScreenBackground`, so it must match the splash artwork (#163b38);
+         otherwise the OS paints its light default and the app flashes white before the
+         game renders. -->
+    <color name="splashBackground">#163b38</color>
+</resources>

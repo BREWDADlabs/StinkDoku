@@ -1,0 +1,90 @@
+/* A dragon box: the still picture or the sprite layers fill the square. */
+.dragon {
+  display: inline-block;
+  position: relative;
+  aspect-ratio: 1;
+}
+.dragon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.dragon .anim {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.dragon .anim.cloud {
+  opacity: 0.85;
+  transform: scale(1.35);
+}
+
+/* At rest a dragon is ONE frame that breathes: a small squash and stretch from the feet (the clip anchor, x 256 y 496
+   of the 512 cell), moved by transform only, so it runs on the compositor at the screen's own rate and no script
+   runs for it. --breath-delay (negative, per cell) starts each dragon part-way through, so a row does not breathe in step. */
+.dragon .rest {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 96.875%;
+  animation: dragon-breathe 3.6s ease-in-out var(--breath-delay, 0ms) infinite;
+}
+.dragon[data-rest='sleep'] .rest { animation-name: dragon-snore; animation-duration: 5s; }
+@keyframes dragon-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.99, 1.02); }
+}
+@keyframes dragon-snore {
+  0%, 100% { transform: scale(1.015, 0.985); }
+  45% { transform: scale(0.985, 1.03); }
+}
+/* Falling asleep and waking: the idle frame and the sleep frame cross-fade (the one arriving leads, so the dragon never goes thin). */
+.dragon .still { opacity: 1; transition: opacity 300ms ease-out; }
+.dragon .snooze { opacity: 0; transition: opacity 300ms ease-in; }
+.dragon[data-rest='sleep'] .still { opacity: 0; transition-timing-function: ease-in; }
+.dragon[data-rest='sleep'] .snooze { opacity: 1; transition-timing-function: ease-out; }
+
+/* The sleeper's z: drawn here (no picture file), it rises from the head with each breath and fades. */
+.dragon .zzz { position: absolute; left: 30%; top: 24%; width: 20%; height: 20%; pointer-events: none; }
+.dragon[data-young] .zzz { left: 58%; top: 36%; }
+.dragon .z {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  animation: dragon-z 5s ease-out var(--breath-delay, 0ms) infinite;
+}
+.dragon .z path:first-child { stroke: #fff8dd; stroke-width: 6.5; }
+.dragon .z path:last-child { stroke: #2f5d7c; stroke-width: 3; }
+.dragon .z2 { animation-name: dragon-z2; }
+@keyframes dragon-z {
+  0% { opacity: 0; transform: translate(0, 40%) scale(0.5); }
+  18% { opacity: 0.95; }
+  60% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(70%, -110%) scale(1.05); }
+}
+/* The second z: the same climb, half a breath later and a little smaller. */
+@keyframes dragon-z2 {
+  0%, 50% { opacity: 0; transform: translate(-10%, 40%) scale(0.4); }
+  62% { opacity: 0.85; }
+  88% { opacity: 0.4; }
+  100% { opacity: 0; transform: translate(45%, -45%) scale(0.75); }
+}
+
+/* A dragon breathes only for a few seconds after the last touch (html[data-still], brand/breath.ts) and keeps still
+   while asleep; the next touch starts the breathing again from where it stopped. A sleeper's z waits where the first z
+   is part-way up and clear to see (the second z is hidden at that point). Nothing moves while the app is in the
+   background, and nothing moves under reduced motion (the still shows then). */
+[data-still] .dragon :is(.rest, .z), .dragon[data-rest='sleep'] :is(.rest, .z), [data-away] .dragon :is(.rest, .z) { animation-play-state: paused; }
+.dragon[data-rest='sleep'] .z { animation-delay: -1.5s; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) .dragon :is(.rest, .z) { animation: none; }
+  :root:not([data-motion='full']) .dragon :is(.still, .snooze) { transition: none; }
+}
+[data-motion='reduce'] .dragon :is(.rest, .z) { animation: none; }
+[data-motion='reduce'] .dragon :is(.still, .snooze) { transition: none; }

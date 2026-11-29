@@ -1,0 +1,1139 @@
+{
+  "about": "Friends Live invitation state machine (docs/FRIENDS_PROTOCOL.md section 4). Loaded by server and client tests; do not restate these rules anywhere else.",
+  "states": [
+    "pending",
+    "deferred",
+    "accepted",
+    "declined",
+    "canceled"
+  ],
+  "events": [
+    "defer",
+    "accept",
+    "decline",
+    "cancel",
+    "shown"
+  ],
+  "derivedStates": [
+    "expired"
+  ],
+  "actorOf": {
+    "defer": "recipient",
+    "accept": "recipient",
+    "decline": "recipient",
+    "shown": "recipient",
+    "cancel": "challenger"
+  },
+  "targetOf": {
+    "defer": "deferred",
+    "accept": "accepted",
+    "decline": "declined",
+    "cancel": "canceled",
+    "shown": null
+  },
+  "howToRun": {
+    "setup": "Store one invite in `state` with resolved_by = the player named by `resolvedBy` (null = nobody) and expires_at in the future (in the past when `expired` is true).",
+    "first": "The player in role `actor` sends `event`. Expect `first.status`; a 200 body carries `state`, a 409 or 410 body carries `error` and `state`. Afterwards the stored state is `first.state` (or `first.stored` when given) and resolved_by is `first.resolvedBy`.",
+    "retry": "The same player (any of their devices) sends the same request again. Expect `retry`, which always equals `first`.",
+    "competitor": "Then the other player sends `competitor.event`. Expect `competitor`.",
+    "recipientVisible": "A row that does not say `recipientVisible` is run with the value in `defaults`: the recipient has show_online = 1, so the row shows the state machine itself. The `hiddenRecipient` rows give the one answer that differs when the recipient is hidden (the default for a new player)."
+  },
+  "defaults": {
+    "recipientVisible": true
+  },
+  "rows": [
+    {
+      "id": "pending:defer",
+      "state": "pending",
+      "resolvedBy": null,
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "deferred",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "deferred",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "pending:accept",
+      "state": "pending",
+      "resolvedBy": null,
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "pending:decline",
+      "state": "pending",
+      "resolvedBy": null,
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "pending:cancel",
+      "state": "pending",
+      "resolvedBy": null,
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "pending:shown",
+      "state": "pending",
+      "resolvedBy": null,
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "pending",
+        "resolvedBy": null
+      },
+      "retry": {
+        "status": 200,
+        "state": "pending",
+        "resolvedBy": null
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "deferred:defer",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "deferred",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "deferred",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "deferred:accept",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "deferred:decline",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "deferred:cancel",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "deferred:shown",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "deferred",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "deferred",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "accepted:defer",
+      "state": "accepted",
+      "resolvedBy": "recipient",
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "accepted:accept",
+      "state": "accepted",
+      "resolvedBy": "recipient",
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "accepted:decline",
+      "state": "accepted",
+      "resolvedBy": "recipient",
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "accepted:cancel",
+      "state": "accepted",
+      "resolvedBy": "recipient",
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "accepted:shown",
+      "state": "accepted",
+      "resolvedBy": "recipient",
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "declined:defer",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "declined:accept",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "declined:decline",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 200,
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "declined:cancel",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "declined:shown",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "canceled:defer",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "canceled:accept",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "canceled:decline",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "canceled:cancel",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "canceled:shown",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    }
+  ],
+  "expired": [
+    {
+      "id": "expired(pending):defer",
+      "state": "pending",
+      "resolvedBy": null,
+      "expired": true,
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "expired(pending):accept",
+      "state": "pending",
+      "resolvedBy": null,
+      "expired": true,
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "expired(pending):decline",
+      "state": "pending",
+      "resolvedBy": null,
+      "expired": true,
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "expired(pending):cancel",
+      "state": "pending",
+      "resolvedBy": null,
+      "expired": true,
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "expired(pending):shown",
+      "state": "pending",
+      "resolvedBy": null,
+      "expired": true,
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "expired(deferred):defer",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "defer",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      }
+    },
+    {
+      "id": "expired(deferred):accept",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      }
+    },
+    {
+      "id": "expired(deferred):decline",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "decline",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      }
+    },
+    {
+      "id": "expired(deferred):cancel",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "competitor": {
+        "event": "accept",
+        "actor": "recipient",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      }
+    },
+    {
+      "id": "expired(deferred):shown",
+      "state": "deferred",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "shown",
+      "actor": "recipient",
+      "first": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "retry": {
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      },
+      "competitor": {
+        "event": "cancel",
+        "actor": "challenger",
+        "status": 410,
+        "error": "invite_expired",
+        "state": "expired",
+        "stored": "deferred"
+      }
+    }
+  ],
+  "terminalPastExpiry": [
+    {
+      "id": "accepted-past-expiry:accept",
+      "state": "accepted",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 200,
+        "state": "accepted",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "declined-past-expiry:accept",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "expired": true,
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient"
+      }
+    },
+    {
+      "id": "canceled-past-expiry:cancel",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "expired": true,
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 200,
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    },
+    {
+      "id": "canceled-past-expiry:accept",
+      "state": "canceled",
+      "resolvedBy": "challenger",
+      "expired": true,
+      "event": "accept",
+      "actor": "recipient",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": "challenger"
+      }
+    }
+  ],
+  "otherActor": [
+    {
+      "id": "canceled-by-room:cancel",
+      "state": "canceled",
+      "resolvedBy": null,
+      "note": "The room closed and canceled the invite; the challenger did not.",
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "canceled",
+        "resolvedBy": null
+      }
+    }
+  ],
+  "wrongRole": [
+    {
+      "id": "wrong-role:defer",
+      "state": "pending",
+      "event": "defer",
+      "actor": "challenger",
+      "first": {
+        "status": 404,
+        "error": "no_challenge",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "wrong-role:accept",
+      "state": "pending",
+      "event": "accept",
+      "actor": "challenger",
+      "first": {
+        "status": 404,
+        "error": "no_challenge",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "wrong-role:decline",
+      "state": "pending",
+      "event": "decline",
+      "actor": "challenger",
+      "first": {
+        "status": 404,
+        "error": "no_challenge",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "wrong-role:cancel",
+      "state": "pending",
+      "event": "cancel",
+      "actor": "recipient",
+      "first": {
+        "status": 404,
+        "error": "no_challenge",
+        "stored": "pending"
+      }
+    },
+    {
+      "id": "wrong-role:shown",
+      "state": "pending",
+      "event": "shown",
+      "actor": "challenger",
+      "first": {
+        "status": 404,
+        "error": "no_challenge",
+        "stored": "pending"
+      }
+    }
+  ],
+  "hiddenRecipient": [
+    {
+      "id": "hidden-declined:cancel",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "recipientVisible": false,
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 200,
+        "state": "canceled",
+        "stored": "declined"
+      },
+      "retry": {
+        "status": 200,
+        "state": "canceled",
+        "stored": "declined"
+      }
+    },
+    {
+      "id": "visible-declined:cancel",
+      "state": "declined",
+      "resolvedBy": "recipient",
+      "recipientVisible": true,
+      "event": "cancel",
+      "actor": "challenger",
+      "first": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient",
+        "stored": "declined"
+      },
+      "retry": {
+        "status": 409,
+        "error": "invite_conflict",
+        "state": "declined",
+        "resolvedBy": "recipient",
+        "stored": "declined"
+      }
+    }
+  ]
+}

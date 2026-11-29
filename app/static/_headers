@@ -1,0 +1,24 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Win pictures: the native apps fetch the manifest and new pictures cross-origin (from capacitor://localhost).
+/scenes/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+/scenes/manifest.json
+  Cache-Control: no-cache
+
+# The daily number-puzzle packs. Earlier app versions fetch them, only when a tester-only switch (off by default) is
+# on, and from another origin (capacitor://localhost) in the phone apps. They stay served while such versions are in use.
+/sudoku/*
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: no-cache
+
+# --- game page CSP: no inline scripts, so no hashes. Styles are set inline by the components, hence 'unsafe-inline' for style-src only. ---
+/
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://d2x285nzbbia3z.cloudfront.net; media-src 'self' data: blob: https://d2x285nzbbia3z.cloudfront.net; font-src 'self' data:; connect-src 'self' https://d2x285nzbbia3z.cloudfront.net wss://*.stinkdoku.com wss://*.randy-a03.workers.dev; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+# --- end game page CSP ---

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">StinkDoku</string>
+    <string name="title_activity_main">StinkDoku</string>
+    <string name="package_name">com.brewdadlabs.stinkdoku</string>
+    <string name="custom_url_scheme">com.brewdadlabs.stinkdoku</string>
+</resources>

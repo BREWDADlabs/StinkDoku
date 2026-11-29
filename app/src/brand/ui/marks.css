@@ -1,0 +1,48 @@
+/* The painted marks: flames, puff clouds, claw marks and the tile texture. Each group is worn only
+   under html[data-pics~='name'], which brand/ui/pictures.ts sets once its pictures have really loaded; until then, and if a
+   picture fails, the inline flame and puff drawings (ui.css) and the claw SVGs (board.css) stay. */
+
+/* Flames: the picture goes behind the inline drawing, which is hidden. A flame is 3:4, so it is a little narrower than the
+   square drawing at the same height; earned and unearned differ in shape, not only color. */
+html[data-pics~='flames'] svg.flame { width: 1.69rem; height: 2.25rem; background: url(/art/ui/marks/flame-earned.webp) center / contain no-repeat; }
+html[data-pics~='flames'] svg.flame.off { background-image: url(/art/ui/marks/flame-unearned.webp); }
+html[data-pics~='flames'] svg.flame > * { display: none; }
+html[data-pics~='flames'] .tiny-flames svg.flame { width: 0.675rem; height: 0.9rem; }
+/* On the win sheet the earned flames flicker (ten frames, 12 fps) once they have lit up. Reduce motion keeps the still flame
+   (game/motion.css turns every animation on .results-flames off), and the loop pauses with the app in the background,
+   while a sheet covers it and a few seconds after the last touch (html[data-still], brand/breath.ts). */
+html[data-pics~='flicker'] .results-flames .flame.on { animation: flame-light 320ms var(--ease-bounce) backwards, flame-flicker 833ms steps(10, jump-none) infinite; animation-delay: 0ms, 320ms; }
+html[data-pics~='flicker'] .results-flames .flame.on:nth-child(2) { animation-delay: 200ms, 520ms; }
+html[data-pics~='flicker'] .results-flames .flame.on:nth-child(3) { animation-delay: 400ms, 720ms; }
+[data-away] .results-flames .flame.on, :root[data-still] .results-flames .flame.on { animation-play-state: paused; }
+@keyframes flame-flicker {
+  from { background-image: url(/art/ui/marks/flame-flicker.webp); background-size: 1000% 100%; background-position: 0 0; }
+  to { background-image: url(/art/ui/marks/flame-flicker.webp); background-size: 1000% 100%; background-position: 100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-pics~='flicker']:not([data-motion='full']) .results-flames .flame.on { animation: none; }
+}
+html[data-pics~='flicker'][data-motion='reduce'] .results-flames .flame.on { animation: none; }
+
+/* Puff power: a full cloud and a dashed ghost outline. A lost puff still bursts (a full cloud grows and fades) and a
+   restored one inflates (game/motion.css); the burst picture is the <image> inside the svg. */
+html[data-pics~='puffs'] svg.puff { width: 1.3em; height: 0.87em; background: url(/art/ui/marks/puff-full.webp) center / contain no-repeat; }
+html[data-pics~='puffs'] svg.puff.empty { background-image: url(/art/ui/marks/puff-spent.webp); }
+html[data-pics~='puffs'] svg.puff > path { display: none; }
+svg.puff .pop-img { display: none; }
+html[data-pics~='puffs'] svg.puff .pop-img { display: inline; }
+
+/* Claw marks: three drawings, one per square by a stable hash of its row and column (core/clawVariant.ts); cream ones at night. */
+/* The pictures are drawn at about 55% opacity, so a hair of outline keeps a mark readable on every area color. */
+html[data-pics~='claws'] .tile .cross { filter: drop-shadow(0 0 0.5px rgb(23 59 55 / 90%)) drop-shadow(0 0 0.5px rgb(23 59 55 / 90%)); }
+html.dark[data-pics~='claws'] .tile .cross { filter: drop-shadow(0 0 0.5px rgb(255 242 207 / 95%)) drop-shadow(0 0 0.5px rgb(255 242 207 / 95%)) brightness(1.15); }
+html[data-pics~='claws'] .tile .cross.cl-a { background-image: url(/art/ui/marks/claw-a.webp); }
+html[data-pics~='claws'] .tile .cross.cl-b { background-image: url(/art/ui/marks/claw-b.webp); }
+html[data-pics~='claws'] .tile .cross.cl-c { background-image: url(/art/ui/marks/claw-c.webp); }
+html.dark[data-pics~='claws'] .tile .cross.cl-a { background-image: url(/art/ui/marks/claw-a-dark.webp); }
+html.dark[data-pics~='claws'] .tile .cross.cl-b { background-image: url(/art/ui/marks/claw-b-dark.webp); }
+html.dark[data-pics~='claws'] .tile .cross.cl-c { background-image: url(/art/ui/marks/claw-c-dark.webp); }
+
+/* Paper grain over the tiles at about 8% (one overlay on the board: it takes no tap and sits under the reveal layers). */
+html[data-pics~='texture'] .board::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: url(/art/ui/marks/tile-texture.webp) 0 0 / 64px 64px; opacity: 0.08; }
+html.dark[data-pics~='texture'] .board::after { opacity: 0.05; mix-blend-mode: soft-light; }

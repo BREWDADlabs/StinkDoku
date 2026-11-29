@@ -1,0 +1,258 @@
+/* Nunito (SIL Open Font License, see /fonts/NUNITO-OFL.txt): one self-hosted variable file, Latin only, weights 200 to 1000.
+   Other scripts fall back to the system font. */
+@font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url(/fonts/nunito-latin-wght.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* StinkDoku brand tokens. Sizes are in rem so the Text size setting can scale them.
+   Dark mode is the .dark class on <html>; the app sets it from the Theme setting.
+   tokens.test.ts pins the colors: most must equal the first client's (test/legacy), and the board colors must keep
+   their contrast with the claw marks and the area borders. */
+:root {
+  /* The full screen height: 100vh everywhere, 100dvh (the height without the browser's own bars) where supported.
+     The stylesheets use only this, never dvh directly: iOS before 15.4 and older Android WebViews have no dvh, and a
+     custom property that uses it would be invalid there, which left the board 0 x 0. */
+  --vh-full: 100vh;
+  --forest:#183e35;
+  --ink:#183e35;
+  --sub:#496456;
+  --soft:#4d6658;
+  --cream:#fff8e9;
+  --card:#fffdf5;
+  --line:#dbe4d5;
+  --bg:#edf3e8;
+  --chip:#e8efdf;
+  --chip-line:#c8d5c5;
+  --chip-tile:#dce9cf;
+  --board-ledge:#9cb7a4;
+  --board-glow:rgb(24 62 53 / 10%);
+  --track:#b6d4bf;
+  --pause-red:#c62828;
+  --pause-cover:#244840;
+  --pause-cover-ink:#fff8dd;
+  --fw-body:500;
+  --fw-bold:700;
+  --fw-black:800;
+  --surface:#fffdf5;
+  --sheet:#fff8e9;
+  --border:#c8d5c5;
+  --edge:#b5c6af;
+  --glow:rgb(24 62 53 / 8%);
+  --accent:#286347;
+  --brand-accent:#377854;
+  --primary:#f5c66f;
+  --primary-edge:#b58b40;
+  --on-primary:#293c2e;
+  --go:#b7dcb3;
+  --go-edge:#7fa67c;
+  --on-go:#203f30;
+  --puff:#5e7269;
+  --puff-empty:#c5d0c8;
+  --badge:#a63d39;
+  --focus:#875019;
+  --toast:#24463f;
+  --toast-ink:#fff8dd;
+  --toast-line:#a4d09f;
+  --tile-idle:#f1f4e8;
+  --tile-idle-ink:#4b7262;
+  --tile-done:#c9e8ba;
+  --tile-done-line:#90c9a1;
+  --tile-done-ink:#255e48;
+  --tile-now:#ffdd8b;
+  --tile-now-line:#e4bb67;
+  --tile-now-ink:#694c18;
+  --tile-off:#ebece5;
+  --tile-off-ink:#8a978a;
+  --star:#3f6b49;
+  --switch-off:#6f8a7b;
+  --switch-on:#2f7d50;
+  --online:#4a7a68;
+  --offline:#d98b8b;
+  --grid-line:#173b37;
+  --frame:#244840;
+  /* The board as a carved dark-green tray: outline, wood, highlight, ledge and leaf sprigs. */
+  --outline:#173b37;
+  --tray-hi:#3f7a63;
+  --tray-mid:#244840;
+  --tray-lo:#1d3b34;
+  --tray-shine:rgb(255 255 255 / 26%);
+  --tray-rim:transparent;
+  --tray-ledge:#173b37;
+  --leaf:#5fa57f;
+  --region-line:#173b37;
+  --tile-shine:rgb(255 255 255 / 42%);
+  --tile-shade:rgb(23 59 55 / 10%);
+  --nest:rgb(23 59 55 / 38%);
+  --hint-ring:#fff7e3;
+  --hint-line:#ff9d3c;
+  --shadow:0 2px 0 var(--edge),0 5px 12px var(--glow);
+  --shadow-press:0 1px 0 var(--edge);
+  /* Controls and panels: one dark-green outline, a top highlight and a bottom ledge.
+     The skin pictures (ui/skins.css) replace only the background layer; these states stay in CSS. */
+  --ui-line:#173b37;
+  --btn-shine:rgb(255 255 255 / 55%);
+  --btn-amber:#fec86d; --btn-amber-hi:#ffd98e; --btn-amber-ledge:#d69e48;
+  --btn-go:#8ed5a4; --btn-go-hi:#a8e6bb; --btn-go-ledge:#66a77d;
+  --btn-cream:#f7efd8; --btn-cream-hi:#fffdf3; --btn-cream-ledge:#c8b48a;
+  --on-btn:#173b37;
+  --parch:#fff7e3; --parch-hi:#fffcf2; --parch-rim:#fff1c9; --parch-glow:rgb(214 158 72 / 16%); --parch-ledge:rgb(23 59 55 / 80%);
+  --shelf-hi:#ecd7aa; --shelf-lo:#d6b87e; --shelf-ledge:#173b37;
+  --berry:#c8403a;
+  /* the nine area colors, in dragon-slot order; --region-9 is a tenth color that no area uses (only the confetti does) */
+  --region-0: #f6d7ab;
+  --region-1: #d6e7af;
+  --region-2: #e0d4f3;
+  --region-3: #b4e2df;
+  --region-4: #f2c4d2;
+  --region-5: #c3ddf2;
+  --region-6: #f3e7a5;
+  --region-7: #c7e8cb;
+  --region-8: #edbea5;
+  --region-9: #c8c9ec;
+  /* spacing 4/8/12/16/24/32 px */
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem;
+  /* radius sm/md/lg/xl/pill */
+  --r-sm: 0.625rem; --r-md: 1rem; --r-lg: 1.5rem; --r-xl: 2rem; --r-pill: 999px;
+  /* type: 3 sizes x 3 weights. Every size is multiplied by --text-scale, which the Text size setting raises (below). */
+  --text-scale: 1;
+  --fs-sm: calc(0.875rem * var(--text-scale)); --fs-md: calc(1rem * var(--text-scale)); --fs-lg: calc(1.375rem * var(--text-scale)); --fs-title: calc(1.75rem * var(--text-scale)); --fs-stat: calc(1.5rem * var(--text-scale));
+  --gutter: var(--s4); --icon-size: 2.5rem; --icon-glyph: 1.375rem; --icon-gap: var(--s2);
+  /* motion */
+  --t-fast: 120ms; --t-med: 240ms; --t-slow: 480ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  font-family: "Nunito", ui-rounded, "SF Pro Rounded", "Avenir Next", system-ui, -apple-system, sans-serif;
+}
+
+.dark {
+  --forest:#e9f1df;
+  --ink:#e9f1df;
+  --sub:#bacab7;
+  --soft:#afc2ac;
+  --cream:#25382e;
+  --card:#20342b;
+  --line:#3d5546;
+  --bg:#14251f;
+  --chip:#2b4133;
+  --chip-line:#4d6755;
+  --chip-tile:#3b543e;
+  --board-ledge:#0d1d17;
+  --board-glow:rgb(0 0 0 / 22%);
+  --track:#1d3832;
+  --pause-red:#ff8a80;
+  --surface:#20342b;
+  --sheet:#293e33;
+  --border:#4d6755;
+  --edge:#102119;
+  --glow:rgb(0 0 0 / 18%);
+  --accent:#b1d79d;
+  --brand-accent:#a0c98c;
+  --primary:#eac073;
+  --primary-edge:#b08a47;
+  --on-primary:#263a2c;
+  --go:#bad9a7;
+  --go-edge:#789667;
+  --on-go:#203a29;
+  --puff:#c5d4cc;
+  --puff-empty:#4d6158;
+  --badge:#ad4641;
+  --toast:#2f4a41;
+  --toast-ink:#eafff0;
+  --toast-line:#4a8c6d;
+  --tile-idle:#24332e;
+  --tile-idle-ink:#cfe6d8;
+  --tile-done:#2f6b52;
+  --tile-done-line:#4a8c6d;
+  --tile-done-ink:#eafff0;
+  --tile-now:#6b5420;
+  --tile-now-line:#a8873a;
+  --tile-now-ink:#ffe9ae;
+  --tile-off:#1a2723;
+  --tile-off-ink:#7f9a8e;
+  --star:#bfe8c8;
+  --focus:#ffd28a;
+  --switch-off:#4a6358;
+  --switch-on:#56a875;
+  --online:#6cc79c;
+  --offline:#e39a9a;
+  /* Controls and panels at night: the same shapes in deep forest greens, amber kept as the light. */
+  --ui-line:#0a1a17;
+  --btn-shine:rgb(255 255 255 / 16%);
+  --btn-amber:#eab95e; --btn-amber-hi:#f5cd7d; --btn-amber-ledge:#8f6a2e;
+  --btn-go:#74b98b; --btn-go-hi:#8ccba0; --btn-go-ledge:#3d7553;
+  --btn-cream:#22382f; --btn-cream-hi:#2e4a3d; --btn-cream-ledge:#07130f;
+  --on-btn:#173b37;
+  --parch:#20342b; --parch-hi:#273f34; --parch-rim:#2d4a3c; --parch-glow:rgb(254 200 109 / 7%); --parch-ledge:#07130f;
+  --shelf-hi:#4d3d25; --shelf-lo:#3a2d1a; --shelf-ledge:#07130f;
+  --berry:#c8403a;
+  /* The board in dark mode: deep jewel tones instead of the light pastels (which glare on a dark page), light
+     region borders so the areas stay crisp, and light claw marks (board.css). Every color keeps 4.5:1 with the claw. */
+  --region-0:#96551e;
+  --region-1:#4d7a2a;
+  --region-2:#6a4fa3;
+  --region-3:#1f7a78;
+  --region-4:#a2425f;
+  --region-5:#3567b0;
+  --region-6:#6e6d10;
+  --region-7:#287a47;
+  --region-8:#a04a2e;
+  --region-9:#4b4bb8;
+  --frame:#c4dccb;
+  --grid-line:#1c3a30;
+  /* The tray at night: deeper greens, lit on its inner edge by the amber lamp light. */
+  --outline:#0a1a17;
+  --tray-hi:#2a5444;
+  --tray-mid:#16332b;
+  --tray-lo:#0e2620;
+  --tray-shine:rgb(254 200 109 / 30%);
+  --tray-rim:rgb(254 200 109 / 55%);
+  --tray-ledge:#07130f;
+  --leaf:#3e7d5c;
+  --region-line:#c4dccb;
+  --tile-shine:rgb(255 255 255 / 16%);
+  --tile-shade:rgb(0 0 0 / 20%);
+  --nest:rgb(0 0 0 / 38%);
+  color-scheme:dark;
+}
+
+/* Text size setting: Large makes the words bigger and nothing else. The root size stays put, so spacing, controls and
+   the board (all in rem) keep their normal size; only the type grows, by --text-scale. 1.175 is the largest scale at
+   which every screen still fits on every supported phone, tablet and iPhone Duo posture with the board at its
+   normal size (app/e2e/big-text.spec.ts). */
+[data-text='large'] { --text-scale: 1.175; }
+body { font-size: var(--fs-md); }
+
+/* Motion setting: the page sets data-motion on <html>; 'system' follows the device. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+}
+[data-motion='reduce'] { --t-fast: 0ms; --t-med: 0ms; --t-slow: 0ms; }
+
+/* More contrast: stronger borders and edges. */
+@media (prefers-contrast: more) {
+  :root { --border: #5b7d6c; --edge: #5b7d6c; --line: #5b7d6c; --grid-line: #102a24; }
+  .dark { --border: #a8c5b8; --edge: #a8c5b8; --line: #a8c5b8; }
+}
+
+/* Forced colors (high-contrast modes): use the system palette for text, borders and focus. */
+@media (forced-colors: active) {
+  :root { --ink: CanvasText; --sub: CanvasText; --soft: CanvasText; --border: CanvasText; --edge: CanvasText; --focus: Highlight; --accent: LinkText; }
+}
+
+/* The page itself: themed background and text, so dark mode is dark everywhere and the colors always have a ground. */
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+
+/* The app root clears the notch and the home bar. In the native apps the WebView does not scroll itself (scrollEnabled is off in
+   capacitor.config.json), so there the root is the scroll container: a tall screen scrolls inside it. */
+#app { box-sizing: border-box; padding: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px)) max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px)); }
+html[data-native] body { height: 100%; overflow: hidden; }
+/* Without a height the root never scrolls, so anything below the first screenful could not be reached. */
+html[data-native] #app { height: var(--vh-full); overflow-y: auto; overscroll-behavior: contain; }
+/* In the apps the screens are a game's interface, not a web page: a held finger must not select text or open the
+   Copy / Look Up menu (it also swallowed the swipe from the edge). Fields and the codes players share stay selectable. */
+html[data-native] body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html[data-native] input, html[data-native] textarea, html[data-native] .code-display { -webkit-user-select: text; user-select: text; }
+
+/* Text typed into a field is never under 16px: below that iOS zooms the whole page when the field takes focus,
+   and the app does not let the player pinch back out. */
+input, select, textarea { font: inherit; font-size: max(16px, 1em); }
+
+@supports (height: 100dvh) { :root { --vh-full: 100dvh; } }

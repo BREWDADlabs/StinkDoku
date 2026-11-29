@@ -1,0 +1,60 @@
+// Workers Rate Limiting bindings.
+//
+// Each limiter is declared in wrangler.toml with its limit and period:
+//   RL_DEVICE     every signed-in call, per device (30 / 60 s); also every scene-upload request that
+//                 carries a session cookie, keyed `scene-session:<ip>` (`unknown` without an IP)
+//   RL_REGISTER   POST /device per client IP (5 / 60 s); also password, admin-token and tester-code
+//                 tries, keyed `scene:<ip>`, `admin:<ip>` and `tester-code:<ip>` (`unknown` without an IP)
+//   RL_FRIENDS    friend adds and platform      RL_CHALLENGE  challenges per device, and
+//                 friend syncs, per device                    room creation keyed `room:<ip>`
+//   RL_LINK_CODE  link codes per device
+//   RL_LINK_JOIN  link redeems and Game Center claims per device
+//   RL_DELETE     "Delete my data" per device   RL_TESTER     tester sign-ups per client IP
+//   RL_LIVE       live socket tickets per device (6 / 60 s)
+//
+// `allow(binding, key)` returns true when the request may proceed. A limiter that is missing or failing lets the
+// request through, so an outage of the limiter never takes the game down. A missing binding (some test setups) is
+// logged once; every failure of a present binding is logged, without the key, which can hold a client address.
+
+let warnedMissing = false;
+
+export async function allow(binding, key) {
+  if (!binding || typeof binding.limit !== 'function') {
+    if (!warnedMissing) {
+      warnedMissing = true;
+      console.warn('ratelimit: binding missing; allowing all requests');
+    }
+    return true;
+  }
+  try {
+    const result = await binding.limit({ key });
+    return !result || result.success !== false;
+  } catch (error) {
+    console.error(`ratelimit: limit() failed (${(error && error.message) || error}); allowing`);
+    return true;
+  }
+}
+
+/**
+ * The client address a guess limit is keyed on. Cloudflare always sends `cf-connecting-ip`; without it (a local server,
+ * or a request that did not come through Cloudflare) every such request shares one key, so the limit still applies.
+ */
+export function clientKey(request) {
+  return request.headers.get('cf-connecting-ip') || 'unknown';
+}
+
+const REGISTER_PER_MINUTE = 5; // the limit of RL_REGISTER in wrangler.toml
+let registerTurn = 0;
+
+// The key POST /device is limited by: the client IP, five registrations a minute. A local server
+// started for a browser test suite may raise that with `TEST_REGISTER_PER_MINUTE` (never in
+// wrangler.toml, so production always gets the plain IP and its five): the registrations are then
+// dealt in turn over several keys of five each. Anything but a whole number from 6 to 500 is ignored.
+export function registerKey(env, ip) {
+  const raw = env ? env.TEST_REGISTER_PER_MINUTE : undefined;
+  const wanted = raw == null || raw === '' ? NaN : Number(raw);
+  if (!Number.isInteger(wanted) || wanted <= REGISTER_PER_MINUTE || wanted > 500) return ip;
+  const keys = Math.ceil(wanted / REGISTER_PER_MINUTE);
+  registerTurn = (registerTurn + 1) % keys;
+  return `${ip}#${registerTurn}`;
+}

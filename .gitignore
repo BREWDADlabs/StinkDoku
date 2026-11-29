@@ -1,0 +1,60 @@
+node_modules
+.wrangler/
+.dev.vars
+dist/
+
+# macOS Finder metadata
+.DS_Store
+**/.DS_Store
+
+# Capacitor native build artifacts / generated web assets
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/assets/public/
+ios/App/Pods/
+ios/App/build/
+ios/App/DerivedData/
+ios/App/App/public/
+
+# Signing (never commit a keystore)
+*.jks
+*.keystore
+android/keystore.properties
+# Play upload key config and service-account keys live in ~/keystores, never in the repo
+*.properties.local
+stinkdoku-upload.properties
+keystore.properties
+*service-account*.json
+play-service-account*.json
+
+app/dist/
+test-results/
+playwright-report/
+
+# Secrets and signing material: never commit
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+*.mobileprovision
+
+# Logs and test output
+*.log
+logs/
+
+# Art: copied in from the private art repository by `npm run art` (see art.config.json). Never commit it here.
+.art/
+app/static/art/
+app/static/scenes/
+app/static/sounds/
+app/static/*.png
+app/static/favicon.ico
+android/app/src/main/res/**/*.png
+android/app/src/main/res/**/*.webp
+android/app/src/main/res/drawable/ic_stat_dragon.xml
+android/app/src/main/res/drawable-v24/ic_launcher_foreground.xml
+ios/App/App/AppIcon.icon/Assets/
+ios/App/App/Assets.xcassets/Splash.imageset/*.png

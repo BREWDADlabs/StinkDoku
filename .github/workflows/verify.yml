@@ -1,0 +1,79 @@
+name: verify
+
+# Two jobs, split by trust:
+#
+# - `code` runs on every pull request, including ones from forks. It has no secrets and does not fetch the art, so
+#   it can only run the checks that need neither: types, lint and the tests of the art tool itself.
+# - `full` runs on pushes to main, on manual runs, and on pull requests from branches of this repository. It fetches
+#   the private art with a read-only deploy key and runs everything. It never runs for a pull request from a fork, so
+#   code from outside can never read the key.
+#
+# Repository setting to keep on: Settings > Actions > General > "Require approval for first-time contributors".
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The default token can read the code and nothing else.
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request cancels the older run.
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The game names nobody but its maker: this fails if the old credit to a school or its site comes back.
+      - name: No third-party credit
+        run: node tools/no-credit.mjs
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npx vitest run tools/art.test.mjs
+
+  full:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    # The whole job takes about 27 minutes (most of it the Playwright suite, one worker); this leaves room to grow.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch the art (private repository, read-only deploy key)
+        env:
+          ART_DEPLOY_KEY: ${{ secrets.ART_DEPLOY_KEY }}
+        run: |
+          if [ -z "$ART_DEPLOY_KEY" ]; then
+            echo "::error::The ART_DEPLOY_KEY secret is not set, so the art cannot be fetched. See README.md, section Art."
+            exit 1
+          fi
+          install -m 700 -d "$RUNNER_TEMP/art-key"
+          printf '%s\n' "$ART_DEPLOY_KEY" > "$RUNNER_TEMP/art-key/id"
+          chmod 600 "$RUNNER_TEMP/art-key/id"
+          GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/art-key/id -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" npm run art
+          rm -rf "$RUNNER_TEMP/art-key"
+      # The local Worker that the end-to-end tests start reads its test-only token secret from .dev.vars.
+      - run: cp .dev.vars.example .dev.vars
+      - run: npm run verify
+      - run: npx playwright install --with-deps chrome webkit
+      - run: npm run e2e -- --trace off

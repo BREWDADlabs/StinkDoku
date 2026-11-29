@@ -1,0 +1,18 @@
+{
+  "repo": "git@github.com:BREWDADlabs/StinkDoku-art.git",
+  "ref": "main",
+  "paths": [
+    "app/static/art",
+    "app/static/scenes",
+    "app/static/sounds",
+    "app/static/apple-touch-icon.png",
+    "app/static/favicon.ico",
+    "app/static/icon-192.png",
+    "app/static/icon-512.png",
+    "app/static/icon-maskable-192.png",
+    "app/static/icon-maskable-512.png",
+    "android/app/src/main/res",
+    "ios/App/App/AppIcon.icon/Assets",
+    "ios/App/App/Assets.xcassets/Splash.imageset"
+  ]
+}

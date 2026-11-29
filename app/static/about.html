@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173c39">
+<title>StinkDoku — About</title>
+<style>
+  @font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(/fonts/nunito-latin-wght.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+  :root{--forest:#183e35;--ink:#183e35;--muted:#566f66;--card:#fffdf5;--line:#dbe4d5;font-family:"Nunito",ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  html{height:100%;overflow:hidden}
+  body{margin:0;min-height:100vh;height:100dvh;overflow-y:auto;color:var(--ink);background:radial-gradient(circle at 13% 12%,#e8f8dc 0 14%,transparent 36%),radial-gradient(circle at 80% 8%,#badfcb 0 16%,transparent 42%),linear-gradient(165deg,#d7eedd,#e4f0df 48%,#c8e7d9);padding:calc(22px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+  .wrap{max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 14px 38px rgba(16,56,45,.16)}
+  h1{font-size:26px;margin:0 0 6px;color:var(--forest)}
+  h2{font-size:17px;margin:22px 0 6px;color:var(--forest)}
+  p,li{line-height:1.55;font-size:15px}
+  ul{margin:6px 0 0;padding-left:20px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 4px}
+  .back{display:inline-block;margin:18px 0 0;background:var(--forest);color:#fff;text-decoration:none;font-weight:900;padding:13px 18px;border-radius:17px}
+  .note{background:#fbfff0;border:1.5px solid #c7ddc9;border-radius:17px;padding:13px;margin:16px 0 0;font-size:13px;color:var(--muted)}
+  code{background:#eef6e6;border-radius:6px;padding:1px 5px;font-size:13px}
+  .credit a{color:var(--forest);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+  /* Dark, when the device is dark (the same colours as the game's dark theme). */
+  @media (prefers-color-scheme: dark){
+    :root{--forest:#e9f1df;--ink:#e9f1df;--muted:#bacab7;--card:#20342b;--line:#3d5546;color-scheme:dark}
+    body{background:#14251f}
+    .card{box-shadow:none}
+    a{color:#b1d79d}
+    .back{background:#eac073;color:#263a2c}
+    .note{background:#293e33;border-color:#4d6755;color:#bacab7}
+    code{background:#2b4133}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🐉 About StinkDoku</h1>
+    <p class="lead">StinkDoku, by brewdad labs.</p>
+
+    <h2>What it is</h2>
+    <p>StinkDoku is a daily dragon logic puzzle. Place exactly one dragon in every row, every column and every colored area — and dragons never touch, not even at the corners. There is a fresh daily puzzle with a streak to protect, endless numbered levels, a friends leaderboard, live head-to-head races, and optional Game Center leaderboards on iPhone and iPad.</p>
+
+    <h2>Meet the dragons</h2>
+    <p>Our nine dragons aren’t perfect, and that’s the point. Each one has a real flaw, a real fear, and something they’re still learning, and each reacts in their own way to a win, a mistake or a hint. Pick a favorite.</p>
+    <p>They’re gentle. The humor comes from who the dragons are, never from putting anyone down.</p>
+
+    <h2>Who it’s for</h2>
+    <p>A game for <strong>anyone who likes competing with friends</strong>. The content is all-ages (cartoon dragons, no violence, no ads, no chat), but it is deliberately <strong>not</strong> enrolled in Apple’s Kids Category or Google’s Designed for Families. It stays clean by design: no chat, no free text between players, no ads and no analytics. Online play uses a random id for that player, not an account and not an advertising tracker. A nickname is always an assigned dragon name. See <a href="./privacy">Privacy</a> for what is saved.</p>
+
+    <h2>Free to play</h2>
+    <p>Free to play, with no in-app purchases. No ads, no tracking. Every level, the daily race, head-to-head and friends are available to everyone. See <a href="./privacy">Privacy</a> for what is (and is not) saved.</p>
+
+    <h2>Credits</h2>
+    <ul>
+      <li class="credit">Made by BREWDad Labs.</li>
+      <li>Game design, art and code: <strong>brewdad labs</strong></li>
+      <li>Published by <strong>brewdad labs</strong></li>
+      <li>Built as a progressive web app with Preact and TypeScript, plus a small Cloudflare Worker API</li>
+      <li>Native iOS and Android apps wrapped with Capacitor</li>
+    </ul>
+
+    <h2>Version</h2>
+    <p>StinkDoku <code id="aboutVersion">1.0.0</code></p>
+
+    <h2>Contact</h2>
+    <p>Questions, bugs or ideas? Email <code>support@brewdadlabs.com</code>.</p>
+
+    <div class="note">Plain-language summary. Last updated 2026-11-28.</div>
+
+    <a class="back" href="./index.html">&larr; Back to the dragons</a>
+  </div>
+</div>
+</body>
+</html>

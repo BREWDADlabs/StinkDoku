@@ -1,0 +1,63 @@
+/* The Home picture as two layers (the green and the longear dragon, whose layer is named purple). Idle has no frames:
+   each dragon breathes and sways with a CSS transform, on different lengths so the two are never in step, and the wordmark wiggles once after Home opens. Clips (greeting, puff, night sleep) are drawn by
+   game/home/clipPlayer.ts on the .hero-clip layer, which sits inside the breathing box, so a held frame breathes too.
+   Everything here stops for Reduce motion (the picture is then the still), while the app is in the background, while a
+   sheet covers Home and a few seconds after the last touch (html[data-still], brand/breath.ts). Nothing takes a tap. */
+.hero-stage { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
+.hero-fit { position: relative; width: var(--hw, 100%); aspect-ratio: 800 / 508; max-height: 100%; }
+.hero-char { position: absolute; inset: 0; }
+.hero-layer { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; user-select: none; -webkit-user-select: none; }
+/* A clip never pops in or out (data-clip is set by the player; 100 ms is FADE_MS in clipPlayer.ts): `in` fades the clip's
+   first frame in over the still, `on` hides the still under it while the frames run, `out` fades the clip away over the still. */
+.hero-clip { position: absolute; background-repeat: no-repeat; pointer-events: none; opacity: 0; transition: opacity 100ms linear; }
+.hero-char:is([data-clip='in'], [data-clip='on']) .hero-clip { opacity: 1; }
+.hero-char[data-clip='on'] .hero-layer { visibility: hidden; }
+
+.hero-green { transform-origin: 26% 96%; animation: hero-breathe 4.4s ease-in-out infinite, hero-sway 6.1s ease-in-out -3s infinite; }
+.hero-purple { transform-origin: 75% 96%; animation: hero-breathe 5.6s ease-in-out -2.1s infinite, hero-sway 7.3s ease-in-out -0.8s infinite; }
+@keyframes hero-breathe { 50% { transform: scale(1.012, 1.02); } }
+@keyframes hero-sway { 0%, 100% { rotate: -0.5deg; } 50% { rotate: 0.5deg; } }
+
+/* The wordmark wiggles once, a moment after Home opens. */
+.screen-home .wordmark { transform-origin: 50% 70%; animation: wordmark-wiggle 900ms ease-in-out 2.4s 1; }
+@keyframes wordmark-wiggle { 20% { rotate: -1.4deg; } 45% { rotate: 1.2deg; } 70% { rotate: -0.6deg; } 100% { rotate: 0deg; } }
+
+/* Paused: in the background, while a sheet covers Home, and a few seconds after the last touch until the next one. */
+[data-away] :is(.hero-char, .screen-home .wordmark) { animation-play-state: paused; }
+:root[data-still] .hero-char { animation-play-state: paused; }
+body:has(.sheet-backdrop) :is(.hero-char, .screen-home .wordmark) { animation-play-state: paused; }
+
+/* Reduce motion: the still picture, no breathing, no wiggle. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) :is(.hero-char, .screen-home .wordmark) { animation: none; }
+}
+[data-motion='reduce'] :is(.hero-char, .screen-home .wordmark) { animation: none; }
+
+/* Time of day: the Home picture is tinted by the hour (game/home/dayBand.ts). It is a color filter on
+   the two dragons only, so the page colors (Light / Dark / System) are untouched. Day is the normal look. */
+.hero-stage[data-band='morning'] .hero-fit { filter: sepia(0.16) saturate(1.08) brightness(1.04) drop-shadow(0 0 0.7rem rgb(255 220 150 / 40%)); }
+.hero-stage[data-band='evening'] .hero-fit { filter: sepia(0.38) saturate(1.25) hue-rotate(-10deg) brightness(0.97) drop-shadow(0 0 0.8rem rgb(255 170 70 / 40%)); }
+.hero-stage[data-band='night'] .hero-green { filter: brightness(0.8) saturate(0.92) hue-rotate(8deg); }
+.hero-stage[data-band='night'] .hero-purple { filter: brightness(0.62) saturate(0.85) hue-rotate(14deg); }
+
+/* Ambient sprites: a few small pictures drifting behind the dragons. Never more than six, no taps, paused with everything else. */
+.ambient { position: absolute; inset: 0; pointer-events: none; }
+.amb { position: absolute; width: 2rem; height: 2rem; opacity: 0; animation: var(--amb) var(--dur, 15s) linear var(--delay, 0s) infinite; }
+.amb img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.amb img[hidden] { display: none; }
+.amb-leaf-a, .amb-leaf-b, .amb-leaf-c { --amb: amb-fall; }
+.amb-butterfly { --amb: amb-flutter; }
+.amb-firefly { --amb: amb-glow; width: 1.25rem; height: 1.25rem; }
+.amb-star { --amb: amb-twinkle; width: 1rem; height: 1rem; }
+.amb-butterfly .amb-alt { animation: amb-flap 0.5s steps(1, end) infinite; }
+.amb-butterfly img:first-child { animation: amb-flap-open 0.5s steps(1, end) infinite; }
+@keyframes amb-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0deg); } 10%, 85% { opacity: 0.9; } 100% { opacity: 0; transform: translate(2.5rem, 7rem) rotate(200deg); } }
+@keyframes amb-flutter { 0% { opacity: 0; transform: translate(0, 0); } 10%, 90% { opacity: 1; } 25% { transform: translate(1.2rem, -0.6rem); } 50% { transform: translate(2.4rem, 0.4rem); } 75% { transform: translate(1rem, -0.2rem); } 100% { opacity: 0; transform: translate(0, 0); } }
+@keyframes amb-glow { 0%, 100% { opacity: 0.1; transform: translate(0, 0); } 50% { opacity: 1; transform: translate(0.8rem, -0.9rem); } }
+@keyframes amb-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1.1); } }
+@keyframes amb-flap { 0%, 49.99% { visibility: hidden; } 50%, 100% { visibility: visible; } }
+@keyframes amb-flap-open { 0%, 49.99% { visibility: visible; } 50%, 100% { visibility: hidden; } }
+[data-away] .amb, [data-away] .amb img, body:has(.sheet-backdrop) .amb, body:has(.sheet-backdrop) .amb img,
+:root[data-still] .amb, :root[data-still] .amb img { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { :root:not([data-motion='full']) .ambient { display: none; } }
+[data-motion='reduce'] .ambient { display: none; }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug-only manifest overlay (never shipped in a release build).
+
+     The app talks to the production Worker over HTTPS, so cleartext stays disabled
+     for release. For local development the debug build needs to reach a
+     `wrangler dev` on the host (via `adb reverse tcp:8787 tcp:8787`, then the
+     Settings "debug" API-base override → http://localhost:8787/api/v1). Android
+     blocks cleartext HTTP by default on targetSdk 28+, hence this overlay. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:usesCleartextTraffic="true" />
+</manifest>

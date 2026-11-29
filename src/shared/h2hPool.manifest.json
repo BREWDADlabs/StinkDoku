@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "sizes": {
+    "8": {
+      "count": 20000,
+      "lastK": 26230,
+      "recordLength": 73,
+      "tiers": [
+        56,
+        609,
+        7309,
+        12026,
+        0
+      ],
+      "sha256": "061b1d426df725c9a651508d56cda4671d38fd9a970426ac47081ebdba212caf"
+    },
+    "9": {
+      "count": 20000,
+      "lastK": 27642,
+      "recordLength": 91,
+      "tiers": [
+        23,
+        454,
+        5158,
+        14365,
+        0
+      ],
+      "sha256": "24cac352df595248146b5e337ed79693bfc7c31b2d092014eef00e199a2f2393"
+    }
+  }
+}

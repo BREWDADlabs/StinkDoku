@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older. CapacitorStorage.xml (Capacitor's Preferences) holds the server credential: backing it up
+     would make a restored or transferred phone the same server "device" as the old one, so unlinking or deleting data
+     on one would hit both. It stays out. The game keeps a copy of the save without the credential in
+     StinkDokuBackup.xml (GameServicesPlugin.backupSave), which is backed up, so a new phone or a reinstall gets the
+     progress back and registers as a new device. Add no include rule here: one would back up only the files it names. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="CapacitorStorage.xml" />
+    <exclude domain="sharedpref" path="WebViewChromiumPrefs.xml" />
+    <exclude domain="root" path="app_webview" />
+</full-backup-content>

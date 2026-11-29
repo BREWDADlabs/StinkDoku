@@ -1,0 +1,27 @@
+/* The measurements of the skin pictures in app/static/art/ui/skins. They are made in the art repository together with
+   the pictures, so change them only when the pictures change. --sl-* is the border-image slice, --r-* the repeat, and
+   --w-*, --wm-*, --ws-* the border widths at full, three-quarter and half size. */
+:root {
+  --sl-btn-amber: 44 44 56 44; --r-btn-amber: stretch;
+  --w-btn-amber: 22px 22px 28px 22px; --wm-btn-amber: 16.5px 16.5px 21px 16.5px; --ws-btn-amber: 11px 11px 14px 11px;
+  --sl-btn-cream: 44 44 56 44; --r-btn-cream: stretch;
+  --w-btn-cream: 22px 22px 28px 22px; --wm-btn-cream: 16.5px 16.5px 21px 16.5px; --ws-btn-cream: 11px 11px 14px 11px;
+  --sl-btn-go: 44 44 56 44; --r-btn-go: stretch;
+  --w-btn-go: 22px 22px 28px 22px; --wm-btn-go: 16.5px 16.5px 21px 16.5px; --ws-btn-go: 11px 11px 14px 11px;
+  --sl-miniframe: 56 56 56 56; --r-miniframe: round;
+  --w-miniframe: 28px 28px 28px 28px; --wm-miniframe: 21px 21px 21px 21px; --ws-miniframe: 14px 14px 14px 14px;
+  --sl-panel: 72 72 72 72; --r-panel: round;
+  --w-panel: 36px 36px 36px 36px; --wm-panel: 27px 27px 27px 27px; --ws-panel: 18px 18px 18px 18px;
+  --sl-sheet: 80 80 0 80; --r-sheet: stretch;
+  --w-sheet: 40px 40px 0px 40px; --wm-sheet: 30px 30px 0px 30px; --ws-sheet: 20px 20px 0px 20px;
+  --sl-shelf: 64 64 64 64; --r-shelf: round;
+  --w-shelf: 32px 32px 32px 32px; --wm-shelf: 24px 24px 24px 24px; --ws-shelf: 16px 16px 16px 16px;
+  --sl-speech: 64 64 64 64; --r-speech: stretch;
+  --w-speech: 32px 32px 32px 32px; --wm-speech: 24px 24px 24px 24px; --ws-speech: 16px 16px 16px 16px;
+  --sl-tile-amber: 40 40 40 40; --r-tile-amber: stretch;
+  --w-tile-amber: 20px 20px 20px 20px; --wm-tile-amber: 15px 15px 15px 15px; --ws-tile-amber: 10px 10px 10px 10px;
+  --sl-tile-locked: 40 40 40 40; --r-tile-locked: stretch;
+  --w-tile-locked: 20px 20px 20px 20px; --wm-tile-locked: 15px 15px 15px 15px; --ws-tile-locked: 10px 10px 10px 10px;
+  --sl-token: 44 44 56 44; --r-token: stretch;
+  --w-token: 22px 22px 28px 22px; --wm-token: 16.5px 16.5px 21px 16.5px; --ws-token: 11px 11px 14px 11px;
+}

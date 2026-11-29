@@ -1,0 +1,23 @@
+// Strings for the tester menu (seven taps on the version line in Settings, then the daily code, checked online).
+export const enTester = {
+  'tester.versionLine': 'StinkDoku {version}{build}',
+  'tester.build': ' (build {n})',
+  'tester.gateTitle': 'Tester options',
+  'tester.gateBody': 'Enter today’s tester code.',
+  'tester.codeField': 'Tester code',
+  'tester.unlock': 'Unlock',
+  'tester.offline': 'Checking the code needs internet',
+  'tester.menuTitle': 'Tester options',
+  'tester.jumpTitle': 'Jump to level',
+  'tester.jumpField': 'Level (1 to 9999)',
+  'tester.jumpGo': 'Go',
+  'tester.animReview': 'Animation review',
+  'tester.liveTitle': 'Friends Live (testing)',
+  'tester.liveNote': 'Live invitations, who is online, and friend challenges that pop up. Off by default. The app reloads when you change it.',
+  'tester.liveOn': 'Friends Live is ON (tap to turn off)',
+  'tester.liveOff': 'Friends Live is off (tap to turn on)',
+  'tester.errorsTitle': 'Last errors',
+  'tester.errorsNone': 'No errors recorded.',
+  'tester.errorsCopy': 'Copy errors',
+  'tester.copied': 'Copied!',
+} as const;

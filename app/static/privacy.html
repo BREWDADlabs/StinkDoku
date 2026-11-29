@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173c39">
+<title>StinkDoku — Privacy</title>
+<style>
+  @font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(/fonts/nunito-latin-wght.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+  :root{--forest:#183e35;--ink:#183e35;--muted:#566f66;--card:#fffdf5;--line:#dbe4d5;font-family:"Nunito",ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  html{height:100%;overflow:hidden}
+  body{margin:0;min-height:100vh;height:100dvh;overflow-y:auto;color:var(--ink);background:radial-gradient(circle at 13% 12%,#e8f8dc 0 14%,transparent 36%),radial-gradient(circle at 80% 8%,#badfcb 0 16%,transparent 42%),linear-gradient(165deg,#d7eedd,#e4f0df 48%,#c8e7d9);padding:calc(22px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+  .wrap{max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 14px 38px rgba(16,56,45,.16)}
+  h1{font-size:26px;margin:0 0 6px;color:var(--forest)}
+  h2{font-size:17px;margin:22px 0 6px;color:var(--forest)}
+  p,li{line-height:1.55;font-size:15px}
+  ul{margin:6px 0 0;padding-left:20px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 4px}
+  .back{display:inline-block;margin:18px 0 0;background:var(--forest);color:#fff;text-decoration:none;font-weight:900;padding:13px 18px;border-radius:17px}
+  .note{background:#fbfff0;border:1.5px solid #c7ddc9;border-radius:17px;padding:13px;margin:16px 0 0;font-size:13px;color:var(--muted)}
+  code{background:#eef6e6;border-radius:6px;padding:1px 5px;font-size:13px}
+  .credit{font-size:14px;margin:16px 0 0}
+  .credit a{color:var(--forest);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+  /* Dark, when the device is dark (the same colours as the game's dark theme). */
+  @media (prefers-color-scheme: dark){
+    :root{--forest:#e9f1df;--ink:#e9f1df;--muted:#bacab7;--card:#20342b;--line:#3d5546;color-scheme:dark}
+    body{background:#14251f}
+    .card{box-shadow:none}
+    a{color:#b1d79d}
+    .back{background:#eac073;color:#263a2c}
+    .note{background:#293e33;border-color:#4d6755;color:#bacab7}
+    code{background:#2b4133}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🐉 Privacy</h1>
+    <p class="lead">StinkDoku. Written to be read by a grown-up; there is nothing hidden.</p>
+
+    <h2>What stays on this device</h2>
+    <p>Campaign progress, level unlocks, your daily streak, statistics and settings are saved on this device. An earlier version had a daily number puzzle that testers could switch on. If you played it, its saved puzzles and scores are still on this device only; they were never sent to the server, and <em>Delete my data</em> removes them. Pictures that shipped with the game stay installed. Extra pictures the device downloads, and the short notes of which pictures it has shown, stay on the device until you delete your data or clear the app’s storage.</p>
+    <p>On Android, if the phone’s own backup to your Google account is turned on, it keeps a copy of your progress and settings, so a new phone or a reinstall gets them back. That copy never includes the secret that identifies this install to our server, so a restored phone gets a new online identity; link it with a code to rejoin your dragon. <em>Delete my data</em> empties that copy on the phone at once, but the copy already in your Google account stays until Android’s next backup, so reinstalling right after deleting can bring the old progress back.</p>
+    <h2>Pictures and music</h2>
+    <p>Some win pictures and the win music are downloaded when they are needed from our picture server, which runs on Amazon CloudFront. Those downloads send nothing about you beyond what any web request sends (your IP address and the kind of device). We have not turned on access logs for that server; Amazon may keep its own operational logs, which we do not control.</p>
+    <p>Solo play does not create an online id. An online id is created only when you start a Daily Race, open Friends, link a device, play head-to-head, or turn on Game Center matching.</p>
+
+    <h2>The online id</h2>
+    <p>Online play creates a <strong>random player id</strong> and a separate <strong>random device id</strong> for this install. The server stores a hash of this install’s secret, not the secret itself. Devices you link share that same player id, so later races, friends and synced progress stay on one dragon. That id is first-party game data. It is not an advertising tracker, and it is not shared with other companies for ads. A pairing code is a short-lived way to connect two of your devices. The code is not a tracker.</p>
+
+    <h2>What is sent to our server</h2>
+    <p>Data is sent when you race, play a friend, link a device, or turn on Game Center matching, and later to keep linked devices in step:</p>
+    <ul>
+      <li>the random player id, the random device id, and the hash of the device secret (no email and no password)</li>
+      <li>a <strong>nickname</strong>. It is always an assigned dragon name, and you can pick another assigned name. Typed names and Game Center or Play Games names are not used as nicknames. Friends and the StinkDoku leaderboard see your dragon name. Apple’s Game Center boards, if you use them, show your Game Center name instead</li>
+      <li>the server-measured <strong>start and finish time</strong> of a Daily Race, your rank, and how many <strong>hints and mistakes</strong> you used. The clock that counts is the server’s</li>
+      <li>the <strong>results</strong> of head-to-head matches. If you later delete your data, your opponent keeps the match, with you marked deleted</li>
+      <li>your <strong>friend code</strong>, the <strong>friend requests</strong> you send and receive, and the friends who accepted. A friend request shows the other player only your nickname; nothing else is shared until it is accepted, and a declined request is simply removed. A friend can see your nickname, your current streak, your best streak, whether you played today, and your head-to-head record against them</li>
+      <li><strong>online and in-match status</strong>, only if you turn on <em>Show friends when I’m online</em> (in Settings or on the Friends screen; it is off unless you turn it on). Then friends can see when you are online or in a match. While the app is open it renews a short lease on the server; the lease ends about four minutes after you leave</li>
+      <li><strong>friend challenges</strong>: when you challenge a friend, the invitation (who sent it, to whom, when, and whether it was accepted) is kept on the server until it is answered or runs out a few minutes later. You can turn off <em>Let friends challenge me</em> (in Settings or on the Friends screen), and then nobody can send you one</li>
+      <li>your <strong>campaign progress</strong> (unlocked level, flames and stats) and these <strong>settings</strong>: game sounds, haptics, shade, color-blind patterns and theme. The daily reminder stays on this device and is not synced</li>
+      <li>a <strong>link code</strong> while it can still be used, and the list of linked devices (platform, when each was added and when it was last active). A code works once, expires after 10 minutes, and is removed when it is used or when it expires. Making a new code also removes the previous unused one</li>
+      <li>only if you <em>choose</em> Game Center on iPhone: a <strong>one-way hash</strong> of your Game Center id and of your Game Center friends' ids, used to recognize friends who also play. The Game Center id itself is not stored. Friends' Game Center display names are not stored on our server. This version does not sign in to Google Play Games</li>
+      <li>only if you sign in to Game Center on iPhone or iPad: so your progress can follow you across your Apple devices, Apple signs a short proof that you are signed in. Our server checks that proof, keeps only a <strong>one-way hash</strong> of the Game Center id inside it, and discards the id. If another StinkDoku dragon already uses the same Game Center account, the two are joined, exactly like linking with a code</li>
+    </ul>
+    <p>When an online id is first created, the connection’s IP address is used as a rate-limit key so one network cannot register endlessly. The game database has no column for that address, and the game does not write it into the database. The Worker configuration shipped with the game turns the Worker’s own invocation logs off. The hosting provider may still keep its own connection logs; this page does not state how long those are kept.</p>
+
+    <h2>Game Center leaderboards (iPhone and iPad)</h2>
+    <p>If you sign in to Game Center from <strong>Settings &rarr; Sign in</strong>, StinkDoku can post your scores to Apple’s Game Center leaderboards: your Daily Race time, your best race streak, your head-to-head wins and your total flames from first clears. Nothing is posted until you sign in. <strong>Apple, not StinkDoku, runs these boards.</strong> Other players see your Game Center name and picture, not your dragon nickname, and Apple’s own privacy policy covers that data. Our server does not receive anything extra because of this. Scores already posted stay on Apple’s boards until you remove them in Apple’s Game Center settings; <em>Delete my data</em> in StinkDoku cannot remove them. You can play and race without ever using Game Center.</p>
+
+    <h2>Linking another device</h2>
+    <p>You can play as the same dragon on more than one device &mdash; for example your iPhone, an Android phone and the web &mdash; without an account. Open <strong>Settings &rarr; Link a device</strong> to show a short one-time code, then enter it on your other device. On iPhone and iPad you can instead sign in to the same Game Center account on each device and they join automatically. Linking shares your nickname, friends, friend code, streaks, head-to-head record, leaderboard entries, campaign progress and the settings listed above. <strong>Settings &rarr; Link a device &rarr; Devices</strong> lists every linked device and lets you unlink one; an unlinked device keeps its local progress but gets a new, separate online identity.</p>
+
+    <h2>Tester sign-up (optional)</h2>
+    <p>Sign-up for the iPhone test on TestFlight and the Android test on Google Play now happens on <a href="https://stinkdoku.com/beta/">stinkdoku.com/beta</a>, a separate site. The old tester page on this site (<code>play.stinkdoku.com/android-tester</code>, also at <code>/tester</code>) now sends you there. This site no longer has a tester sign-up form, so no new tester emails are collected here.</p>
+    <p>Before the move, that old page could ask for an email address. That was <strong>optional</strong>; you could skip it and still join a test. For addresses already given there:</p>
+    <ul>
+      <li>We store <strong>only that email address and the time it was saved</strong>, on Cloudflare, in a database kept separate from game data. It is not linked to your player id or any device.</li>
+      <li>We use it <strong>only</strong> to email you about StinkDoku testing (tester reminders and updates). No marketing. It is never shared or sold.</li>
+      <li>We delete the list when testing ends, or sooner if you ask: email <code>support@brewdadlabs.com</code> with the address to remove.</li>
+      <li>As with registration, the connection’s IP address was used only as a rate-limit key and was not saved with the email.</li>
+    </ul>
+
+    <h2>What StinkDoku does not collect</h2>
+    <ul>
+      <li>No email, phone number or password in the game (tester emails given on the old sign-up page, above, are kept separately)</li>
+      <li>No location</li>
+      <li>No contacts or photos</li>
+      <li>No advertising IDs, ads, or analytics SDKs</li>
+      <li>No chat or free text between players</li>
+    </ul>
+    <p>A nickname is never a real name: every nickname is an assigned dragon name.</p>
+
+    <h2>How to delete your data</h2>
+    <p>Step-by-step page: <a href="./delete-data.html">Delete your data</a>.</p>
+    <ul>
+      <li><strong>Your progress:</strong> open Settings &rarr; <em>Reset progress</em> to clear your progress, stats and streak &mdash; on this device and on every linked device. Your settings are kept.</li>
+      <li><strong>Delete my data:</strong> open Settings &rarr; <em>Delete my data</em>. This removes the player record and <strong>every device linked to it</strong> from our server: race results, friends, link codes and synced progress. A head-to-head row stays so your opponent still has a result, with you marked deleted. On this device it clears progress, stats, settings, any saves of the earlier daily number puzzle, and the notes and extra-picture cache for scenes. The installed game and its built-in pictures stay, so you can keep playing offline. Other linked devices keep whatever is already stored on them; their shared online identity is gone. Scores you already posted to Apple’s Game Center leaderboards are held by Apple and are not removed by this; manage them in Apple’s Game Center settings. It can’t be undone. You can also ask us to delete your data by email: <a href="mailto:support@brewdadlabs.com">support@brewdadlabs.com</a>.</li>
+    </ul>
+
+    <h2>Children’s privacy</h2>
+    <p>StinkDoku is a puzzle game for all ages, but it is <strong>not</strong> directed at children under 13, and it is <strong>not</strong> enrolled in Apple’s Kids Category or Google’s Designed for Families. The game does not ask for an email, a phone number or an age. A nickname is always an assigned dragon name, and other players can see it. Online data can be removed at any time from Settings &rarr; <em>Delete my data</em>.</p>
+
+    <h2>Contact</h2>
+    <p>StinkDoku is made and published by <strong>brewdad labs</strong>. Questions about privacy? Email <code>support@brewdadlabs.com</code>.</p>
+
+    <p class="credit">Made by BREWDad Labs.</p>
+
+    <div class="note">Plain-language summary. Last updated 2026-11-28.</div>
+
+    <a class="back" href="./index.html">&larr; Back to the dragons</a>
+  </div>
+</div>
+</body>
+</html>

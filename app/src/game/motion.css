@@ -1,0 +1,62 @@
+/* Motion on stills. CSS only, on transform, opacity and a glow layer: nothing here moves a box in
+   the layout, takes a tap or waits for one. Rules:
+   - Reduce motion (the device setting or the app's own) turns every one of these off: the stills stay as they are.
+   - Only Home loops (the breathing glow), and it stops on the first touch, while a sheet covers Home, a few seconds
+     after the last touch (html[data-still], brand/breath.ts) and while the app is in the background (html[data-away],
+     platform/away.ts). During a puzzle only the placed dragon and the
+     puffs move, and the puffs only once, when one is lost or restored. */
+
+/* Everything waits while the app is in the background (html[data-away], platform/away.ts) and behind a cover: a sheet
+   makes the page behind it inert (brand/ui/focus.ts), and so does the pause cover for the board. It picks up where it
+   was when the app or the page comes back. The win confetti falls in front of the results sheet, so it keeps falling. */
+[data-away] *, [data-away] ::before, [data-away] ::after,
+[inert], [inert]::before, [inert]::after, [inert] :not(.confetti-piece), [inert] ::before, [inert] ::after { animation-play-state: paused !important; }
+
+/* Resume (the big button) and the Daily button breathe a slow amber glow while Home is idle. */
+.screen-home > .btn-primary, .daily-card > .btn { position: relative; }
+.screen-home > .btn-primary::after, .daily-card > .btn::after {
+  content: ""; position: absolute; inset: -4px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 14px 3px rgb(254 200 109 / 75%); opacity: 0;
+  animation: glow-breathe 2.5s ease-in-out infinite;
+}
+.daily-card > .btn::after { box-shadow: 0 0 12px 2px rgb(254 200 109 / 55%); animation-delay: -1.25s; }
+@keyframes glow-breathe { 50% { opacity: 1; } }
+.screen-home[data-touched] > .btn-primary::after, .screen-home[data-touched] .daily-card > .btn::after { animation: none; opacity: 0; }
+body:has(.sheet-backdrop) .screen-home > .btn-primary::after, body:has(.sheet-backdrop) .screen-home .daily-card > .btn::after,
+[data-away] .screen-home > .btn-primary::after, [data-away] .screen-home .daily-card > .btn::after,
+:root[data-still] .screen-home > .btn-primary::after, :root[data-still] .screen-home .daily-card > .btn::after { animation-play-state: paused; }
+
+/* Home's menu tokens pop in one after another, 60 ms apart, once when Home opens. */
+.screen-home > .list-row, .home-small > .list-row { animation: token-pop 260ms var(--ease-out) backwards; }
+.home-small > :nth-child(1) { animation-delay: 60ms; }
+.home-small > :nth-child(2) { animation-delay: 120ms; }
+.home-small > :nth-child(3) { animation-delay: 180ms; }
+.home-small > :nth-child(4) { animation-delay: 240ms; }
+.home-small > :nth-child(5) { animation-delay: 300ms; }
+.home-small > :nth-child(6) { animation-delay: 360ms; }
+/* A move only, never a scale or a fade: a button keeps its full size, tap target and text contrast all through the pop. */
+@keyframes token-pop { from { transform: translateY(0.75rem); } 70% { transform: translateY(-3px); } to { transform: translateY(0); } }
+
+/* Puff power: a lost puff bursts (a full cloud grows and fades over the empty outline), a restored one inflates. */
+svg.puff .pop { fill: var(--puff); stroke: var(--puff); transform-box: fill-box; transform-origin: 50% 60%; opacity: 0; pointer-events: none; }
+svg.puff.burst .pop { animation: puff-burst 250ms ease-out; }
+svg.puff.inflate { transform-origin: 50% 70%; animation: puff-inflate 250ms var(--ease-bounce); }
+@keyframes puff-burst { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes puff-inflate { from { transform: scale(0); } }
+
+/* The win sheet's flames light up one after another, 200 ms apart. */
+.results-flames .flame.on { transform-origin: 50% 85%; animation: flame-light 320ms var(--ease-bounce) backwards; }
+.results-flames .flame.on:nth-child(2) { animation-delay: 200ms; }
+.results-flames .flame.on:nth-child(3) { animation-delay: 400ms; }
+@keyframes flame-light { from { opacity: 0.25; transform: scale(0.4); } }
+
+/* The current level, the calendar's today and earned badges give one small bounce when they appear. */
+.level-tile.current, .cal i.today, .badge.got { animation: tile-bounce 480ms ease-out 150ms; }
+@keyframes tile-bounce { 30% { transform: translateY(-5px); } 55% { transform: translateY(0); } 75% { transform: translateY(-2px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion='full']) :is(.screen-home > .btn-primary, .daily-card > .btn)::after { animation: none; opacity: 0; }
+  :root:not([data-motion='full']) :is(.screen-home > .list-row, .home-small > .list-row, svg.puff.inflate, svg.puff .pop, .results-flames .flame.on, .level-tile.current, .cal i.today, .badge.got) { animation: none; }
+}
+[data-motion='reduce'] :is(.screen-home > .btn-primary, .daily-card > .btn)::after { animation: none; opacity: 0; }
+[data-motion='reduce'] :is(.screen-home > .list-row, .home-small > .list-row, svg.puff.inflate, svg.puff .pop, .results-flames .flame.on, .level-tile.current, .cal i.today, .badge.got) { animation: none; }

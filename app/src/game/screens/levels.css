@@ -1,0 +1,27 @@
+.screen-levels { display: grid; gap: var(--s4); max-width: 34rem; margin: 0 auto; padding: var(--s4) var(--gutter); color: var(--ink); }
+.screen-levels h1 { margin: 0; }
+.tier { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.tier.locked { background: transparent; border-style: dashed; }
+.tier-head h2, .tier-head p { margin: 0; }
+.level-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: var(--s2); }
+.level-tile { display: grid; justify-items: center; align-content: center; min-height: 3.25rem; padding: var(--s1); border: 1px solid var(--chip-line); border-radius: var(--r-md); background: var(--tile-idle); color: var(--tile-idle-ink); font: inherit; font-weight: var(--fw-black); cursor: pointer; }
+.level-tile.done { background: var(--tile-done); border-color: var(--tile-done-line); color: var(--tile-done-ink); }
+.level-tile.current { background: var(--tile-now); border-color: var(--tile-now-line); color: var(--tile-now-ink); }
+.tiny-flames svg.flame { width: 0.9rem; height: 0.9rem; }
+
+.screen-school, .screen-lesson { display: grid; gap: var(--s3); max-width: 34rem; margin: 0 auto; padding: var(--s4) var(--gutter); color: var(--ink); align-content: start; }
+.screen-school h1, .screen-lesson h1, .lesson-body, .lesson-row p { margin: 0; }
+.lesson-list { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
+.lesson-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--s3); padding: var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+.lesson-row.done { border-color: var(--tile-done-line); }
+.lesson-actions { display: flex; gap: var(--s2); flex-wrap: wrap; }
+
+/* Tablets: a wider column (47.5rem with its padding: five level buttons to a row in each half), and the size sections two
+   to a row (one long strip of sections would be mostly empty screen). Each section keeps its own height. An odd one left at the end takes the whole row. A media query on the screen's size, so a
+   phone keeps its one-column layout and iOS 15 (no container queries) gets the same layout. */
+@media (min-width: 600px) and (min-height: 600px) {
+  .screen-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; max-width: 44.5rem; padding: var(--s5); }
+  .screen-levels > * { grid-column: 1 / -1; }
+  .screen-levels > section.tier { grid-column: auto; }
+  .screen-levels > section.tier:nth-of-type(odd):last-of-type { grid-column: 1 / -1; }
+}

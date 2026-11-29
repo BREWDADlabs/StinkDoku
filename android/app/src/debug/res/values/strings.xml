@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Debug (tester) builds only: a different name under the icon, so a sideloaded tester app and the Play Store app
+     are easy to tell apart on one phone. -->
+<resources>
+    <string name="app_name">StinkDoku Test</string>
+    <string name="title_activity_main">StinkDoku Test</string>
+</resources>

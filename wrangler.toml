@@ -1,0 +1,312 @@
+name = "stinky-dragons"
+main = "src/worker/index.js"
+compatibility_date = "2026-11-02"
+workers_dev = true
+
+# The client is built by Vite into app/dist. Workers Builds runs this for previews.
+[build]
+command = "npm run app:build"
+
+[assets]
+directory = "./app/dist"
+binding = "ASSETS"
+# /android-tester* and /tester*: the old tester page URLs, which the Worker 301-redirects to
+# https://stinkdoku.com/beta/ (src/worker/android-tester.js). play.stinkdoku.com is the live game only.
+# /scenes/* is NOT listed on purpose: bundled pictures are served as free static assets without waking the Worker. A
+# picture that is not a shipped file (one uploaded to R2) is not an asset, so the request falls through to the Worker.
+# Only the merged picture list must always run the Worker.
+run_worker_first = ["/api/*", "/scenes/manifest.json", "/scene-upload", "/android-tester*", "/tester*"]
+
+# Uploaded win scenes. Both buckets already exist on the Cloudflare account.
+# They are Standard storage and are not public.
+# Do not recreate them. Do not put a password or an API key in this file.
+#   npx wrangler secret put SCENE_UPLOAD_PASSWORD
+#   npx wrangler secret put SCENE_SESSION_SECRET
+#   npx wrangler secret put SCENE_CAPTION_PROVIDER
+#   npx wrangler secret put SCENE_CAPTION_API_KEY
+# SCENE_CAPTION_MODEL is optional. Captioning stays off until the provider
+# and the key are both set. The upload page stays closed until the password is set.
+[[r2_buckets]]
+binding = "SCENES"
+bucket_name = "stinkdoku-scenes"
+
+# Old invitation rows and used Game Center signatures are deleted every 15 minutes (src/worker/index.js scheduled()).
+# One Cron run counts as one Worker request: about 96 a day.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "stinkdoku"
+# The production database.
+database_id = "65479741-b62b-4b77-8aa4-fe13c26f93d9"
+migrations_dir = "migrations"
+
+[[ratelimits]]
+name = "RL_DEVICE"
+namespace_id = "4101"
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[ratelimits]]
+name = "RL_REGISTER"
+namespace_id = "4102"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Friend adds are the only way to reach another player by guessing, so they
+# are limited per device. 6-character codes from a 31-symbol alphabet cannot
+# be brute-forced at this rate.
+[[ratelimits]]
+name = "RL_FRIENDS"
+namespace_id = "4103"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[ratelimits]]
+name = "RL_CHALLENGE"
+namespace_id = "4104"
+  [ratelimits.simple]
+  limit = 10
+  period = 60
+
+# Minting and redeeming cross-device link codes. Codes are short
+# and single-use, so both the create and the redeem sides are limited per device.
+[[ratelimits]]
+name = "RL_LINK_CODE"
+namespace_id = "4105"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+[[ratelimits]]
+name = "RL_LINK_JOIN"
+namespace_id = "4106"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# "Delete my data" is destructive and rare, so it gets a tighter limit
+# than the general per-device RL_DEVICE (30/60 s).
+[[ratelimits]]
+name = "RL_DELETE"
+namespace_id = "4107"
+  [ratelimits.simple]
+  limit = 3
+  period = 60
+
+# Android tester sign-up API (the tester page itself is https://stinkdoku.com/beta/, a separate
+# site). It has its own D1 database, so tester emails never mix with game data.
+# Schema: migrations-android-testers/.
+# Only an optional email + timestamp; nothing is emailed from the site.
+[[d1_databases]]
+binding = "TESTERS"
+database_name = "stinkdoku-android-testers"
+database_id = "ab540e02-591e-4559-b38f-6d2fb1d4f354"
+migrations_dir = "migrations-android-testers"
+
+[[ratelimits]]
+name = "RL_TESTER"
+namespace_id = "4108"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Friends Live (docs/FRIENDS_PROTOCOL.md section 3.1): socket tickets, per device.
+[[ratelimits]]
+name = "RL_LIVE"
+namespace_id = "4109"
+  [ratelimits.simple]
+  limit = 6
+  period = 60
+
+[vars]
+MIN_DAILY_MS = "8000"
+SUSPICIOUS_DAILY_MS = "15000"
+# Players cannot type their own nickname: they get an assigned name (Adjective DragonWord NN) or,
+# with a verified Game Center account, their Game Center name (still filtered, src/worker/nickname.js).
+# "true" would allow typed names again; keep it "false".
+ALLOW_CUSTOM_NICKNAMES = "false"
+# ---- Android tester sign-up API (/api/v1/android-tester) — the ONE place to change these ----
+# (There is no tester page on this domain; /android-tester and /tester 301 to stinkdoku.com/beta/.)
+# ANDROID_TESTER_EMAIL_ENABLED: "true" shows the optional email step and accepts
+#   POST /api/v1/android-tester. Set to "false" and the endpoint answers 404 email_disabled.
+# ANDROID_TESTER_GROUP_URL: the Google Group testers join first (stinkdoku-testers, anyone
+#   can join). Empty = "coming soon".
+# ANDROID_TESTER_GROUP_EMAIL: the group's address, shown as a small line under step 1.
+#   Optional; empty hides the line.
+ANDROID_TESTER_EMAIL_ENABLED = "false"
+ANDROID_TESTER_GROUP_URL = "https://groups.google.com/g/stinkdoku-testers"
+ANDROID_TESTER_GROUP_EMAIL = "stinkdoku-testers@googlegroups.com"
+# Friends Live (docs/FRIENDS_PROTOCOL.md section 2). LIVE_MODE is the kill switch: "ws" (live socket),
+# "poll" (no socket, fallback polling only) or "off" (no live features). LIVE_LEASE_S is how long a presence lease
+# lasts and LIVE_RENEW_S how often the app renews it; both can be tuned without a new app build.
+LIVE_MODE = "ws"
+LIVE_LEASE_S = "240"
+LIVE_RENEW_S = "180"
+# TOKEN_SECRET is a secret: put it in .dev.vars locally and
+# `npx wrangler secret put TOKEN_SECRET` in production. Never commit it.
+# SCENE_UPLOAD_PASSWORD is a secret too: `npx wrangler secret put SCENE_UPLOAD_PASSWORD`.
+# SCENE_SESSION_SECRET signs the upload page's session cookie. It is a separate long random value, never the
+# password: `npx wrangler secret put SCENE_SESSION_SECRET`. The upload page stays closed until both secrets are
+# set. Never commit either value.
+# Optional picture captions: SCENE_CAPTION_PROVIDER is gemini or groq, and
+# SCENE_CAPTION_API_KEY is that provider's key. SCENE_CAPTION_MODEL is optional.
+# `npx wrangler secret put SCENE_CAPTION_PROVIDER` and
+# `npx wrangler secret put SCENE_CAPTION_API_KEY`. Never commit the key.
+# ADMIN_TOKEN is also a secret and is OPTIONAL: POST /admin/nicknames/reset stays
+# inert (503 admin_disabled) until `npx wrangler secret put ADMIN_TOKEN` is run.
+# TESTER_CODE_SECRET makes the daily code of the hidden tester menu (src/worker/tester-code.js). It is a long
+# random value (16 characters or more), set with `npx wrangler secret put TESTER_CODE_SECRET`. Without it,
+# POST /api/v1/tester/check answers 503 tester_disabled and the menu never opens. Never commit it; the owner
+# learns today's code with `node tools/tester-code.mjs` (it reads the secret from the environment).
+
+[[durable_objects.bindings]]
+name = "ROOM"
+class_name = "MatchRoom"
+
+[[durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
+# Friends Live (docs/FRIENDS_PROTOCOL.md): one PlayerHub per player holds that player's live sockets.
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "PlayerHub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["MatchRoom", "Matchmaker"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["PlayerHub"]
+
+# Logging: live Worker logging is off, and stating it here keeps a `wrangler deploy`
+# from turning it back on.
+[observability]
+enabled = false
+
+[observability.logs]
+enabled = false
+invocation_logs = false
+
+# ---- Worker Previews (PR branches; `npx wrangler preview` in Workers Builds) ----
+# Previews never touch production data: their own D1 (`stinkdoku-preview`, same migrations),
+# their own rate-limit namespaces (51xx), and Cloudflare gives each
+# Preview its own Durable Object namespace automatically. Secrets are set once on the Previews base
+# config (`npx wrangler preview base-config secret put TOKEN_SECRET`) with a preview-only value.
+# Preview scene uploads use the existing stinkdoku-scenes-preview bucket.
+# It is Standard storage and is not public. Do not recreate it.
+#   npx wrangler preview base-config secret put SCENE_UPLOAD_PASSWORD
+#   npx wrangler preview base-config secret put SCENE_SESSION_SECRET
+#   npx wrangler preview base-config secret put SCENE_CAPTION_PROVIDER
+#   npx wrangler preview base-config secret put SCENE_CAPTION_API_KEY
+#   npx wrangler preview base-config secret put TESTER_CODE_SECRET
+[previews.vars]
+MIN_DAILY_MS = "8000"
+SUSPICIOUS_DAILY_MS = "15000"
+ALLOW_CUSTOM_NICKNAMES = "false"
+ANDROID_TESTER_EMAIL_ENABLED = "false"
+ANDROID_TESTER_GROUP_URL = "https://groups.google.com/g/stinkdoku-testers"
+ANDROID_TESTER_GROUP_EMAIL = "stinkdoku-testers@googlegroups.com"
+LIVE_MODE = "ws"
+LIVE_LEASE_S = "240"
+LIVE_RENEW_S = "180"
+
+[[previews.d1_databases]]
+binding = "TESTERS"
+database_name = "stinkdoku-android-testers-preview"
+database_id = "1b2e49bd-a9c0-4ae7-aca9-fb0f1c6575df"
+migrations_dir = "migrations-android-testers"
+
+[[previews.ratelimits]]
+name = "RL_TESTER"
+namespace_id = "5108"
+  [previews.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[previews.r2_buckets]]
+binding = "SCENES"
+bucket_name = "stinkdoku-scenes-preview"
+
+[[previews.d1_databases]]
+binding = "DB"
+database_name = "stinkdoku-preview"
+database_id = "db3ea432-5643-4333-a123-bf33588c2ace"
+migrations_dir = "migrations"
+
+[[previews.durable_objects.bindings]]
+name = "ROOM"
+class_name = "MatchRoom"
+
+[[previews.durable_objects.bindings]]
+name = "MATCHMAKER"
+class_name = "Matchmaker"
+
+[[previews.durable_objects.bindings]]
+name = "HUB"
+class_name = "PlayerHub"
+
+[[previews.ratelimits]]
+name = "RL_DEVICE"
+namespace_id = "5101"
+  [previews.ratelimits.simple]
+  limit = 30
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_REGISTER"
+namespace_id = "5102"
+  [previews.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_FRIENDS"
+namespace_id = "5103"
+  [previews.ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_CHALLENGE"
+namespace_id = "5104"
+  [previews.ratelimits.simple]
+  limit = 10
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_LINK_CODE"
+namespace_id = "5105"
+  [previews.ratelimits.simple]
+  limit = 3
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_LINK_JOIN"
+namespace_id = "5106"
+  [previews.ratelimits.simple]
+  limit = 5
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_DELETE"
+namespace_id = "5107"
+  [previews.ratelimits.simple]
+  limit = 3
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_LIVE"
+namespace_id = "5109"
+  [previews.ratelimits.simple]
+  limit = 6
+  period = 60
+
+[previews.observability]
+enabled = false

@@ -1,0 +1,3241 @@
+{
+  "measuredOn": "2026-11-18",
+  "quick": false,
+  "marksPerPlayer": 60,
+  "pingsPerPlayer": 12,
+  "liveVars": {
+    "LIVE_LEASE_S": 120,
+    "LIVE_RENEW_S": 10
+  },
+  "storm": {
+    "players": 100,
+    "reconnect": {
+      "served": 100,
+      "refused": []
+    },
+    "overlap": {
+      "served": 100,
+      "refused": []
+    },
+    "ticketLimit": {
+      "asks": 10,
+      "given": 6,
+      "refused": 4
+    }
+  },
+  "rows": [
+    {
+      "id": "first_launch",
+      "label": "First launch and first online use (web): picture list, name choices, register",
+      "cost": {
+        "workerRequests": 4,
+        "d1RowsRead": 0,
+        "d1RowsWritten": 6,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /scenes/manifest.json": 2,
+        "GET /api/v1/nicknames/options": 1,
+        "POST /api/v1/device": 1
+      },
+      "sql": {
+        "insert into players (id, nickname, created_at, streak, best_streak, banned) values (?, ?, ": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        },
+        "insert into devices (id, key_hash, player_id, platform, created_at, last_seen_at) values (": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "nickname_change",
+      "label": "Change nickname (random name, save)",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 3,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/nicknames/random": 1,
+        "PUT /api/v1/device/nickname": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update players set nickname = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "returning_launch",
+      "label": "Returning launch (web): picture list, progress sync",
+      "cost": {
+        "workerRequests": 3,
+        "d1RowsRead": 4,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 3,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /scenes/manifest.json": 2,
+        "PUT /api/v1/progress": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select progress from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update players set progress = ?, progress_updated_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "level_win",
+      "label": "Level win: progress sync, win picture (web)",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 4,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 3,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "PUT /api/v1/progress": 1,
+        "GET /scenes/:file": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select progress from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update players set progress = ?, progress_updated_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "daily_practice_win",
+      "label": "Daily practice win: progress sync, win picture (web)",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 4,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 3,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "PUT /api/v1/progress": 1,
+        "GET /scenes/:file": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select progress from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update players set progress = ?, progress_updated_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "friend_add",
+      "label": "Add a friend by code",
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 3,
+        "d1RowsWritten": 6,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/friends": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select id, nickname, banned from players where friend_code = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select 1 as x from friends where player_id = ? and friend_id = ?": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from friends where player_id = ?": {
+          "runs": 2,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "insert into friends (player_id, friend_id, source, created_at) values (?, ?, 'code', ?) on": {
+          "runs": 2,
+          "rowsRead": 0,
+          "rowsWritten": 6
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "friends_open",
+      "label": "Open Friends (list and challenges), one friend",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 18,
+        "d1RowsWritten": 2,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 12,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/friends": 1,
+        "GET /api/v1/friends/challenges": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select friend_code from players where id = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update players set friend_code = ? where id = ? and friend_code is null": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 2
+        },
+        "select p.id as id, p.nickname as nickname, p.streak as streak, p.best_streak as bestStreak": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select r.player_id as id, count(*) as c from daily_results r join friends f on f.friend_id": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select case when m.p1 = ? then m.p2 else m.p1 end as other, sum(case when m.winner = ? the": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from h2h_invites where to_id = ? and state in ('pending','deferred') ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_connect_first",
+      "label": "Live socket, the first connection a player ever makes (hidden): ticket, upgrade, hello, lease",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 11,
+        "d1RowsWritten": 2,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 6,
+        "doFetch": 1,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 1,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 2,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 2
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_connect",
+      "label": "Live socket connects (hidden player): ticket, upgrade, hello, lease",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 12,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 6,
+        "doFetch": 1,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 1,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 4,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_ping",
+      "label": "Live socket keep-alive ping (answered by the runtime)",
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 0,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 0,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {},
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_renew",
+      "label": "Live socket renew: device check and lease",
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 5,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 1,
+        "doSocketAccepts": 0,
+        "doRequests": 0.05,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 6,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_connect_second",
+      "label": "A second socket of the same player connects (another device, or a reconnect that overlaps)",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 12,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 6,
+        "doFetch": 1,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 1,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 2,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_close_other_open",
+      "label": "A live socket closes while another of the player is open",
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 0,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 0,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {},
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_close",
+      "label": "The last live socket of a player closes (hidden)",
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 3,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 1,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 3,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_connect_20f",
+      "label": "Live socket connects (hidden player with 20 friends)",
+      "friends": 20,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 51,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 6,
+        "doFetch": 1,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 1,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 2,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 41,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_close_20f",
+      "label": "The last live socket closes (hidden player with 20 friends)",
+      "friends": 20,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 3,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 1,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 8,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_lone_visible_connect_0",
+      "label": "A visible player with 1 friend connects",
+      "friends": 1,
+      "friendsConnected": 0,
+      "lone": true,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 16,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 1,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 1,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 5,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_lone_visible_close_0",
+      "label": "A visible player's last socket closes (1 friend)",
+      "friends": 1,
+      "friendsConnected": 0,
+      "lone": true,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 6,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 6,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_connect_0",
+      "label": "A visible player with 20 friends connects",
+      "friends": 20,
+      "friendsConnected": 0,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 73,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 1,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 1,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 3,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 41,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 22,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_close_0",
+      "label": "A visible player's last socket closes (20 friends)",
+      "friends": 20,
+      "friendsConnected": 0,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 25,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 6,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 22,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_lone_visible_connect_1",
+      "label": "A visible player with 1 friend connects",
+      "friends": 1,
+      "friendsConnected": 1,
+      "lone": true,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 17,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 1,
+        "doRpc": 1,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 2,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 4,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_lone_visible_close_1",
+      "label": "A visible player's last socket closes (1 friend)",
+      "friends": 1,
+      "friendsConnected": 1,
+      "lone": true,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 7,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 1,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 1,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 9,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_connect_1",
+      "label": "A visible player with 20 friends connects",
+      "friends": 20,
+      "friendsConnected": 1,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 74,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 1,
+        "doRpc": 1,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 2,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 4,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 41,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 23,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_close_1",
+      "label": "A visible player's last socket closes (20 friends)",
+      "friends": 20,
+      "friendsConnected": 1,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 26,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 1,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 1,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 9,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 23,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_connect_5",
+      "label": "A visible player with 20 friends connects",
+      "friends": 20,
+      "friendsConnected": 5,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 78,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 1,
+        "doRpc": 5,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 6,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 4,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 41,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 27,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_close_5",
+      "label": "A visible player's last socket closes (20 friends)",
+      "friends": 20,
+      "friendsConnected": 5,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 30,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 5,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 5,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 7,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 27,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_connect_20",
+      "label": "A visible player with 20 friends connects",
+      "friends": 20,
+      "friendsConnected": 20,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 93,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 7,
+        "doFetch": 1,
+        "doRpc": 20,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 1,
+        "doRequests": 21,
+        "doRowsWritten": 1,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 1,
+        "doHandlerMs": 5,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 1,
+        "GET /api/v1/live/ws": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 41,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 42,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_friends_open_20",
+      "label": "Open Friends (list and challenges), 20 friends, all connected and hidden",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 113,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 10,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/friends": 1,
+        "GET /api/v1/friends/challenges": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select friend_code from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, p.nickname as nickname, p.streak as streak, p.best_streak as bestStreak": {
+          "runs": 1,
+          "rowsRead": 61,
+          "rowsWritten": 0
+        },
+        "select r.player_id as id, count(*) as c from daily_results r join friends f on f.friend_id": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select case when m.p1 = ? then m.p2 else m.p1 end as other, sum(case when m.winner = ? the": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 41,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from h2h_invites where to_id = ? and state in ('pending','deferred') ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_visible_close_20",
+      "label": "A visible player's last socket closes (20 friends)",
+      "friends": 20,
+      "friendsConnected": 20,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 45,
+        "d1RowsWritten": 1,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 0,
+        "doRpc": 20,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 20,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 13,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        },
+        "select f.player_id as id, exists (select 1 from active_rooms a where a.player_id = p.id an": {
+          "runs": 1,
+          "rowsRead": 42,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_challenge_decline",
+      "label": "Friend challenge, declined: sent, pop-up shown, \"Not now\", the challenger then cancels",
+      "cost": {
+        "workerRequests": 5,
+        "d1RowsRead": 29,
+        "d1RowsWritten": 11,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 19,
+        "doFetch": 1,
+        "doRpc": 6,
+        "doAlarm": 0,
+        "doSocketMessages": 1,
+        "doSocketAccepts": 1,
+        "doRequests": 7.05,
+        "doRowsWritten": 5,
+        "doPut": 3,
+        "doDelete": 0,
+        "doSetAlarm": 2,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 1,
+        "doRowsRead": 7,
+        "doHandlerMs": 6,
+        "doTimerHoldMs": 10000
+      },
+      "routes": {
+        "POST /api/v1/h2h/challenge": 1,
+        "GET /api/v1/h2h/rooms/:code/ws": 1,
+        "POST /api/v1/friends/challenges/PD7XSD/shown": 1,
+        "POST /api/v1/friends/challenges/PD7XSD/decline": 1,
+        "DELETE /api/v1/h2h/challenge/PD7XSD": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 5,
+          "rowsRead": 10,
+          "rowsWritten": 0
+        },
+        "select p.allow_challenges as allowed from friends f join players p on p.id = f.friend_id w": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select room_code, from_id from h2h_invites where ((from_id = ? and to_id = ?) or (from_id ": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "delete from h2h_invites where expires_at <= ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = 'canceled', resolved_by = null, updated_at = ? where from_i": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "insert into h2h_invites (room_code, from_id, to_id, n, created_at, expires_at, state, upda": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 5
+        },
+        "insert into active_rooms (player_id, room_code, updated_at, playing) values (?, ?, ?, 0) o": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        },
+        "update h2h_invites set shown_at = coalesce(shown_at, ?) where room_code = ? and to_id = ? ": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        },
+        "select 1 as x from players p join friends f on f.player_id = ? and f.friend_id = p.id wher": {
+          "runs": 3,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = ?, resolved_by = ?, updated_at = ? where room_code = ? and ": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 1
+        },
+        "select room_code, from_id, to_id, n, state, resolved_by, shown_at, created_at, expires_at ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "delete from active_rooms where room_code = ? returning player_id, playing": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_challenge_cancel",
+      "label": "Friend challenge, canceled: sent, pop-up shown, the challenger cancels",
+      "cost": {
+        "workerRequests": 4,
+        "d1RowsRead": 25,
+        "d1RowsWritten": 11,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 16,
+        "doFetch": 1,
+        "doRpc": 6,
+        "doAlarm": 0,
+        "doSocketMessages": 1,
+        "doSocketAccepts": 1,
+        "doRequests": 7.05,
+        "doRowsWritten": 5,
+        "doPut": 3,
+        "doDelete": 0,
+        "doSetAlarm": 2,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 1,
+        "doRowsRead": 7,
+        "doHandlerMs": 4,
+        "doTimerHoldMs": 10000
+      },
+      "routes": {
+        "POST /api/v1/h2h/challenge": 1,
+        "GET /api/v1/h2h/rooms/:code/ws": 1,
+        "POST /api/v1/friends/challenges/Z8ANY9/shown": 1,
+        "DELETE /api/v1/h2h/challenge/Z8ANY9": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 4,
+          "rowsRead": 8,
+          "rowsWritten": 0
+        },
+        "select p.allow_challenges as allowed from friends f join players p on p.id = f.friend_id w": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select room_code, from_id from h2h_invites where ((from_id = ? and to_id = ?) or (from_id ": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "delete from h2h_invites where expires_at <= ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = 'canceled', resolved_by = null, updated_at = ? where from_i": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "insert into h2h_invites (room_code, from_id, to_id, n, created_at, expires_at, state, upda": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 5
+        },
+        "insert into active_rooms (player_id, room_code, updated_at, playing) values (?, ?, ?, 0) o": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        },
+        "update h2h_invites set shown_at = coalesce(shown_at, ?) where room_code = ? and to_id = ? ": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        },
+        "select 1 as x from players p join friends f on f.player_id = ? and f.friend_id = p.id wher": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = ?, resolved_by = ?, updated_at = ? where room_code = ? and ": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        },
+        "select room_code, from_id, to_id, n, state, resolved_by, shown_at, created_at, expires_at ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "delete from active_rooms where room_code = ? returning player_id, playing": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_challenge_win",
+      "label": "Friend challenge to a win: sent, shown, accepted, the room starts by itself, 6x6, 60 marks each (both players)",
+      "cost": {
+        "workerRequests": 5,
+        "d1RowsRead": 40,
+        "d1RowsWritten": 22,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 18,
+        "doFetch": 2,
+        "doRpc": 12,
+        "doAlarm": 1,
+        "doSocketMessages": 146,
+        "doSocketAccepts": 2,
+        "doRequests": 22.3,
+        "doRowsWritten": 138,
+        "doPut": 129,
+        "doDelete": 0,
+        "doSetAlarm": 9,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 132,
+        "doHandlerMs": 102,
+        "doTimerHoldMs": 10019
+      },
+      "routes": {
+        "POST /api/v1/h2h/challenge": 1,
+        "GET /api/v1/h2h/rooms/:code/ws": 2,
+        "POST /api/v1/friends/challenges/UC3H42/shown": 1,
+        "POST /api/v1/friends/challenges/UC3H42/accept": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 5,
+          "rowsRead": 10,
+          "rowsWritten": 0
+        },
+        "select p.allow_challenges as allowed from friends f join players p on p.id = f.friend_id w": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select room_code, from_id from h2h_invites where ((from_id = ? and to_id = ?) or (from_id ": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "delete from h2h_invites where expires_at <= ?": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = 'canceled', resolved_by = null, updated_at = ? where from_i": {
+          "runs": 1,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "insert into h2h_invites (room_code, from_id, to_id, n, created_at, expires_at, state, upda": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 5
+        },
+        "insert into active_rooms (player_id, room_code, updated_at, playing) values (?, ?, ?, 0) o": {
+          "runs": 2,
+          "rowsRead": 0,
+          "rowsWritten": 6
+        },
+        "update h2h_invites set shown_at = coalesce(shown_at, ?) where room_code = ? and to_id = ? ": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        },
+        "select 1 as x from players p join friends f on f.player_id = ? and f.friend_id = p.id wher": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = ?, resolved_by = ?, updated_at = ?, consumed_at = ? where r": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        },
+        "update active_rooms set playing = ? where room_code = ? returning player_id": {
+          "runs": 2,
+          "rowsRead": 16,
+          "rowsWritten": 4
+        },
+        "insert into h2h_matches (id, room_code, n, seed, p1, p2, winner, reason, p1_ms, p2_ms, sta": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 5
+        }
+      },
+      "d1UnmeteredStatements": 0,
+      "match": {
+        "roomCode": "UC3H42",
+        "marks": {
+          "a": 60,
+          "b": 60
+        },
+        "pings": 24,
+        "winner": "p1",
+        "reason": "solved"
+      }
+    },
+    {
+      "id": "live_storm_100",
+      "label": "Mass reconnect: 100 sockets drop and 100 players connect again at once",
+      "cost": {
+        "workerRequests": 200,
+        "d1RowsRead": 1300,
+        "d1RowsWritten": 200,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 700,
+        "doFetch": 100,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 100,
+        "doRequests": 100,
+        "doRowsWritten": 100,
+        "doPut": 100,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 100,
+        "doHandlerMs": 14995,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 100,
+        "GET /api/v1/live/ws": 100
+      },
+      "sql": {
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 200,
+          "rowsRead": 600,
+          "rowsWritten": 200
+        },
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 100,
+          "rowsRead": 200,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 100,
+          "rowsRead": 200,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 100,
+          "rowsRead": 200,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 100,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 100,
+          "rowsRead": 100,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "live_storm_overlap_100",
+      "label": "Mass reconnect, new socket before the old one closes (100 players)",
+      "cost": {
+        "workerRequests": 200,
+        "d1RowsRead": 1000,
+        "d1RowsWritten": 100,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 600,
+        "doFetch": 100,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 100,
+        "doRequests": 100,
+        "doRowsWritten": 100,
+        "doPut": 100,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 100,
+        "doHandlerMs": 9157,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/live/ticket": 100,
+        "GET /api/v1/live/ws": 100
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 100,
+          "rowsRead": 200,
+          "rowsWritten": 0
+        },
+        "select 1 as x from devices d join players p on p.id = d.player_id where d.id = ? and d.pla": {
+          "runs": 100,
+          "rowsRead": 200,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 100,
+          "rowsRead": 200,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 100,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 100,
+          "rowsRead": 100,
+          "rowsWritten": 0
+        },
+        "insert into presence (player_id, lease_until) values (?, ?) on conflict (player_id) do upd": {
+          "runs": 100,
+          "rowsRead": 300,
+          "rowsWritten": 100
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "challenge",
+      "label": "Friend challenge: send, friend opens Friends, friend joins (no match)",
+      "cost": {
+        "workerRequests": 4,
+        "d1RowsRead": 43,
+        "d1RowsWritten": 6,
+        "lastSeenWrites": 2,
+        "lastSeenRowsWritten": 2,
+        "d1Statements": 20,
+        "doFetch": 0,
+        "doRpc": 6,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 6,
+        "doRowsWritten": 4,
+        "doPut": 2,
+        "doDelete": 0,
+        "doSetAlarm": 2,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 3,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "POST /api/v1/h2h/challenge": 1,
+        "GET /api/v1/friends": 1,
+        "GET /api/v1/friends/challenges": 1,
+        "DELETE /api/v1/friends/challenges/:code": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 4,
+          "rowsRead": 8,
+          "rowsWritten": 0
+        },
+        "update devices set last_seen_at = ? where id = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 2
+        },
+        "select p.allow_challenges as allowed from friends f join players p on p.id = f.friend_id w": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select room_code, from_id from h2h_invites where ((from_id = ? and to_id = ?) or (from_id ": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "delete from h2h_invites where expires_at <= ?": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = 'canceled', resolved_by = null, updated_at = ? where from_i": {
+          "runs": 1,
+          "rowsRead": 5,
+          "rowsWritten": 0
+        },
+        "insert into h2h_invites (room_code, from_id, to_id, n, created_at, expires_at, state, upda": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 5
+        },
+        "select friend_code from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, p.nickname as nickname, p.streak as streak, p.best_streak as bestStreak": {
+          "runs": 1,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select r.player_id as id, count(*) as c from daily_results r join friends f on f.friend_id": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select case when m.p1 = ? then m.p2 else m.p1 end as other, sum(case when m.winner = ? the": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from h2h_invites where to_id = ? and state in ('pending','deferred') ": {
+          "runs": 1,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 6,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "update h2h_invites set state = ?, resolved_by = ?, updated_at = ?, consumed_at = ? where r": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 1
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "room_match",
+      "label": "Room-code match, 6x6, 60 marks each, to a win (both players)",
+      "cost": {
+        "workerRequests": 3,
+        "d1RowsRead": 4,
+        "d1RowsWritten": 11,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 5,
+        "doFetch": 2,
+        "doRpc": 6,
+        "doAlarm": 1,
+        "doSocketMessages": 148,
+        "doSocketAccepts": 2,
+        "doRequests": 16.4,
+        "doRowsWritten": 134,
+        "doPut": 129,
+        "doDelete": 0,
+        "doSetAlarm": 5,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 133,
+        "doHandlerMs": 70,
+        "doTimerHoldMs": 10004
+      },
+      "routes": {
+        "POST /api/v1/h2h/rooms": 1,
+        "GET /api/v1/h2h/rooms/:code/ws": 2
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "insert into active_rooms (player_id, room_code, updated_at) values (?, ?, ?) on conflict (": {
+          "runs": 2,
+          "rowsRead": 0,
+          "rowsWritten": 6
+        },
+        "insert into h2h_matches (id, room_code, n, seed, p1, p2, winner, reason, p1_ms, p2_ms, sta": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 5
+        }
+      },
+      "d1UnmeteredStatements": 0,
+      "match": {
+        "roomCode": "J2MA8Q",
+        "marks": {
+          "a": 60,
+          "b": 60
+        },
+        "pings": 24,
+        "winner": "p1",
+        "reason": "solved"
+      }
+    },
+    {
+      "id": "quick_pairing",
+      "label": "Quick match: both queue and are paired (no match)",
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 4,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 2,
+        "doFetch": 2,
+        "doRpc": 2,
+        "doAlarm": 0,
+        "doSocketMessages": 2,
+        "doSocketAccepts": 2,
+        "doRequests": 4.1,
+        "doRowsWritten": 2,
+        "doPut": 1,
+        "doDelete": 0,
+        "doSetAlarm": 1,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 2,
+        "doHandlerMs": 7,
+        "doTimerHoldMs": 10008
+      },
+      "routes": {
+        "GET /api/v1/h2h/quickmatch/ws": 2
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "quick_queue_alarm",
+      "label": "Quick match: the queue alarm 60 s after the first player queued",
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 0,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 0,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 1,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 1,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {},
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "race_0",
+      "label": "Daily Race: today, start, submit",
+      "racersBefore": 0,
+      "cost": {
+        "workerRequests": 3,
+        "d1RowsRead": 11,
+        "d1RowsWritten": 8,
+        "lastSeenWrites": 1,
+        "lastSeenRowsWritten": 1,
+        "d1Statements": 14,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/today": 1,
+        "POST /api/v1/daily/start": 1,
+        "POST /api/v1/daily/submit": 1
+      },
+      "sql": {
+        "select date, n, regions, engine_ver from daily_puzzles where date = ?": {
+          "runs": 2,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into daily_puzzles (date, n, regions, solution, engine_ver) values (?, ?, ?, ?, ?) ": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 2
+        },
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "update devices set last_seen_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "insert into daily_starts (player_id, date, started_at) values (?, ?, ?) on conflict (playe": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 2
+        },
+        "select started_at from daily_starts where player_id = ? and date = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select solution from daily_puzzles where date = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into daily_results (player_id, date, elapsed_ms, client_ms, hints, mistakes, submit": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        },
+        "update players set streak = ?, best_streak = ?, last_daily = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "board_global_0",
+      "label": "Leaderboard, everyone (top 50)",
+      "racersBefore": 1,
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 10,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 5,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/leaderboard": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.nickname as nickname, r.elapsed_ms as elapsedMs, r.hints as hints, r.mistakes as ": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from daily_results r join players p on p.id = r.player_id where r.dat": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "board_friends_0",
+      "label": "Leaderboard, friends",
+      "racersBefore": 1,
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 10,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 5,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/leaderboard": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.nickname as nickname, r.elapsed_ms as elapsedMs, r.hints as hints, r.mistakes as ": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from daily_results r join players p on p.id = r.player_id where r.dat": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "friends_open_0",
+      "label": "Open Friends (list and challenges)",
+      "racersBefore": 1,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 33,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 10,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/friends": 1,
+        "GET /api/v1/friends/challenges": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select friend_code from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, p.nickname as nickname, p.streak as streak, p.best_streak as bestStreak": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select r.player_id as id, count(*) as c from daily_results r join friends f on f.friend_id": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select case when m.p1 = ? then m.p2 else m.p1 end as other, sum(case when m.winner = ? the": {
+          "runs": 1,
+          "rowsRead": 8,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from h2h_invites where to_id = ? and state in ('pending','deferred') ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 10,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "delete_my_data",
+      "label": "Delete my data",
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 18,
+        "d1RowsWritten": 2,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 10,
+        "doFetch": 0,
+        "doRpc": 1,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 1,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "DELETE /api/v1/device": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select room_code from active_rooms where player_id = ?": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select id from devices where player_id = ?": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update h2h_matches set p1 = 'deleted' where p1 = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update h2h_matches set p2 = 'deleted' where p2 = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update h2h_matches set winner = 'deleted' where winner = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "delete from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 8,
+          "rowsWritten": 2
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "room_cleanup_x3",
+      "label": "Room cleanup five minutes after a match (four rooms)",
+      "rooms": 4,
+      "cost": {
+        "workerRequests": 0,
+        "d1RowsRead": 24,
+        "d1RowsWritten": 8,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 4,
+        "doFetch": 0,
+        "doRpc": 4,
+        "doAlarm": 4,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 8,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 4,
+        "doRowsRead": 4,
+        "doHandlerMs": 25,
+        "doTimerHoldMs": 0
+      },
+      "routes": {},
+      "sql": {
+        "delete from active_rooms where room_code = ? returning player_id, playing": {
+          "runs": 4,
+          "rowsRead": 24,
+          "rowsWritten": 8
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "race_300",
+      "label": "Daily Race: today, start, submit",
+      "racersBefore": 300,
+      "cost": {
+        "workerRequests": 3,
+        "d1RowsRead": 614,
+        "d1RowsWritten": 6,
+        "lastSeenWrites": 1,
+        "lastSeenRowsWritten": 1,
+        "d1Statements": 13,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/today": 1,
+        "POST /api/v1/daily/start": 1,
+        "POST /api/v1/daily/submit": 1
+      },
+      "sql": {
+        "select date, n, regions, engine_ver from daily_puzzles where date = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "update devices set last_seen_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "insert into daily_starts (player_id, date, started_at) values (?, ?, ?) on conflict (playe": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 2
+        },
+        "select started_at from daily_starts where player_id = ? and date = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select solution from daily_puzzles where date = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into daily_results (player_id, date, elapsed_ms, client_ms, hints, mistakes, submit": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        },
+        "update players set streak = ?, best_streak = ?, last_daily = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 604,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "board_global_300",
+      "label": "Leaderboard, everyone (top 50)",
+      "racersBefore": 301,
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 2117,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 1,
+        "lastSeenRowsWritten": 1,
+        "d1Statements": 6,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/leaderboard": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "update devices set last_seen_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "select p.nickname as nickname, r.elapsed_ms as elapsedMs, r.hints as hints, r.mistakes as ": {
+          "runs": 1,
+          "rowsRead": 906,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from daily_results r join players p on p.id = r.player_id where r.dat": {
+          "runs": 1,
+          "rowsRead": 604,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 604,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "board_friends_300",
+      "label": "Leaderboard, friends",
+      "racersBefore": 301,
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 920,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 5,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/leaderboard": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.nickname as nickname, r.elapsed_ms as elapsedMs, r.hints as hints, r.mistakes as ": {
+          "runs": 1,
+          "rowsRead": 307,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from daily_results r join players p on p.id = r.player_id where r.dat": {
+          "runs": 1,
+          "rowsRead": 305,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 305,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "friends_open_300",
+      "label": "Open Friends (list and challenges)",
+      "racersBefore": 301,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 335,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 10,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/friends": 1,
+        "GET /api/v1/friends/challenges": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select friend_code from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, p.nickname as nickname, p.streak as streak, p.best_streak as bestStreak": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select r.player_id as id, count(*) as c from daily_results r join friends f on f.friend_id": {
+          "runs": 1,
+          "rowsRead": 304,
+          "rowsWritten": 0
+        },
+        "select case when m.p1 = ? then m.p2 else m.p1 end as other, sum(case when m.winner = ? the": {
+          "runs": 1,
+          "rowsRead": 8,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from h2h_invites where to_id = ? and state in ('pending','deferred') ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 10,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "race_1200",
+      "label": "Daily Race: today, start, submit",
+      "racersBefore": 1200,
+      "cost": {
+        "workerRequests": 3,
+        "d1RowsRead": 2416,
+        "d1RowsWritten": 6,
+        "lastSeenWrites": 1,
+        "lastSeenRowsWritten": 1,
+        "d1Statements": 13,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/today": 1,
+        "POST /api/v1/daily/start": 1,
+        "POST /api/v1/daily/submit": 1
+      },
+      "sql": {
+        "select date, n, regions, engine_ver from daily_puzzles where date = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "update devices set last_seen_at = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "insert into daily_starts (player_id, date, started_at) values (?, ?, ?) on conflict (playe": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 2
+        },
+        "select started_at from daily_starts where player_id = ? and date = ?": {
+          "runs": 2,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 0
+        },
+        "select solution from daily_puzzles where date = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "insert into daily_results (player_id, date, elapsed_ms, client_ms, hints, mistakes, submit": {
+          "runs": 1,
+          "rowsRead": 0,
+          "rowsWritten": 3
+        },
+        "update players set streak = ?, best_streak = ?, last_daily = ? where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 1
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 2406,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "board_global_1200",
+      "label": "Leaderboard, everyone (top 50)",
+      "racersBefore": 1201,
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 8424,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 5,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/leaderboard": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.nickname as nickname, r.elapsed_ms as elapsedMs, r.hints as hints, r.mistakes as ": {
+          "runs": 1,
+          "rowsRead": 3609,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from daily_results r join players p on p.id = r.player_id where r.dat": {
+          "runs": 1,
+          "rowsRead": 2406,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 2406,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "board_friends_1200",
+      "label": "Leaderboard, friends",
+      "racersBefore": 1201,
+      "cost": {
+        "workerRequests": 1,
+        "d1RowsRead": 3623,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 5,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/daily/leaderboard": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select p.nickname as nickname, r.elapsed_ms as elapsedMs, r.hints as hints, r.mistakes as ": {
+          "runs": 1,
+          "rowsRead": 1208,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from daily_results r join players p on p.id = r.player_id where r.dat": {
+          "runs": 1,
+          "rowsRead": 1206,
+          "rowsWritten": 0
+        },
+        "select elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select count(*) as total, coalesce(sum(case when ( (r.elapsed_ms + r.hints * 10000 + r.mis": {
+          "runs": 1,
+          "rowsRead": 1206,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    },
+    {
+      "id": "friends_open_1200",
+      "label": "Open Friends (list and challenges)",
+      "racersBefore": 1201,
+      "cost": {
+        "workerRequests": 2,
+        "d1RowsRead": 1236,
+        "d1RowsWritten": 0,
+        "lastSeenWrites": 0,
+        "lastSeenRowsWritten": 0,
+        "d1Statements": 10,
+        "doFetch": 0,
+        "doRpc": 0,
+        "doAlarm": 0,
+        "doSocketMessages": 0,
+        "doSocketAccepts": 0,
+        "doRequests": 0,
+        "doRowsWritten": 0,
+        "doPut": 0,
+        "doDelete": 0,
+        "doSetAlarm": 0,
+        "doDeleteAlarm": 0,
+        "doDeleteAll": 0,
+        "doRowsRead": 0,
+        "doHandlerMs": 0,
+        "doTimerHoldMs": 0
+      },
+      "routes": {
+        "GET /api/v1/friends": 1,
+        "GET /api/v1/friends/challenges": 1
+      },
+      "sql": {
+        "select d.id, d.key_hash, d.player_id, d.platform, d.created_at, d.last_seen_at, p.nickname": {
+          "runs": 2,
+          "rowsRead": 4,
+          "rowsWritten": 0
+        },
+        "select friend_code from players where id = ?": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select p.id as id, p.nickname as nickname, p.streak as streak, p.best_streak as bestStreak": {
+          "runs": 1,
+          "rowsRead": 3,
+          "rowsWritten": 0
+        },
+        "select r.player_id as id, count(*) as c from daily_results r join friends f on f.friend_id": {
+          "runs": 1,
+          "rowsRead": 1205,
+          "rowsWritten": 0
+        },
+        "select case when m.p1 = ? then m.p2 else m.p1 end as other, sum(case when m.winner = ? the": {
+          "runs": 1,
+          "rowsRead": 8,
+          "rowsWritten": 0
+        },
+        "select p.id as id, exists (select 1 from active_rooms a where a.player_id = p.id and a.pla": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select count(*) as c from h2h_invites where to_id = ? and state in ('pending','deferred') ": {
+          "runs": 1,
+          "rowsRead": 1,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.from_id as fromId, p.nickname as fromNickname,": {
+          "runs": 1,
+          "rowsRead": 2,
+          "rowsWritten": 0
+        },
+        "select i.room_code as roomCode, i.n as n, i.to_id as toId, p.nickname as toNickname, i.cre": {
+          "runs": 1,
+          "rowsRead": 10,
+          "rowsWritten": 0
+        }
+      },
+      "d1UnmeteredStatements": 0
+    }
+  ]
+}

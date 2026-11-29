@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 2,
+  "startDate": "2026-11-07",
+  "packs": [
+    { "packId": "sudoku-daily-0001", "file": "pack-0001.json", "days": 30 }
+  ]
+}

@@ -1,0 +1,3 @@
+TOKEN_SECRET=change-me-local-only
+SCENE_SESSION_SECRET=test-scene-session-secret-local-only
+TESTER_CODE_SECRET=test-tester-code-secret-local-only

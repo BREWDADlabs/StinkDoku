@@ -1,0 +1,192 @@
+// Feedback: sounds, haptics, toasts and board effects that react to what the store says happened.
+//  placed -> hop + place sound + light haptic       wrong -> puff from under the tail + puff sound + error haptic
+//  lineDone -> a 240 ms pulse along the row, column and area + lineDone sound
+//  A wrong dragon answers in ONE place, its own speech bubble: its line, then why when the reason is visible (touching, same
+//  row, same column, same color). There is no second message at the bottom of the screen.
+// All motion is off under reduced motion; sounds and haptics follow their own settings.
+import { effect, signal, untracked, type Signal } from '@preact/signals';
+import { t } from '../brand/strings';
+import { dragonSlot } from '../brand/dragons';
+import { VOICES } from '../brand/voices';
+import type { GameAudio } from '../brand/audio';
+import type { FeedbackEvent, WrongReason } from '../core/feedback';
+import { isTutorialLevel } from '../core/levels';
+import type { GameStore } from './store/types';
+
+export const PULSE_MS = 240;
+export const POP_MS = 600;
+export const PUFF_FX_MS = 1200; // the puff clip (1080 ms) and its fade-out (brand/animMath.ts BLEND_MS)
+
+export interface PuffFx {
+  id: number;
+  index: number;
+  slot: number;
+}
+
+/** How long a speech bubble stays up. */
+const VOICE_MS = 2600;
+/** A mistake bubble also carries the reason, so it stays a little longer. */
+const MISTAKE_MS = 3600;
+
+/** A line a dragon is saying in a bubble. */
+export interface Voiced {
+  id: number;
+  slot: number;
+  text: string;
+  /** The move the dragon makes while it speaks (a library clip name), if any. */
+  clip?: string;
+}
+
+export interface FeedbackDeps {
+  store: GameStore;
+  audio: GameAudio;
+  haptic: (kind: string) => Promise<void>;
+  reducedMotion: () => boolean;
+}
+
+export interface Feedback {
+  /** Cells pulsing along the row, column and area just completed. */
+  pulse: Signal<number[]>;
+  /** The square whose dragon just landed (it hops in). */
+  pop: Signal<number | null>;
+  /** Puff effects playing over squares. */
+  fx: Signal<PuffFx[]>;
+  /** The dragon speaking now, if any. */
+  voice: Signal<Voiced | null>;
+  dispose(): void;
+}
+
+const REASONS: Record<WrongReason, Parameters<typeof t>[0]> = {
+  touch: 'game.wrong.touch',
+  row: 'game.wrong.row',
+  col: 'game.wrong.col',
+  color: 'game.wrong.color',
+};
+
+/** Why a dragon was wrong, when there is something to say: the visible reason, or on a tutorial level the pointer to the tip. */
+export function wrongText(reason: WrongReason | null, tutorial: boolean): string {
+  if (reason) return t(REASONS[reason]);
+  return tutorial ? t('game.wrong.tutorial') : '';
+}
+
+interface Ctx extends Feedback {
+  deps: FeedbackDeps;
+  after(ms: number, fn: () => void): void;
+  nextId(): number;
+  /** Slot of the dragon placed last (it speaks when the board is won). */
+  lastSlot: number;
+}
+
+const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint', string>> = { mistake: 'surprised' };
+
+function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint', why = ''): void {
+  const s = dragonSlot(slot);
+  const id = c.nextId();
+  const line = (VOICES[s] as (typeof VOICES)[number])[kind];
+  c.voice.value = { id, slot: s, text: why ? `${line} ${why}` : line, clip: SAYS_WITH[kind] };
+  c.after(why ? MISTAKE_MS : VOICE_MS, () => {
+    if (c.voice.value?.id === id) c.voice.value = null;
+  });
+}
+
+function onWrong(c: Ctx, e: Extract<FeedbackEvent, { type: 'wrong' }>): void {
+  const { store, audio, haptic, reducedMotion } = c.deps;
+  audio.play('puff');
+  void haptic('error');
+  const level = store.level.value;
+  say(c, e.slot, 'mistake', wrongText(e.reason, store.mode.value === 'campaign' && level !== null && isTutorialLevel(level)));
+  if (reducedMotion()) return;
+  const id = c.nextId();
+  c.fx.value = [...c.fx.value, { id, index: e.index, slot: e.slot }];
+  c.after(PUFF_FX_MS, () => {
+    c.fx.value = c.fx.value.filter((f) => f.id !== id);
+  });
+}
+
+function onPlaced(c: Ctx, index: number): void {
+  const regions = c.deps.store.play.value?.puzzle.regions;
+  if (regions) c.lastSlot = dragonSlot(regions[index] ?? 0);
+  c.deps.audio.play('place');
+  void c.deps.haptic('light');
+  if (c.deps.reducedMotion()) return;
+  c.pop.value = index;
+  c.after(POP_MS, () => {
+    if (c.pop.value === index) c.pop.value = null;
+  });
+}
+
+function onLine(c: Ctx, cells: number[]): void {
+  c.deps.audio.play('lineDone');
+  if (c.deps.reducedMotion()) return;
+  c.pulse.value = cells;
+  c.after(PULSE_MS, () => {
+    c.pulse.value = [];
+  });
+}
+
+function handle(c: Ctx, e: FeedbackEvent): void {
+  const { audio, haptic } = c.deps;
+  if (e.type === 'placed') onPlaced(c, e.index);
+  else if (e.type === 'lineDone') onLine(c, e.cells);
+  else if (e.type === 'wrong') onWrong(c, e);
+  else if (e.type === 'claw' || e.type === 'erase') {
+    audio.play(e.type);
+    if (!e.swipe) void haptic('selection'); // a swipe ticked square by square while the finger moved
+  } else if (e.type === 'win') {
+    audio.play('win');
+    void haptic('success');
+    say(c, c.lastSlot, 'win');
+  } else if (e.type === 'undo' || e.type === 'redo') audio.play('tap');
+  else if (e.type === 'hint') {
+    audio.play('hint');
+    void haptic('light');
+  }
+}
+
+export function createFeedback(deps: FeedbackDeps): Feedback {
+  const { store, audio } = deps;
+  const timers = new Set<ReturnType<typeof setTimeout>>();
+  let fxId = 0;
+  const c: Ctx = {
+    deps,
+    pulse: signal<number[]>([]),
+    pop: signal<number | null>(null),
+    fx: signal<PuffFx[]>([]),
+    voice: signal<Voiced | null>(null),
+    lastSlot: 0,
+    dispose: () => undefined,
+    nextId: () => ++fxId,
+    after(ms, fn) {
+      const id = setTimeout(() => {
+        timers.delete(id);
+        fn();
+      }, ms);
+      timers.add(id);
+    },
+  };
+  // Whatever happened before this screen opened has had its sound, buzz and bubble already: only new actions are answered.
+  let seen = store.events.peek().seq;
+  const stop = effect(() => {
+    const batch = store.events.value;
+    if (batch.seq === seen) return;
+    seen = batch.seq;
+    // Only a new batch of events should re-run this: the handlers read and write other signals.
+    untracked(() => batch.items.forEach((e) => handle(c, e)));
+  });
+  const follow = effect(() => {
+    audio.setEnabled(store.settings.value.sound);
+    audio.setVolume(store.extras.value.prefs.volume);
+  });
+  return {
+    pulse: c.pulse,
+    pop: c.pop,
+    fx: c.fx,
+    voice: c.voice,
+    dispose() {
+      stop();
+      follow();
+      timers.forEach(clearTimeout);
+      timers.clear();
+    },
+  };
+}

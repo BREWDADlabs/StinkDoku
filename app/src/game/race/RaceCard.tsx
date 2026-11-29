@@ -1,0 +1,55 @@
+// The race part of the Daily screen.
+import { useState } from 'preact/hooks';
+import { Icon } from '../../brand/Icon';
+import { t } from '../../brand/strings';
+import { Button, showToast } from '../../brand/ui';
+import { todayUTC } from '../../core/puzzle';
+import { accountServices } from '../accountServices';
+import { useGame } from '../context';
+import { beginRace, prepareRace, raceErrorMessage, raceWaiting, resumeRace, type RaceBoard, type RaceResultView } from './controller';
+import { LeaderboardSheet } from './LeaderboardSheet';
+import { ReadySheet, ResultStats } from './RaceSheets';
+
+/** False only when the browser says it is offline; a missing navigator counts as online. */
+const online = (): boolean => typeof navigator === 'undefined' || navigator.onLine !== false;
+
+/** The race part of the Daily screen: start, resume, or today's result with the leaderboard. */
+export function RaceCard() {
+  const { store, nav } = useGame();
+  const deps = accountServices().race;
+  const [board, setBoard] = useState<RaceBoard | null>(null);
+  const [lb, setLb] = useState(false);
+  const save = store.save.value;
+  const today = todayUTC();
+  const result = save.raceResult && save.raceResult.date === today ? (save.raceResult as unknown as RaceResultView) : null;
+  const racing = raceWaiting(save, today);
+  const offline = (): void => showToast(raceErrorMessage({ code: 'network' }).message);
+  const prepare = async (): Promise<void> => {
+    if (!online()) return offline();
+    const res = await prepareRace(deps);
+    if ('board' in res) setBoard(res.board);
+    else showToast(res.message);
+  };
+  const go = async (): Promise<void> => {
+    if (!board) return;
+    const out = await beginRace(store, deps, board);
+    setBoard(null);
+    showToast(out.message);
+    if (out.ok) nav.push('play');
+  };
+  const resume = async (): Promise<void> => {
+    if (!online()) return offline();
+    if (await resumeRace(store, deps)) nav.push('play');
+    else showToast(raceErrorMessage({}).message);
+  };
+  return (
+    <section class="settings-group" aria-label={t('race.resultCard')}>
+      {result && <ResultStats result={result} />}
+      <Button variant="primary" full onClick={() => (result ? setLb(true) : void (racing ? resume() : prepare()))}>
+        <Icon name={result ? 'trophy' : 'race'} inline /> {t(result ? 'race.board' : racing ? 'race.resume' : 'race.start')}
+      </Button>
+      <ReadySheet open={board !== null} size={board ? Math.round(Math.sqrt(board.regions.length)) : 6} onGo={() => void go()} onClose={() => setBoard(null)} />
+      <LeaderboardSheet open={lb} deps={deps} onClose={() => setLb(false)} />
+    </section>
+  );
+}

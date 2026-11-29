@@ -1,0 +1,175 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import * as old from '../../../test/legacy/js/anim.js';
+import { WIN_SLOT, frameAt, frameCount, framePos, landFrame, pickWinSpots, slotKey, stepOfFrame, winPlacement, winTimeline, type AnimData } from './animMath';
+
+const anim = JSON.parse(readFileSync(resolve(process.cwd(), 'app/static/art/anim/anim.json'), 'utf8')) as AnimData;
+const loop = { seq: [[0, 500], [1, 180], [2, 420]] as [number, number][], loop: true, ms: 1100 };
+const once = { seq: [[0, 70], [1, 100], [7, 200]] as [number, number][], loop: false, ms: 370 };
+
+describe('frameAt', () => {
+  it('plays holds in order and wraps a loop', () => {
+    expect(frameAt(loop, 0)).toBe(0);
+    expect(frameAt(loop, 499)).toBe(0);
+    expect(frameAt(loop, 500)).toBe(1);
+    expect(frameAt(loop, 700)).toBe(2);
+    expect(frameAt(loop, 1100)).toBe(0);
+    expect(frameAt(loop, 1100 + 520)).toBe(1);
+    expect(frameAt(loop, -20)).toBe(2);
+  });
+  it('ends a one-shot with null', () => {
+    expect(frameAt(once, 0)).toBe(0);
+    expect(frameAt(once, 169)).toBe(1);
+    expect(frameAt(once, 170)).toBe(7);
+    expect(frameAt(once, 370)).toBeNull();
+    expect(frameAt(once, -5)).toBe(0);
+  });
+  it('handles an empty clip', () => {
+    expect(frameAt({ seq: [] }, 5)).toBeNull();
+  });
+  it('agrees with the old code over many times', () => {
+    for (const c of [loop, once]) for (let t = -50; t < 2500; t += 7) expect(frameAt(c, t)).toBe(old.frameAt(c, t));
+  });
+});
+
+describe('stepOfFrame, framePos and slot keys', () => {
+  it('finds the time a frame first shows', () => {
+    expect(stepOfFrame(once, 7)).toBe(170);
+    expect(stepOfFrame(once, 9)).toBe(-1);
+  });
+  it('maps frames to sheet percentages', () => {
+    const c = { cols: 4, rows: 2 };
+    expect(framePos(c, 0)).toEqual({ size: '400% 200%', pos: '0% 0%' });
+    expect(framePos(c, 3).pos).toBe('100% 0%');
+    expect(framePos(c, 5).pos).toBe('33.33333333333333% 100%');
+    expect(framePos({ cols: 4, rows: 1 }, 2).pos).toBe('66.66666666666666% 0%');
+  });
+  it('slot keys are 1-based and padded', () => {
+    expect(slotKey(0)).toBe('01');
+    expect(slotKey(8)).toBe('09');
+    expect(slotKey(7)).toBe('08'); // the art slot: the palette slot + 1 (artSlots.test.ts)
+  });
+});
+
+describe('shipped animation sheets', () => {
+  const slots = Object.entries(anim.slots);
+const adults = slots.filter(([k]) => Number(k) <= 10); // slots 11 and up are the young stages (stages.test.ts)
+  it('has all nine dragons, 01 to 09, with the five core clips and the win set', () => {
+    expect(adults.map(([k]) => k).sort()).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09']);
+    expect(adults.map(([k]) => k).sort()).toEqual(Array.from({ length: 9 }, (_, s) => slotKey(s)).sort());
+    for (const [, s] of adults) for (const c of ['idle', 'placed', 'sleep', 'stink-puff', 'stink-puff-cloud']) expect(s.clips[c], c).toBeTruthy();
+    expect(anim.slots['03']?.clips['kick-impact-fx']?.frames).toBe(8);
+    for (const [k, s] of adults) {
+      // The win set: cheer 10, sit-down 8, fly-in 17 for every dragon; the fly-in's first landing frame (f13) is the impact
+      expect([s.clips.cheer?.frames, s.clips['sit-down']?.frames, s.clips['fly-in']?.frames], k).toEqual([10, 8, 17]);
+      expect(s.clips['fly-in']?.impactFrame, k).toBe(12);
+      expect(s.clips['fly-in']?.tags?.find((t) => t.name === 'land')?.from, k).toBe(12);
+    }
+  });
+  it('every sheet file exists and every sequence frame is on the sheet', () => {
+    for (const [, s] of slots) {
+      for (const [name, c] of Object.entries(s.clips)) {
+        expect(existsSync(resolve(process.cwd(), 'app/static/art/anim', c.img)), c.img).toBe(true);
+        for (const [f] of c.seq) expect(f, name).toBeLessThan(c.cols * c.rows);
+      }
+    }
+  });
+  it('dragons with the same number of frames in a clip share its timing (a dragon may have its own count: placed 10 or 8)', () => {
+    for (const c of ['idle', 'placed', 'sleep', 'stink-puff', 'stink-puff-cloud']) {
+      const byCount = new Map<number, (typeof adults)[number][1]['clips'][string][]>();
+      for (const [, s] of adults) {
+        const clip = s.clips[c];
+        if (clip) byCount.set(frameCount(clip), [...(byCount.get(frameCount(clip)) ?? []), clip]);
+      }
+      for (const group of byCount.values()) for (const clip of group) expect(clip.seq, c).toEqual(group[0]?.seq);
+    }
+  });
+  it('every clip carries its own frame count, and its sequence stays inside it', () => {
+    for (const [, s] of slots) {
+      for (const [name, c] of Object.entries(s.clips)) {
+        expect(Number.isInteger(c.frames) && (c.frames as number) > 0, name).toBe(true);
+        expect(c.frames as number, name).toBeLessThanOrEqual(c.cols * c.rows);
+        for (const [f] of c.seq) expect(f, name).toBeLessThan(c.frames as number);
+      }
+    }
+  });
+});
+
+describe('win sequence', () => {
+  const g = anim.slots['03']?.clips as Record<string, NonNullable<AnimData['slots'][string]>['clips'][string]>;
+  const fly = g['fly-in'] as NonNullable<typeof g[string]>;
+  const cheer = g.cheer as NonNullable<typeof g[string]>;
+  it('green is the win dragon and the impact is the first landing frame, read from the data', () => {
+    expect(WIN_SLOT).toBe(2);
+    const tl = winTimeline(cheer, fly);
+    expect(tl.flyStart).toBe(cheer.ms);
+    // the travel across the board ends on the first landing frame (the `land` tag), which is also the impact
+    expect(landFrame(fly)).toBe(12);
+    expect(tl.land).toBe(stepOfFrame(fly, 12));
+    expect(tl.land).toBeGreaterThan(800);
+    expect(tl.impact - tl.flyStart).toBe(tl.land);
+    expect(tl.flyEnd).toBeGreaterThan(tl.impact);
+    expect(tl.travel).toBe(tl.land);
+  });
+  it('takes the landing from the tag, else the impact frame, and travels the whole clip without either', () => {
+    const seq: [number, number][] = Array.from({ length: 17 }, (_, i) => [i, 100]);
+    const base = { seq, ms: 1700 };
+    expect(winTimeline({ ms: 0 }, { ...base, impactFrame: 9, tags: [{ name: 'land', from: 7, to: 16 }] }).land).toBe(700);
+    expect(winTimeline({ ms: 0 }, { ...base, impactFrame: 9 }).land).toBe(900);
+    expect(winTimeline({ ms: 0 }, base)).toMatchObject({ land: -1, travel: 1700 });
+    // the old 17-frame data (glide, land from frame 10, kick on 15) still times as before
+    const legacy = { ...base, impactFrame: 15, tags: [{ name: 'land', from: 10, to: 13 }] };
+    expect(winTimeline({ ms: 500 }, legacy)).toEqual(old.winTimeline({ ms: 500 }, legacy));
+  });
+  it("puts the impact point (the feet) on the target tile's right edge, mid-height", () => {
+    const point = fly.impactPoint as [number, number];
+    const p = winPlacement(200, point, fly.cell, { right: 300, top: 100, height: 60 });
+    expect(p).toEqual(old.winPlacement(200, point, fly.cell, { right: 300, top: 100, height: 60 }));
+    expect(p.impactX).toBe(300);
+    expect(p.impactY).toBe(130);
+    expect(p.left + (point[0] / fly.cell) * 200).toBeCloseTo(300);
+    expect(p.top + (point[1] / fly.cell) * 200).toBeCloseTo(130);
+  });
+});
+
+describe('pickWinSpots: the win dragon keeps off the board dragons', () => {
+  const seq = (vals: number[]) => {
+    let i = 0;
+    return () => vals[i++ % vals.length] as number;
+  };
+  const cells = (n: number, sol: number[]): number[] => sol.map((c, r) => r * n + c);
+  const covered = (n: number, target: number): number[] => {
+    const r = Math.floor(target / n);
+    const c = target % n;
+    return [[r, c + 1], [r - 1, c + 1], [r, c + 2], [r - 1, c + 2]]
+      .filter(([a, b]) => (a as number) >= 0 && (b as number) < n)
+      .map(([a, b]) => (a as number) * n + (b as number));
+  };
+  it('never kicks a dragon tile and lands on empty squares when the board allows it', () => {
+    const boards: [number, number[]][] = [[5, [4, 2, 0, 3, 1]], [6, [1, 3, 5, 0, 2, 4]], [9, [0, 2, 4, 6, 8, 1, 3, 5, 7]]];
+    for (const [n, sol] of boards) {
+      const d = cells(n, sol);
+      for (const rnd of [0, 0.3, 0.6, 0.999]) {
+        const { target, cheerRow } = pickWinSpots(n, d, () => rnd);
+        expect(d).not.toContain(target);
+        expect(target % n).toBeLessThanOrEqual(n - 3);
+        expect(Math.floor(target / n)).toBeGreaterThanOrEqual(1);
+        expect(covered(n, target).filter((k) => d.includes(k))).toEqual([]);
+        expect(cheerRow).toBeGreaterThanOrEqual(1);
+        expect(cheerRow).toBeLessThan(n);
+        expect(pickWinSpots(n, d, () => rnd)).toEqual(old.pickWinSpots(n, d, () => rnd));
+      }
+    }
+  });
+  it('cheers on the lowest pair of rows with no dragon in the first column', () => {
+    expect(pickWinSpots(5, [4 * 5 + 0, 1 * 5 + 1, 0 * 5 + 3, 2 * 5 + 4, 3 * 5 + 2], seq([0])).cheerRow).toBe(3);
+    expect(pickWinSpots(6, [], seq([0])).cheerRow).toBe(5);
+  });
+  it('still returns a spot on a tiny or full board', () => {
+    const all = Array.from({ length: 9 }, (_, k) => k);
+    const s = pickWinSpots(3, all, seq([0.5]));
+    expect(s.target).toBeGreaterThanOrEqual(0);
+    expect(s.target).toBeLessThan(9);
+  });
+});

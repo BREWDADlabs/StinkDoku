@@ -1,0 +1,6085 @@
+{
+  "schemaVersion": 1,
+  "format": "stinkdoku.sudoku-daily.v1",
+  "packId": "sudoku-daily-0001",
+  "generatedAt": "2026-11-07T23:44:31Z",
+  "sourceCommit": "1853228ec8413a5e7287a55b8162f48331ddb47e",
+  "seed": 20261107,
+  "days": 30,
+  "profileId": "sudoku",
+  "size": 9,
+  "boxRows": 3,
+  "boxCols": 3,
+  "versions": {
+    "pack": "sudoku-daily-pack-1",
+    "engine": "0.1.0",
+    "techniques": "sudoku-techniques-0.4.1",
+    "priority": "sudoku-priority-0.4",
+    "generator": "sudoku-carve-1",
+    "gridgen": "gridgen-1",
+    "ratingAlgorithm": "sudoku-rating-1.1",
+    "costTable": "sudoku-cost-1.1",
+    "normalization": "sudoku-norm-1.1",
+    "tierCutoffs": "sudoku-tier-cutoffs-1.1",
+    "verifyFast": "sudoku-fast-1",
+    "verifyNaive": "sudoku-naive-1"
+  },
+  "generation": {
+    "attempts": 1000,
+    "elapsedSeconds": 220.096,
+    "solverLimitSkipped": 36,
+    "duplicatesSkipped": 0,
+    "poolSizes": {
+      "easy": 90,
+      "medium": 90,
+      "hard": 90,
+      "expert": 67,
+      "extreme": 90
+    },
+    "poolCap": 90,
+    "maxAttempts": 1000,
+    "timeBudgetSeconds": 600.0,
+    "minClues": 17,
+    "maxClues": 32,
+    "symmetric": false
+  },
+  "summary": {
+    "puzzleCount": 150,
+    "perTier": {
+      "easy": 30,
+      "medium": 30,
+      "hard": 30,
+      "expert": 30,
+      "extreme": 30
+    },
+    "scoreRanges": {
+      "easy": {
+        "min": 50.0,
+        "max": 91.2
+      },
+      "medium": {
+        "min": 20.71,
+        "max": 80.16
+      },
+      "hard": {
+        "min": 15.33,
+        "max": 96.31
+      },
+      "expert": {
+        "min": 15.97,
+        "max": 96.78
+      },
+      "extreme": {
+        "min": 5.46,
+        "max": 100.0
+      }
+    },
+    "givenCountRange": {
+      "min": 22,
+      "max": 27
+    },
+    "shortfalls": []
+  },
+  "puzzles": [
+    {
+      "id": "a70f2bce8345122c",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000610083000900700000005010300500008700080090400000630090100000000230000001090045",
+      "solution81": "547612983132948756968375214329561478716483592485729631693154827854237169271896345",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 50.0,
+      "hardestTechnique": "naked_single",
+      "canonicalId": "a0c65947c0d57d08",
+      "seed": 20261187,
+      "rawWorkload": 75.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 1
+    },
+    {
+      "id": "4299af7847bfd781",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "003208600005000000000050000000004060000709200006520090001800020030400008420000071",
+      "solution81": "193278645765943182842156739219384567584769213376521894951837426637412958428695371",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 20.71,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "24547152794a7179",
+      "seed": 20261657,
+      "rawWorkload": 102.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 1
+    },
+    {
+      "id": "8bd42f4564965a19",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "038200900600000047000450000067000592000002000003070800000080710009003000070100008",
+      "solution81": "438217956625398147791456283167834592984562371253971864342685719819743625576129438",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 15.33,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "48be7071bd8ac66e",
+      "seed": 20261199,
+      "rawWorkload": 182.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 1
+    },
+    {
+      "id": "144a84faf4f89b6b",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000040009000800002006020037045070068000006000089000040050000090000390204001000000",
+      "solution81": "123647589574839612896125437245973168317486925689512743452768391768391254931254876",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 15.97,
+      "hardestTechnique": "simple_coloring",
+      "canonicalId": "201c50ba0d208a87",
+      "seed": 20261859,
+      "rawWorkload": 362.7,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 1
+    },
+    {
+      "id": "2b6de411ae68a694",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000007000406900030090830060020650001060009020009001008000500003800000000000710006",
+      "solution81": "283167459416925837597834162724658391168379524359241678671582943832496715945713286",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 5.46,
+      "hardestTechnique": "aic",
+      "canonicalId": "0ed1ee96a30ad91c",
+      "seed": 20261431,
+      "rawWorkload": 427.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 1
+    },
+    {
+      "id": "86750296a804d184",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "007040230060000070054001008408000012036080000200004000003000900600058000900000000",
+      "solution81": "897645231162893475354721698478369512536182749219574863783216954641958327925437186",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 66.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "1bbe815b2f6e418c",
+      "seed": 20261113,
+      "rawWorkload": 83.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 2
+    },
+    {
+      "id": "01e26d9340e77643",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "002009000000070000400600130000300400506108090048000000100000068800900014020060050",
+      "solution81": "632519847981473625457682139219357486576148392348296571195734268863925714724861953",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "medium",
+      "score": 23.29,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "0cd4a68480ce4439",
+      "seed": 20261445,
+      "rawWorkload": 104.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 2
+    },
+    {
+      "id": "ae8038e08a3b358f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "007000050096000300050017026010059000000400000000200015000080003080603070060020009",
+      "solution81": "427368951196542387853917426712859634635471298948236715279184563584693172361725849",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 16.75,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "3b9152a25ca6cce2",
+      "seed": 20261200,
+      "rawWorkload": 185.15,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 2
+    },
+    {
+      "id": "2b07ea18a2417b67",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "900000000000100208208043017100000650007000800000400009030800001806001000050070000",
+      "solution81": "913728465574196238268543917142987653397615842685432179739864521826351794451279386",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 17.62,
+      "hardestTechnique": "multi_coloring",
+      "canonicalId": "433cb52fd40374f6",
+      "seed": 20261273,
+      "rawWorkload": 368.158,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 2
+    },
+    {
+      "id": "6d06e5e42f3d6dab",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "940100030087000500000000100006400200000000076800730000204900000000042605000008000",
+      "solution81": "945167832187293564623584197376419258419825376852736941264951783798342615531678429",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 8.2,
+      "hardestTechnique": "aic",
+      "canonicalId": "cc369df409702bff",
+      "seed": 20261168,
+      "rawWorkload": 441.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 2
+    },
+    {
+      "id": "c3be5671e978378b",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "040080005903400000000905000000000018009024600320000000600002500100000490000006100",
+      "solution81": "741283965953467821268915374475639218819724653326851749684192537132578496597346182",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 68.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "a7ce1cc4027f1fb7",
+      "seed": 20261329,
+      "rawWorkload": 84.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 3
+    },
+    {
+      "id": "3e6b193aa81f9316",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "040000070063000902700000108000200000010060420000090080008300004300600800002079000",
+      "solution81": "849132675163785942725946138584213769917568423236497581678351294391624857452879316",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 24.47,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "70f14ac88b52022e",
+      "seed": 20261323,
+      "rawWorkload": 105.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 3
+    },
+    {
+      "id": "2e382dd3ab6a0f75",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000003000050000004600700200006800940009000000020000050700640008000050016000900005",
+      "solution81": "287413569953286174641795283536827941179564832824139657715642398492358716368971425",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 22,
+      "tier": "hard",
+      "score": 18.5,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "6053d5f0a83d3627",
+      "seed": 20261376,
+      "rawWorkload": 188.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 3
+    },
+    {
+      "id": "02b042cfd8aeb6d4",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "400500063000300009090070200004020100002000080060400000000200000001800457950001030",
+      "solution81": "418592763276384519395176248584923176132765984769418325843257691621839457957641832",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "expert",
+      "score": 24.24,
+      "hardestTechnique": "simple_coloring",
+      "canonicalId": "7f9b259512669bf5",
+      "seed": 20262078,
+      "rawWorkload": 390.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 3
+    },
+    {
+      "id": "933af87a1f701e80",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "105000000006803500000007090001709000049060008700040000000600201500200300068000000",
+      "solution81": "175926843496813527823457196651789432349562718782341659934675281517298364268134975",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 9.64,
+      "hardestTechnique": "aic",
+      "canonicalId": "270a6e1412bd929b",
+      "seed": 20261261,
+      "rawWorkload": 448.21,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 3
+    },
+    {
+      "id": "0e2f2c8550dcdcb9",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "009700150000800004030000000080000900203000008010400002020901400108057206005080000",
+      "solution81": "869742153571839624432615879784523961253196748916478532327961485148357296695284317",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 27,
+      "tier": "easy",
+      "score": 70.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "a4899d38bf195c78",
+      "seed": 20261108,
+      "rawWorkload": 85.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 4
+    },
+    {
+      "id": "21beb7e9980accb6",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "869700000003020760002000100050007600080050001000000000000005028000100070400082300",
+      "solution81": "869713542513428769742569183251837694987654231634291857196375428328146975475982316",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 25.41,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "3ac6e275f83b3d2e",
+      "seed": 20261348,
+      "rawWorkload": 106.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 4
+    },
+    {
+      "id": "1d8801e8a162df01",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000009000039002100201000800302704060000000700100000030000481090010060004000070003",
+      "solution81": "876149352439852176251637849382714965564398721197526438623481597715963284948275613",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 19.11,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "dd9f52c2d76b13ef",
+      "seed": 20261458,
+      "rawWorkload": 189.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 4
+    },
+    {
+      "id": "3c5556f49a517513",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "009050000605009000040600090000207500504000081002000049050020006000806000900001000",
+      "solution81": "219758634685439172743612895198247563574963281362185749857324916421896357936571428",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 26.48,
+      "hardestTechnique": "multi_coloring",
+      "canonicalId": "d7544064d534978e",
+      "seed": 20261793,
+      "rawWorkload": 397.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 4
+    },
+    {
+      "id": "f5477adcdd1a2d7c",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "002005700000040300000078005000906001030001000045000000300000204620000090007000000",
+      "solution81": "812395746759642318463178925278956431936481572145237689381769254624513897597824163",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 22,
+      "tier": "extreme",
+      "score": 13.34,
+      "hardestTechnique": "aic",
+      "canonicalId": "c52f00ac8d8d87b4",
+      "seed": 20261283,
+      "rawWorkload": 466.68,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 4
+    },
+    {
+      "id": "c681418352c4faad",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "072000000019050000600300507000040605000062100000109000020430800000000072040000000",
+      "solution81": "572694318319857264684321597291743685738562149456189723927436851863915472145278936",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 70.4,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "1f1615548f9e2c42",
+      "seed": 20261298,
+      "rawWorkload": 85.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 5
+    },
+    {
+      "id": "cce3727bb4688498",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "900000650160000240000000003097803000300000000004006007010008060000000900250960400",
+      "solution81": "972431658163785249845629173697813524321574896584296317419358762736142985258967431",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 25.88,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "2df23259943164cd",
+      "seed": 20261621,
+      "rawWorkload": 107.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 5
+    },
+    {
+      "id": "4f8b8c61d6eb3381",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000590070809300000000001000100000200500019600003004080407050021030070000000600000",
+      "solution81": "341596872859327416672481953186735249524819637793264185467958321938172564215643798",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 19.83,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "d73f450cef1760ee",
+      "seed": 20261142,
+      "rawWorkload": 190.7,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 5
+    },
+    {
+      "id": "c4a84a3ee050025f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000800302006000008024005000065010400100000000030008091001003500207500000000062009",
+      "solution81": "719846352356721948824395617965217483178439265432658791681973524297584136543162879",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "expert",
+      "score": 28.7,
+      "hardestTechnique": "simple_coloring",
+      "canonicalId": "b7a7f1db064373ae",
+      "seed": 20261127,
+      "rawWorkload": 404.7,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 5
+    },
+    {
+      "id": "f67bc162cdd66674",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "200007000000309006700254001500000700000500000090000630040093000100000004007000053",
+      "solution81": "239617548451389276768254391514936782376528419892741635645193827123875964987462153",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 15.43,
+      "hardestTechnique": "aic",
+      "canonicalId": "560b813fd86204f3",
+      "seed": 20261239,
+      "rawWorkload": 477.13,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 5
+    },
+    {
+      "id": "522fc49f256847c9",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "415002007000000000306800100000094080609070000000600001700020006500008010040030000",
+      "solution81": "415362897827419563396857142173294685689175234254683971738921456562748319941536728",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 71.6,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "b8955eaad0141598",
+      "seed": 20261144,
+      "rawWorkload": 85.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 6
+    },
+    {
+      "id": "8331b6bd98d3b082",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "800903000000000009095000007604020900001000600089004020030400000050000060000576001",
+      "solution81": "817953246463217589295648317674321958321895674589764123136482795758139462942576831",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 26.35,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "1689721007a30099",
+      "seed": 20261674,
+      "rawWorkload": 107.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 6
+    },
+    {
+      "id": "0089e9cb2b8a2465",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "700003062210000000000100050030040091000010000060082000000000080005070029040800500",
+      "solution81": "758493162213765948496128753837546291524917836961382475379251684185674329642839517",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 20.31,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "5366e3e9662729e2",
+      "seed": 20261361,
+      "rawWorkload": 191.55,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 6
+    },
+    {
+      "id": "0c34627f37ba83db",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "090030008050069000000020300600000501030040000008000702000400005005007800003006900",
+      "solution81": "296731458354869217781524396629378541537142689148695732972483165465917823813256974",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 30.21,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "e658b5d4afa51bc8",
+      "seed": 20261214,
+      "rawWorkload": 409.7,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 6
+    },
+    {
+      "id": "7c8e7afa80fb221c",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000400060020000005000003000600000100008000007402070000010305004000010039940006080",
+      "solution81": "791452368326987415584163972679248153158639247432571896817395624265814739943726581",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "extreme",
+      "score": 16.58,
+      "hardestTechnique": "aic",
+      "canonicalId": "3259343b32a2d94f",
+      "seed": 20261324,
+      "rawWorkload": 482.92,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 6
+    },
+    {
+      "id": "cc1006b3f6ec73df",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004730900970000400300005000500070001080000504000001800000300016709600000000004000",
+      "solution81": "814736952975182463362945178543879621187263594296451837458397216729618345631524789",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 72.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "d5b57939bf9ee3f9",
+      "seed": 20261255,
+      "rawWorkload": 86.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 7
+    },
+    {
+      "id": "75af81bafaa40e33",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "010902064007000002030051000000000000080035000003008040305400106000090000000500700",
+      "solution81": "518972364967384512234651897651749238489235671723168945395427186172896453846513729",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 27.06,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "6f2ca10247dcb797",
+      "seed": 20261588,
+      "rawWorkload": 108.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 7
+    },
+    {
+      "id": "282663ff3bd78abc",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "006040030500130400000807000760090000090001000008300600100009000000000104204000003",
+      "solution81": "816942537572136489943857216761294358395681742428375691137469825689523174254718963",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 21.39,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "724eaddc021c1fc9",
+      "seed": 20261233,
+      "rawWorkload": 193.5,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 7
+    },
+    {
+      "id": "577257510a87dc7b",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "008000040700000093000400170007050001004002060050706082006007000900000000820030000",
+      "solution81": "638971245741528693592463178267854931184392567359716482416287359973145826825639714",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 32.73,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "bc94eeec265c51d1",
+      "seed": 20261828,
+      "rawWorkload": 418.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 7
+    },
+    {
+      "id": "3e3ceae891ffded1",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "540009060009000810000617004008052000030000000000000920700800600000700002394000000",
+      "solution81": "541389267679524813823617594918452376235976148467138925752841639186793452394265781",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 16.87,
+      "hardestTechnique": "aic",
+      "canonicalId": "a5584c8d6aa0dd16",
+      "seed": 20261526,
+      "rawWorkload": 484.35,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 7
+    },
+    {
+      "id": "58435ffa9377d541",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000000009400908310002070000006002400700805030029000100000000040001000050000630207",
+      "solution81": "638514729457928316192376584386192475714865932529743168963257841271489653845631297",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 72.4,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "5ba97274821be27a",
+      "seed": 20261278,
+      "rawWorkload": 86.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 8
+    },
+    {
+      "id": "acabccb8e41b9064",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000007431600000800000000020700004006000050000053010070020000040960370005500009000",
+      "solution81": "892567431671423859345891627789234516216758394453916278127685943964372185538149762",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 27.35,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "bf217e26022a4d3b",
+      "seed": 20261213,
+      "rawWorkload": 108.25,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 8
+    },
+    {
+      "id": "60b1d4840c215b33",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "103050090000000030000000000307000000008003750040002600070080009000045006900630800",
+      "solution81": "183756492456829137792314568317568924268493751549172683675281349831945276924637815",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 21.75,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "d7e1f6556848cbc8",
+      "seed": 20261316,
+      "rawWorkload": 194.15,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 8
+    },
+    {
+      "id": "c92921380aeaf1f0",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000016008000420000100000900000001300006500801750000002900003005005040700307800009",
+      "solution81": "472916538593428176168735924849261357236597841751384692984673215625149783317852469",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "expert",
+      "score": 32.74,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "494266c77c7319c5",
+      "seed": 20261471,
+      "rawWorkload": 418.05,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 8
+    },
+    {
+      "id": "09b340b58df497cb",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000010408000000076060300001020900630700200009009004000008091000050700000910000020",
+      "solution81": "392617458145829376867345291421978635786253149539164782278491563653782914914536827",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 18.52,
+      "hardestTechnique": "aic",
+      "canonicalId": "f055f7c358d4fa42",
+      "seed": 20261587,
+      "rawWorkload": 492.59,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 8
+    },
+    {
+      "id": "bc817a69570b0339",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "500000000724600100000005800205001000061200008000900000000300005070028094003090070",
+      "solution81": "518732469724689153639145827245871936961253748387964512492317685176528394853496271",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "easy",
+      "score": 72.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "c227a0bdc33e73ed",
+      "seed": 20261251,
+      "rawWorkload": 86.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 9
+    },
+    {
+      "id": "06727815e35314b7",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "001000006080320050060090080000000000007010000600802490709400005000000200048030000",
+      "solution81": "371584926984326751265791384892647513457913862613852497729468135536179248148235679",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 28.76,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "a8ce60e8864a19ef",
+      "seed": 20261360,
+      "rawWorkload": 109.45,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 9
+    },
+    {
+      "id": "70c303356fb5386c",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "800031007300050800000000005000700000000506090107900000030000600200008134000000020",
+      "solution81": "856231947391457862742869315569712483423586791187943256934125678275698134618374529",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "hard",
+      "score": 22.11,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "4a9afd11412305d3",
+      "seed": 20261610,
+      "rawWorkload": 194.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 9
+    },
+    {
+      "id": "c3dcacfd4da3ba79",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000000512032600000900040000007800109040900600000004000008090060009108075000250080",
+      "solution81": "674389512532671498981542736327865149845913627196724853258497361469138275713256984",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 27,
+      "tier": "expert",
+      "score": 33.15,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "5d43a7dddef702d3",
+      "seed": 20261990,
+      "rawWorkload": 419.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 9
+    },
+    {
+      "id": "0e37fcbad0610e1d",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000420000000000765000009000308004001006001300000080090000000000810007030097100620",
+      "solution81": "785426913429813765163759842358964271946271358271385496634592187812647539597138624",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 20.01,
+      "hardestTechnique": "aic",
+      "canonicalId": "f14675ae805b4ddd",
+      "seed": 20261171,
+      "rawWorkload": 500.047,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 9
+    },
+    {
+      "id": "bd5c55f7780d981a",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "100000090750000006830070000000180000005002004000000009000890063900650810000003040",
+      "solution81": "142536798759418326836279451497185632385962174261347589574891263923654817618723945",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 73.2,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "c721808f6963dd0f",
+      "seed": 20261167,
+      "rawWorkload": 86.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 10
+    },
+    {
+      "id": "922f1c7763698fad",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "090000000087003160140060700000041500004000000630905000000307019300000870000000004",
+      "solution81": "596178243287493165143562798972841536854736921631925487425387619319654872768219354",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "medium",
+      "score": 29.24,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "aaa7b6482d09f915",
+      "seed": 20261165,
+      "rawWorkload": 109.85,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 10
+    },
+    {
+      "id": "b670b1c2d29680c7",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "090003040000090800604070200702300000000000005508020700200036400100000000000042370",
+      "solution81": "897253146321694857654871239712365984439718625568429713275136498143987562986542371",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 22.92,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "d388c7bb3664859a",
+      "seed": 20261406,
+      "rawWorkload": 196.25,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 10
+    },
+    {
+      "id": "a3cce6c8e2999fc8",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "020006084000430006009000000500020010910700008700040005000071020001000000060500000",
+      "solution81": "123956784875432196649817352586329417914765238732148965498671523351284679267593841",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 34.48,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "e017092a4b20358a",
+      "seed": 20261842,
+      "rawWorkload": 423.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 10
+    },
+    {
+      "id": "7fbb429019f5d014",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "608039000000000006000000709007910304060000018040080000800300100309502000000860000",
+      "solution81": "628739451794158236135624789587916324263475918941283675856397142319542867472861593",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "extreme",
+      "score": 20.76,
+      "hardestTechnique": "aic",
+      "canonicalId": "e0359be6073a655c",
+      "seed": 20261221,
+      "rawWorkload": 503.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 10
+    },
+    {
+      "id": "428d280957f7d359",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000650890000089400000000010001000007005000000090234000400500061030876000000040070",
+      "solution81": "214657893673189452958423716841965237325718649796234185487592361139876524562341978",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 74.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "5a0fc8c127bddf58",
+      "seed": 20261305,
+      "rawWorkload": 87.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 11
+    },
+    {
+      "id": "8308ea54386a7027",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "908000002037009000000020000000500400706000005000784020000010000009800100085090006",
+      "solution81": "918657342237149568564328791892561437746932815351784629673215984429876153185493276",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 29.71,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "c1832efcb18a2ccd",
+      "seed": 20261438,
+      "rawWorkload": 110.25,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 11
+    },
+    {
+      "id": "1bb44fe742fb932a",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "006308100430000090000000006001020000200000904600704000080050000710030000000200705",
+      "solution81": "596348172437162598128579436841923657273685914659714823982457361715836249364291785",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 23.56,
+      "hardestTechnique": "two_string_kite",
+      "canonicalId": "16f961fca3488203",
+      "seed": 20261603,
+      "rawWorkload": 197.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 11
+    },
+    {
+      "id": "77acef2e7d0f088a",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000003002300400600400069100903000020010080900000000071052070008804320000000000000",
+      "solution81": "769813452321457689485269137973145826516782943248936571152674398894321765637598214",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 35.48,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "c9cedfce278b18fe",
+      "seed": 20261811,
+      "rawWorkload": 427.1,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 11
+    },
+    {
+      "id": "789b0a78d82bcfda",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "003008000200000145000016000027000060600007000130060400900073800000000039040020000",
+      "solution81": "713458692286739145495216783827345961654197328139862457962573814571684239348921576",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 21.43,
+      "hardestTechnique": "aic",
+      "canonicalId": "8a46b87f7a3876b5",
+      "seed": 20261627,
+      "rawWorkload": 507.14,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 11
+    },
+    {
+      "id": "b944ded0250287f9",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004600000080012450100000030000320090006000700010070005700000513800000000402700000",
+      "solution81": "274653981683912457195847632547328196326195748918476325769284513831569274452731869",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 74.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "638874bd57735099",
+      "seed": 20261302,
+      "rawWorkload": 87.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 12
+    },
+    {
+      "id": "3f2538915ed806b1",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "400050000000900023290000080000200407160000002000070050000000700000001000320640005",
+      "solution81": "483152679756984123291763584835219467167435892942876351519328746674591238328647915",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "medium",
+      "score": 30.88,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "ee0dc5217c065663",
+      "seed": 20261432,
+      "rawWorkload": 111.25,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 12
+    },
+    {
+      "id": "5aa400c4b6b897eb",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "500002000001000040000080000800706004004050901000210000000003029980100000020000605",
+      "solution81": "598472316761539842342681597815796234274358961639214758457863129986125473123947685",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 23.92,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "5a955d4e308647eb",
+      "seed": 20261139,
+      "rawWorkload": 198.05,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 12
+    },
+    {
+      "id": "280b0427cc5c3682",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "010000570090000804000400000300900705000000903000050010700306000609005002002008000",
+      "solution81": "814632579293517864576489321328961745165274983947853216751326498689745132432198657",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 35.75,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "15492aec67384c99",
+      "seed": 20261962,
+      "rawWorkload": 427.99,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 12
+    },
+    {
+      "id": "8e1515dc5c13624a",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "730001600060000000058020040000010008000006700020708000000150400019000080400000060",
+      "solution81": "734891625261574893958623147647915238895236714123748956386152479519467382472389561",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 24.69,
+      "hardestTechnique": "aic",
+      "canonicalId": "4ae96ba303fe4cc6",
+      "seed": 20261285,
+      "rawWorkload": 523.435,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 12
+    },
+    {
+      "id": "a2bc7ac1e9be088e",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "007802060009003850008000400010200000003070000800610000900006000200740080000000014",
+      "solution81": "457892163129463857368157492514239678693578241872614539941386725235741986786925314",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 75.6,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "64e098bbc57c76c1",
+      "seed": 20261204,
+      "rawWorkload": 87.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 13
+    },
+    {
+      "id": "22765e1c01e52794",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "030008000000000507000000091001000002670010003000040900006007239320450006000000000",
+      "solution81": "137598624964321587852674391491835762675912843283746915546187239328459176719263458",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 31.41,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "b20876deec0640db",
+      "seed": 20261546,
+      "rawWorkload": 111.7,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 13
+    },
+    {
+      "id": "756a870cfb39f486",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "604100700000000090050000026000029054030070000500000000870050600300007000000890000",
+      "solution81": "694132785218765493753948126187629354932574861546381279879453612365217948421896537",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "hard",
+      "score": 24.61,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "e972e8e5acbb3e71",
+      "seed": 20261198,
+      "rawWorkload": 199.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 13
+    },
+    {
+      "id": "93741f5a677f8dd8",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000004000000800003610000050900702000302000000400050800080003260000000039000109005",
+      "solution81": "835694127297815643614237958958742316362981574471356892589473261146528739723169485",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "expert",
+      "score": 35.95,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "dd333fb161fd304a",
+      "seed": 20261124,
+      "rawWorkload": 428.65,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 13
+    },
+    {
+      "id": "7feb84c71809bb93",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "003060040400009600000000701807050020000000903000800000380500000200006070075080004",
+      "solution81": "793165842418729635562438791837954126154672983629813457386547219241396578975281364",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 25.76,
+      "hardestTechnique": "aic",
+      "canonicalId": "1d8a0e4bb91d9a20",
+      "seed": 20261110,
+      "rawWorkload": 528.81,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 13
+    },
+    {
+      "id": "8348ab241785f8dc",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "600005000200060004000300200000000000300420010008900706500600409001009005800007000",
+      "solution81": "614285397239761854785394261962178543357426918148953726573612489421839675896547132",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 76.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "deaeb05e78cffa40",
+      "seed": 20261249,
+      "rawWorkload": 88.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 14
+    },
+    {
+      "id": "9521dd5a6d2111a7",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000026000000009500020000004304852007100000000057000000001000095070060008900704060",
+      "solution81": "418526379736489521529173684364852917192347856857691432641238795273965148985714263",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 31.82,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "7058839ac20c1d67",
+      "seed": 20261529,
+      "rawWorkload": 112.05,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 14
+    },
+    {
+      "id": "91b2241ed83cef1e",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000006002500000090080090704000042000030500400108000000000060000000300028300207610",
+      "solution81": "419876532576423891283195764957642183632518479148739256825961347761354928394287615",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 24.97,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "4e272fa2fa385b03",
+      "seed": 20261667,
+      "rawWorkload": 199.95,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 14
+    },
+    {
+      "id": "cdcd1db0799104e5",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "340027060000000000060508000904000000050970003000000004009060580000000700130005090",
+      "solution81": "345127869798346125261598347974631258852974613613852974429763581586419732137285496",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 36.52,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "54b4a808f447c860",
+      "seed": 20261192,
+      "rawWorkload": 430.5,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 14
+    },
+    {
+      "id": "b1178d202df2a332",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "091005000000007090680000270070650800005030000040000002900010008060004710000006000",
+      "solution81": "791325486452867391683149275279651834815432967346978152927513648568294713134786529",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 26.86,
+      "hardestTechnique": "aic",
+      "canonicalId": "a9dd5bce140086eb",
+      "seed": 20261636,
+      "rawWorkload": 534.31,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 14
+    },
+    {
+      "id": "15a1ce1a5e8de920",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "700000091000060507000000000000086002008000130000420070400370010300200600005009040",
+      "solution81": "764532891139864527582791364973186452248957136651423978496378215317245689825619743",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 76.4,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "81ec9c1e59d4269d",
+      "seed": 20261201,
+      "rawWorkload": 88.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 15
+    },
+    {
+      "id": "d5087a986c290738",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "072400600000070801000000005060000302900016000005000000306807000050064010280000000",
+      "solution81": "572481639643975821891632475167548392938216547425793186316827954759364218284159763",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 32.41,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "ee10e15178f6e56b",
+      "seed": 20261524,
+      "rawWorkload": 112.55,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 15
+    },
+    {
+      "id": "ac0703529d302841",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "007002050000801060010030004300020100050000400004000576400080000000090000000600987",
+      "solution81": "637942851542871369819536724376425198951768432284319576495287613768193245123654987",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 25.25,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "791d8cfd0ddd2e2b",
+      "seed": 20261606,
+      "rawWorkload": 200.458,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 15
+    },
+    {
+      "id": "86f6910605252560",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "200000000070089000100005030896000007000000020000100900000300800001704506005900040",
+      "solution81": "259613784673489251148275639896532417417896325532147968964351872381724596725968143",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 36.76,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "11721cd5106575db",
+      "seed": 20262000,
+      "rawWorkload": 431.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 15
+    },
+    {
+      "id": "b5cabbe535885682",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "750000000000000000100035004300100600500360000000000209097000060610002800000470100",
+      "solution81": "758694321934281756126735984349128675572369418861547239497813562613952847285476193",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 28.24,
+      "hardestTechnique": "aic",
+      "canonicalId": "c5e18b0841ac6d74",
+      "seed": 20261301,
+      "rawWorkload": 541.18,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 15
+    },
+    {
+      "id": "786c3047d1f608b6",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000040960007000000034060051009830000300000000080906100072000009000000002900750600",
+      "solution81": "251347968697581324834269751719835246326174895485926137572613489163498572948752613",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 78.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "025ffb547746ce53",
+      "seed": 20261185,
+      "rawWorkload": 89.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 16
+    },
+    {
+      "id": "3d83d394ed7802e8",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "370000100004060070000001000900008760080000030003200000000406000000020900015037040",
+      "solution81": "379842156124563879658791423942358761581679234763214598297486315436125987815937642",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 33.59,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "d36cc14bf4ccc3e7",
+      "seed": 20261503,
+      "rawWorkload": 113.55,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 16
+    },
+    {
+      "id": "20726694b60ce6ff",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004050030000000009008300040400069807006000000900807400800000001150296000007000900",
+      "solution81": "674952138321684579598371642432569817786413295915827463869745321153296784247138956",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 25.61,
+      "hardestTechnique": "two_string_kite",
+      "canonicalId": "773e40528961da99",
+      "seed": 20261258,
+      "rawWorkload": 201.1,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 16
+    },
+    {
+      "id": "774482260e5049bc",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "600020000001040000087500000502000070000800600000100390905030400008250039700000200",
+      "solution81": "653928147291647583487513926562394871319872654874165392925731468148256739736489215",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "expert",
+      "score": 37.27,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "a417f04c05d39db5",
+      "seed": 20261591,
+      "rawWorkload": 433.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 16
+    },
+    {
+      "id": "f2f13ad16bb8f7aa",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000070605900003000500029100602400000000000070005006019408100000000000030010000800",
+      "solution81": "324871695961543782587629143692417358143958276875236419438192567256784931719365824",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "extreme",
+      "score": 29.0,
+      "hardestTechnique": "aic",
+      "canonicalId": "01e6f5db9519f9be",
+      "seed": 20261197,
+      "rawWorkload": 545.02,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 16
+    },
+    {
+      "id": "55e12248d31dd1f4",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "700000000005030000090000026503800090800970600002000005000623040000000000008040107",
+      "solution81": "736291584285436719491758326573862491814975632962314875157623948649187253328549167",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 78.4,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "f566bcecfe277f6b",
+      "seed": 20261151,
+      "rawWorkload": 89.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 17
+    },
+    {
+      "id": "8552b28378c757fa",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "706004000035000800000030061000000700371000500000050906007160080400500620000009000",
+      "solution81": "726814395135926874984735261659241738371698542842357916597162483418573629263489157",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "medium",
+      "score": 34.35,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "3788acba878803fe",
+      "seed": 20261496,
+      "rawWorkload": 114.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 17
+    },
+    {
+      "id": "8f9547c6bb18b6f9",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "010300000906040007740000008100000070000092400000610039000030060807060040020900000",
+      "solution81": "218379654956148327743526198169483572385792416472615839594837261837261945621954783",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 26.08,
+      "hardestTechnique": "skyscraper",
+      "canonicalId": "07ec5e732350f1d9",
+      "seed": 20261375,
+      "rawWorkload": 201.95,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 17
+    },
+    {
+      "id": "600d3f5cd743b11a",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "200000070010000082000000903900000067084001000070005000002480006090070100008200000",
+      "solution81": "239148675615397482847652913921834567584761239376925841152483796493576128768219354",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 37.76,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "16408466a24097d0",
+      "seed": 20261749,
+      "rawWorkload": 434.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 17
+    },
+    {
+      "id": "52820405f2ef8f8f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "420060000000200030078300001000576900580010020000000700700090000040600050000053000",
+      "solution81": "423761598156289437978345261312576984587914326694832715735198642849627153261453879",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 29.21,
+      "hardestTechnique": "aic",
+      "canonicalId": "5a808f5d02d8ff2c",
+      "seed": 20261343,
+      "rawWorkload": 546.058,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 17
+    },
+    {
+      "id": "fa3f5ede680320b7",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "070890140006000820300040070740100600000009000090700000150600000000000000000380002",
+      "solution81": "572896143416573829389241576745132698238469751691758234153624987824917365967385412",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 78.4,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "3052823f187c98b0",
+      "seed": 20261269,
+      "rawWorkload": 89.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 18
+    },
+    {
+      "id": "3966c32ff84168e4",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "050006001100400308000080000004603002800000010076000504000000000000740230080051000",
+      "solution81": "458936721197425368632187459514693872829574613376812594245369187961748235783251946",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 35.71,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "0679758708d613c6",
+      "seed": 20261295,
+      "rawWorkload": 115.35,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 18
+    },
+    {
+      "id": "802fde6e9aa2c5b5",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "006000001004358090509000000040089300670002000008000000000400085000000607800067100",
+      "solution81": "286974531714358296539216478145789362673142859928635714367421985451893627892567143",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 27.11,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "529edee50b4700f8",
+      "seed": 20261238,
+      "rawWorkload": 203.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 18
+    },
+    {
+      "id": "2d571da23fa7a80d",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004000310100049000006107800010000000000005137907000005000020080070800000000073006",
+      "solution81": "754682319183549672296137854315764298468295137927318465539426781672851943841973526",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 38.89,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "f08b80f797bc7964",
+      "seed": 20262079,
+      "rawWorkload": 438.35,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 18
+    },
+    {
+      "id": "a89e9377cbcfb954",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000009010010020009200508000006300280090000306700100000000040000000003900835000000",
+      "solution81": "654739812318624759279518643546397281192485376783162495967241538421853967835976124",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "extreme",
+      "score": 31.26,
+      "hardestTechnique": "aic",
+      "canonicalId": "66468494aa1939a4",
+      "seed": 20261409,
+      "rawWorkload": 556.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 18
+    },
+    {
+      "id": "f0218f225d25869c",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000000054907300000050900000073000008005000400600000003006004120001000005390020000",
+      "solution81": "138267954967345281452918736273459618815673492649182573586734129721896345394521867",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "easy",
+      "score": 78.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "40d0f280c0691f2c",
+      "seed": 20261250,
+      "rawWorkload": 89.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 19
+    },
+    {
+      "id": "36756f55f13393a8",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "020700000030900007700080050007300100000008390006000400140000000000510023000020004",
+      "solution81": "921745638538961247764283951497356182215478396386192475142837569679514823853629714",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 37.35,
+      "hardestTechnique": "locked_candidates",
+      "canonicalId": "ed970da2584e1bd2",
+      "seed": 20261169,
+      "rawWorkload": 116.75,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 19
+    },
+    {
+      "id": "40d09d07d0ba0e12",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "900305600200900000067000000009000100705834000000000000000507021000020400004000009",
+      "solution81": "948375612251968743367412985489256137715834296632791854896547321573129468124683579",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "hard",
+      "score": 27.69,
+      "hardestTechnique": "two_string_kite",
+      "canonicalId": "e2c0532437a85920",
+      "seed": 20261686,
+      "rawWorkload": 204.85,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 19
+    },
+    {
+      "id": "8b5ed0bb29f01170",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000002008400700360003006050000000000290080007007904030000003071000500000006019040",
+      "solution81": "675432198419758362823196754358671429294385617167924835542863971931547286786219543",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 39.92,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "1f2375d953a13f53",
+      "seed": 20261659,
+      "rawWorkload": 441.745,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 19
+    },
+    {
+      "id": "d9cd9a20682301b1",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000930000006801000503700000400000076081040000000200008000000002040009800962005400",
+      "solution81": "874932651296851734513764289429518376381647925657293148138476592745129863962385417",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 31.68,
+      "hardestTechnique": "aic",
+      "canonicalId": "717da82dcf819b47",
+      "seed": 20261345,
+      "rawWorkload": 558.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 19
+    },
+    {
+      "id": "550a9024ade8d8c9",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "060003000000670000100920040005000210000300800000080030204007009000500100000008300",
+      "solution81": "469813752523674981178925643835469217742351896916782435284137569397546128651298374",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "easy",
+      "score": 80.4,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "64acec8d73e24cd1",
+      "seed": 20261279,
+      "rawWorkload": 90.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 20
+    },
+    {
+      "id": "02bea1f35a5be67b",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "005000000000400009870002000009600083000201000400070001208000000010700002700004390",
+      "solution81": "945816237632457819871392465129645783587231946463978521298563174314789652756124398",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 42.65,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "e585f75228460e86",
+      "seed": 20261462,
+      "rawWorkload": 121.25,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 20
+    },
+    {
+      "id": "e17c915c34f9684e",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004080903070000800090030006000000090508000100000604000050001600020740001000000034",
+      "solution81": "164287953375916842892435716236178495548392167917654328453821679629743581781569234",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 29.89,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "45b362893052abe7",
+      "seed": 20261460,
+      "rawWorkload": 208.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 20
+    },
+    {
+      "id": "c1ea73792d591f5f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000000020090083001400100005086000500000037400000960000108000600000000300704500008",
+      "solution81": "871654923695283741423179865986421537512837496347965182158342679269718354734596218",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 40.53,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "abf08edbccd93dc8",
+      "seed": 20261242,
+      "rawWorkload": 443.74,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 20
+    },
+    {
+      "id": "450b3367d2ea7f80",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000050007007002106000100009000590010000004000810006900900300405030000080008200000",
+      "solution81": "291658347487932156653147829724593618369814572815726934972381465536479281148265793",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 34.77,
+      "hardestTechnique": "aic",
+      "canonicalId": "bca8baa1d68440e1",
+      "seed": 20261159,
+      "rawWorkload": 573.87,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 20
+    },
+    {
+      "id": "31ae07e6a5a02af6",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "030000090000010806008070100050009000080060004006030001200400008700200063000000010",
+      "solution81": "631824795527913846948675132352149687189762354476538921213496578795281463864357219",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 80.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "5e352087efd54863",
+      "seed": 20261125,
+      "rawWorkload": 90.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 21
+    },
+    {
+      "id": "0e85225c172d5d32",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "804900000000630740000700209000000310000000006100003058300500000406000030250007004",
+      "solution81": "874925163921638745635741289749856312583192476162473958397564821416289537258317694",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "medium",
+      "score": 46.24,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "e1da5ef1b30e80da",
+      "seed": 20261424,
+      "rawWorkload": 124.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 21
+    },
+    {
+      "id": "696f8af82360aeba",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000600089000070050040015000500306100108500000090008007004000600050200000260001000",
+      "solution81": "715632489682479351349815726527346198138597264496128537874953612951264873263781945",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 31.83,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "1cbefca19f3a45f2",
+      "seed": 20261623,
+      "rawWorkload": 212.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 21
+    },
+    {
+      "id": "453f2d2b879dd6eb",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "030005074980000020000000530020590000608201000001000900060700003000000000702806001",
+      "solution81": "236915874985473126417682539324597618698241357571368942169754283843129765752836491",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "expert",
+      "score": 42.65,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "0c1f88e054ecd554",
+      "seed": 20261628,
+      "rawWorkload": 450.74,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 21
+    },
+    {
+      "id": "121e8ed6644b1b24",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "900000008007000004000002590080030000040000601000060900004083050520007000000400103",
+      "solution81": "952346718867591324431872596186239475249758631375164982614983257523617849798425163",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 36.03,
+      "hardestTechnique": "aic",
+      "canonicalId": "0dff09859c3e588f",
+      "seed": 20261275,
+      "rawWorkload": 580.16,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 21
+    },
+    {
+      "id": "7b5961a7818bcb95",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "100004890000090000450100000006000000090000086005710000001043000000057600300000420",
+      "solution81": "132564897678392541459178362216839754793425186845716239521643978984257613367981425",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 80.8,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "e5a55d9ebc6b3584",
+      "seed": 20261122,
+      "rawWorkload": 90.4,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 22
+    },
+    {
+      "id": "15798c42115924b7",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000400003009021065452000000700300000060090080025000001500008100006000030003500000",
+      "solution81": "671459823839721465452683917718342659364195782925876341547238196286917534193564278",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 48.82,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "44516302641678e8",
+      "seed": 20261374,
+      "rawWorkload": 126.5,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 22
+    },
+    {
+      "id": "f58551a56e2dc37a",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "107602900002070030600900000000047005021000060800001000010030000480000100000000028",
+      "solution81": "137652984952478631648913572396247815521389467874561293219835746483726159765194328",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 33.89,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "44b5cfe81050718d",
+      "seed": 20261632,
+      "rawWorkload": 216.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 22
+    },
+    {
+      "id": "ee9f90b5941b64b2",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000040013005070000008000520050000006097608000004020980000900400000002000006710005",
+      "solution81": "269845713315279648748361529852194376197638254634527981571986432983452167426713895",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 43.37,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "5b6d88ae61e79cd7",
+      "seed": 20261506,
+      "rawWorkload": 453.11,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 22
+    },
+    {
+      "id": "e3a0471c0e47bc04",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004305000007000040000420560401006030009000000570000000130200680008050070000109050",
+      "solution81": "614375298257968341893421567421796835389514726576832914135247689948653172762189453",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 27,
+      "tier": "extreme",
+      "score": 37.85,
+      "hardestTechnique": "aic",
+      "canonicalId": "150bf96bd0609960",
+      "seed": 20261604,
+      "rawWorkload": 589.228,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 22
+    },
+    {
+      "id": "89b597333738f4ad",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000000290000570000879000000020400100040390800000700050010000000050803400000940060",
+      "solution81": "564138297132579648879624531325486179741395826698712354416257983957863412283941765",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 81.6,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "8ea2fa20ff48f4ad",
+      "seed": 20261264,
+      "rawWorkload": 90.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 23
+    },
+    {
+      "id": "2eba0a937bdcf5cc",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "006100002024000030500000900001200000900030078000050403000000800600005300800670000",
+      "solution81": "796143582124598736583762941341287659965431278278956413452319867617825394839674125",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 50.29,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "bcb1ae492489add3",
+      "seed": 20261234,
+      "rawWorkload": 127.75,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 23
+    },
+    {
+      "id": "3854b6b0941c98dc",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000009708300000000000206095000600401059400000607000050000300204020001500004002010",
+      "solution81": "562139748398754126471286395283695471159427683647813952915378264826941537734562819",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 36.36,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "bf0e819e1b297e02",
+      "seed": 20261216,
+      "rawWorkload": 220.45,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 23
+    },
+    {
+      "id": "a36874b9f48535c2",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "040010500901008003000300000070004060003000000000032100018000002000001400005040600",
+      "solution81": "347219586951468273286357941172984365593176824864532197418695732639721458725843619",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "expert",
+      "score": 45.32,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "2820b484c43ab5f7",
+      "seed": 20261180,
+      "rawWorkload": 459.55,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 23
+    },
+    {
+      "id": "65f0b038cccbf2bb",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000201005091030200000000008000000906200500043006304000040127080030000000080400002",
+      "solution81": "368241795591738264724965138453812976219576843876394521645127389132689457987453612",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "extreme",
+      "score": 45.12,
+      "hardestTechnique": "aic",
+      "canonicalId": "897dffbfc1fdaff4",
+      "seed": 20261247,
+      "rawWorkload": 625.58,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 23
+    },
+    {
+      "id": "c2e927039112b1eb",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "500000190000050000009070800000001900130704002000200030060000207070000000095040003",
+      "solution81": "547382196682159374319476825726531948138794562954268731463915287871623459295847613",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 81.6,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "e5cdedf25172919f",
+      "seed": 20261266,
+      "rawWorkload": 90.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 24
+    },
+    {
+      "id": "95f13497ad2b8ea2",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000005370070090008006000004090040000400000009028010500069000203082000000000970000",
+      "solution81": "914865372275394168836127954697543821451286739328719546769458213582631497143972685",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "medium",
+      "score": 53.12,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "d886e65c3b8d50e8",
+      "seed": 20261413,
+      "rawWorkload": 130.15,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 24
+    },
+    {
+      "id": "ce436c30008ffc55",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "301047085007005000090100000400000100070000040209000607080000900103008000000600010",
+      "solution81": "361947285827365491594182376438756129675219843219834657786521934153498762942673518",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 43.44,
+      "hardestTechnique": "xy_wing",
+      "canonicalId": "bf99b6bf98d64ff9",
+      "seed": 20261527,
+      "rawWorkload": 233.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 24
+    },
+    {
+      "id": "685bed9b43c56506",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "057000000000000053800002710000080006060950070004003900600090040020800000000040800",
+      "solution81": "157439628296178453843562719912784536368951274574623981685397142429815367731246895",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 45.99,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "c3aaa527b3b22a36",
+      "seed": 20261553,
+      "rawWorkload": 461.76,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 24
+    },
+    {
+      "id": "70ece12d5bf16c9e",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000600420030700000100029000007005206000001000890000070056000001700090080000000705",
+      "solution81": "579613428432758169168429357347985216625371894891246573256837941713594682984162735",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 45.86,
+      "hardestTechnique": "aic",
+      "canonicalId": "4c7a1e874273b22d",
+      "seed": 20261475,
+      "rawWorkload": 629.31,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 24
+    },
+    {
+      "id": "c313abf9fa5dc78d",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000450003100000020304000600086000090000007300000048012041500000030010208000009000",
+      "solution81": "628451973157963824394872651286135497415297386973648512841526739539714268762389145",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 82.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "731af4eeb4607176",
+      "seed": 20261156,
+      "rawWorkload": 91.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 25
+    },
+    {
+      "id": "60b75235011aa13f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "005030809007100300003000005400700560000000000092000000030004001000600980700301004",
+      "solution81": "145236879827159346963847215481793562376512498592468137638924751214675983759381624",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 54.12,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "f293da4d8e447e28",
+      "seed": 20261573,
+      "rawWorkload": 131.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 25
+    },
+    {
+      "id": "608907aeca4fb93b",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000000001000009300480020700530098007240003006076000000000030400000200080000010050",
+      "solution81": "352467891167589324489321765531698247248753916976142538815936472694275183723814659",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 59.36,
+      "hardestTechnique": "w_wing",
+      "canonicalId": "da852a74275d8238",
+      "seed": 20261505,
+      "rawWorkload": 261.85,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 25
+    },
+    {
+      "id": "ffa397b1a529de8d",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "036020000200700600000080703000000001050400080000807009003500000609004000520000970",
+      "solution81": "736125894298743615145689723387952461952461387461837259873596142619274538524318976",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 47.69,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "e42cf725480965a5",
+      "seed": 20261504,
+      "rawWorkload": 467.368,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 25
+    },
+    {
+      "id": "cd0b9d7bcbd56ab2",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "106200000000300009020070300000004600000087500405090000600400701700000002002060005",
+      "solution81": "136249857587316249924875316819524673263187594475693128698452731751938462342761985",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 51.14,
+      "hardestTechnique": "aic",
+      "canonicalId": "b0747d7776b78886",
+      "seed": 20261182,
+      "rawWorkload": 655.678,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 25
+    },
+    {
+      "id": "b6db4e0b40764a25",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "500600800000009304001000002200000000180500260003007005004050030005000700000104000",
+      "solution81": "549632817762819354831475692256981473187543269493267185624758931915326748378194526",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 84.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "e1266ecae8e750c4",
+      "seed": 20261229,
+      "rawWorkload": 92.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 26
+    },
+    {
+      "id": "750fe10c68e18138",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "060000400000005900807000026603007000000580000000000001020000540085204090070000000",
+      "solution81": "961872435234615987857943126643127859712589364598436271326791548185264793479358612",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "medium",
+      "score": 56.47,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "657341ca2eb1ac79",
+      "seed": 20261219,
+      "rawWorkload": 133.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 26
+    },
+    {
+      "id": "0ade345550ad209f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000358004000000007005000091020100000000006000000040059800010900010500063040800005",
+      "solution81": "791358624432961587685472391329185476574296138168743259853617942917524863246839715",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 63.44,
+      "hardestTechnique": "xyz_wing",
+      "canonicalId": "ddfa9fe4993fb622",
+      "seed": 20261451,
+      "rawWorkload": 269.2,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 26
+    },
+    {
+      "id": "7526812591cdb5c0",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "409310000000020000000500008010805002000060040000000003008090010903000026002400087",
+      "solution81": "489317265351628479627549138714835692835962741296174853578296314943781526162453987",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "expert",
+      "score": 50.07,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "20e8716df470f38a",
+      "seed": 20261755,
+      "rawWorkload": 475.225,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 26
+    },
+    {
+      "id": "fc29ed27ca6512c9",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "908000000020061000013904000000052047030000001150007800700010008000048000000209000",
+      "solution81": "978523614524761983613984752896152347437896521152437896749615238265348179381279465",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "extreme",
+      "score": 54.36,
+      "hardestTechnique": "aic",
+      "canonicalId": "b4dd1e23c8c7f9dd",
+      "seed": 20261382,
+      "rawWorkload": 671.777,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 26
+    },
+    {
+      "id": "44a91e2aa0309108",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000300210800001070200000000000023046008700000050600090000900360010000000090076500",
+      "solution81": "947365218865291473231487659179523846628749135453618792784952361516834927392176584",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 85.6,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "d14f190f3b631122",
+      "seed": 20261140,
+      "rawWorkload": 92.8,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 27
+    },
+    {
+      "id": "110daf69924fa047",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "004000000000034600308000009015700060000000400000609002007000300000010750890000000",
+      "solution81": "564897231921534687378261549215748963689123475743659812157482396432916758896375124",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 22,
+      "tier": "medium",
+      "score": 59.18,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "a03de67649cd5c51",
+      "seed": 20261118,
+      "rawWorkload": 135.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 27
+    },
+    {
+      "id": "508dfc83f2bc5ca2",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000008002500000090096000000050004008100087000204500000070000040000703601800600023",
+      "solution81": "731968452528471396496325817357194268169287534284536179673812945942753681815649723",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 64.92,
+      "hardestTechnique": "w_wing",
+      "canonicalId": "c6b687508c1b2425",
+      "seed": 20261339,
+      "rawWorkload": 271.85,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 27
+    },
+    {
+      "id": "a76c71f88a8deca1",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "005000080400000000327900005000300200000001097100040600006800002800006040000790000",
+      "solution81": "695432781481675923327918465758369214264581397139247658946853172873126549512794836",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 50.7,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "debeacf6073cede0",
+      "seed": 20261107,
+      "rawWorkload": 477.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 27
+    },
+    {
+      "id": "2a2feb0daa1471ba",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "600400200085000000290000005070098004001000900000307020050903000000000700060080102",
+      "solution81": "613475289785269431294831675572698314831542967946317528157923846428156793369784152",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 64.11,
+      "hardestTechnique": "aic",
+      "canonicalId": "acb360a8936633fb",
+      "seed": 20261423,
+      "rawWorkload": 720.528,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 27
+    },
+    {
+      "id": "7bfba6dbb2da4ad7",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "050600807900040060000008000000104708107000000060000095000020000509070400604003000",
+      "solution81": "253691847918745362746238951395164728187952634462387195831429576529876413674513289",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "easy",
+      "score": 86.0,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "345b266377d0bab9",
+      "seed": 20261241,
+      "rawWorkload": 93.0,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 28
+    },
+    {
+      "id": "e3e3c51027e88536",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "003060008508000017020700000080002006000000490004600000000015000070340280010000003",
+      "solution81": "743561928598234617621798354389452176267183495154679832432815769975346281816927543",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "medium",
+      "score": 60.35,
+      "hardestTechnique": "naked_pair",
+      "canonicalId": "19e316dc1797d684",
+      "seed": 20261244,
+      "rawWorkload": 136.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 28
+    },
+    {
+      "id": "919e5f214b6b5a4f",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000700002000060895000000300000090001080203000090408000830004000002000100961000070",
+      "solution81": "358749612274361895619582347423697581785213469196458723837124956542976138961835274",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "hard",
+      "score": 74.75,
+      "hardestTechnique": "xyz_wing",
+      "canonicalId": "ff4f8bec54da2e6b",
+      "seed": 20261619,
+      "rawWorkload": 289.558,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 28
+    },
+    {
+      "id": "2002b2aaa79d0589",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "030100950000005008004000200000000000500076001680059007200900000008720500340000080",
+      "solution81": "736182954912345678854697213497213865523876491681459327275938146168724539349561782",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "expert",
+      "score": 55.1,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "9f22f1a633af3fb6",
+      "seed": 20261724,
+      "rawWorkload": 491.84,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 28
+    },
+    {
+      "id": "8b0c5f3eb6069750",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "201000087040070100000100020400060070059000000002809000090520000000003060005000042",
+      "solution81": "231956487548372196967148325483265971659417238712839654896524713124783569375691842",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 70.3,
+      "hardestTechnique": "aic",
+      "canonicalId": "47688e91e340cfdd",
+      "seed": 20261497,
+      "rawWorkload": 751.4875,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 28
+    },
+    {
+      "id": "58421865fc3ca384",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "005000400800206000100000002008060000001000509070408100000070008020040000000000023",
+      "solution81": "235789461894216357167534892358961274641327589972458136513672948729843615486195723",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 22,
+      "tier": "easy",
+      "score": 87.2,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "027a049d8aa8d491",
+      "seed": 20261325,
+      "rawWorkload": 93.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 29
+    },
+    {
+      "id": "bc1dbc78b0cc0579",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "008200500200600090300000008400000610030000002000090000600000900000010030104702000",
+      "solution81": "718249563245683197369175248457328619931567482826491375673854921582916734194732856",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 22,
+      "tier": "medium",
+      "score": 68.59,
+      "hardestTechnique": "hidden_pair",
+      "canonicalId": "c4451c83ed9c8dba",
+      "seed": 20261392,
+      "rawWorkload": 143.3,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 29
+    },
+    {
+      "id": "57d77a82678a012d",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "800000001196000300000000820060001000000046005720908000007409000200000010030207090",
+      "solution81": "852394761196872354374165829468521973913746285725938146587419632249683517631257498",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 26,
+      "tier": "hard",
+      "score": 84.36,
+      "hardestTechnique": "w_wing",
+      "canonicalId": "f776f88848924aef",
+      "seed": 20261161,
+      "rawWorkload": 306.85,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 29
+    },
+    {
+      "id": "706360901fe446e3",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "300002060000000400081070030005300000000040200690700005800000629200060007500000000",
+      "solution81": "357412968962538471481679532125386794738945216694721385873154629249863157516297843",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 57.99,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "bdbc6dd8207243c3",
+      "seed": 20262060,
+      "rawWorkload": 501.37,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 29
+    },
+    {
+      "id": "b813eb40094b955b",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "005000300600009020820000000000100070000040106000600205090000001400810007100706000",
+      "solution81": "745268319631459728829371654968125473572943186314687295297534861456812937183796542",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "extreme",
+      "score": 80.86,
+      "hardestTechnique": "als_xz",
+      "canonicalId": "43fca14899fa7f0d",
+      "seed": 20261596,
+      "rawWorkload": 804.32,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 29
+    },
+    {
+      "id": "b9c6217205790717",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "007000300200000100604070000700830060000007500906500400300089000000000000090650030",
+      "solution81": "817295346259346187634178259725834961143967528986512473372489615561723894498651732",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "easy",
+      "score": 91.2,
+      "hardestTechnique": "hidden_single",
+      "canonicalId": "8a023520ccb8d4cd",
+      "seed": 20261121,
+      "rawWorkload": 95.6,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 30
+    },
+    {
+      "id": "73c1e6c12bac8779",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "000003200801000003005000080000060009042107600000000000006000900090000410004950060",
+      "solution81": "769583241821674593435219786187465329942137658653892174216748935598326417374951862",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 23,
+      "tier": "medium",
+      "score": 80.16,
+      "hardestTechnique": "hidden_triple",
+      "canonicalId": "84cb5a92b7ae93f3",
+      "seed": 20261415,
+      "rawWorkload": 153.14,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 30
+    },
+    {
+      "id": "d29cd79f17891fa8",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "208050000000701008070006040300100000000008409807002050060000700000000001001307004",
+      "solution81": "248953617536741928179286345354179286612538479897462153463815792725694831981327564",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "hard",
+      "score": 96.31,
+      "hardestTechnique": "w_wing",
+      "canonicalId": "d900113f3a230343",
+      "seed": 20261226,
+      "rawWorkload": 328.35,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 30
+    },
+    {
+      "id": "0166cf107148aa87",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "005010600000608200080000001006000003020470000001009070009004000103000004500001700",
+      "solution81": "235917648914658237687243951796185423328476195451329876879564312163792584542831769",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 24,
+      "tier": "expert",
+      "score": 96.78,
+      "hardestTechnique": "xy_chain",
+      "canonicalId": "89cb2f77594859c4",
+      "seed": 20261796,
+      "rawWorkload": 629.36,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 30
+    },
+    {
+      "id": "82c0f56457fb5829",
+      "size": 9,
+      "boxRows": 3,
+      "boxCols": 3,
+      "givens81": "605003000000082507000070010800000070000090600090804000540010700000200100081000003",
+      "solution81": "675143892419682537328579416854361279132795684796824351543916728967238145281457963",
+      "constraints": {
+        "classicUnique": true,
+        "antiKing": true
+      },
+      "givenCount": 25,
+      "tier": "extreme",
+      "score": 100.0,
+      "hardestTechnique": "aic",
+      "canonicalId": "d594f0b1e935a3ff",
+      "seed": 20261175,
+      "rawWorkload": 909.213,
+      "validation": {
+        "fast": {
+          "verifier": "sudoku-fast",
+          "verifierVersion": "sudoku-fast-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "naive": {
+          "verifier": "sudoku-naive",
+          "verifierVersion": "sudoku-naive-1",
+          "rules": "classic",
+          "solutionsFound": 1,
+          "unique": true
+        },
+        "solutionClassicValid": true,
+        "solutionAntiKing": true,
+        "solutionMatchesGivens": true,
+        "accepted": true
+      },
+      "dayIndex": 30
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173c39">
+<title>StinkDoku — Delete your data</title>
+<style>
+  @font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(/fonts/nunito-latin-wght.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+  :root{--forest:#183e35;--ink:#183e35;--muted:#566f66;--card:#fffdf5;--line:#dbe4d5;font-family:"Nunito",ui-rounded,"SF Pro Rounded","Avenir Next",system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box}
+  html{height:100%;overflow:hidden}
+  body{margin:0;min-height:100vh;height:100dvh;overflow-y:auto;color:var(--ink);background:radial-gradient(circle at 13% 12%,#e8f8dc 0 14%,transparent 36%),radial-gradient(circle at 80% 8%,#badfcb 0 16%,transparent 42%),linear-gradient(165deg,#d7eedd,#e4f0df 48%,#c8e7d9);padding:calc(22px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(48px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+  .wrap{max-width:640px;margin:0 auto}
+  .card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 14px 38px rgba(16,56,45,.16)}
+  h1{font-size:26px;margin:0 0 6px;color:var(--forest)}
+  h2{font-size:17px;margin:22px 0 6px;color:var(--forest)}
+  p,li{line-height:1.55;font-size:15px}
+  .lead{color:var(--muted);font-size:14px;margin:0 0 4px}
+  a{color:#1f6559}
+  .back{display:inline-block;margin:18px 0 0;background:var(--forest);color:#fff;text-decoration:none;font-weight:900;padding:13px 18px;border-radius:17px}
+  .note{background:#fbfff0;border:1.5px solid #c7ddc9;border-radius:17px;padding:13px;margin:16px 0 0;font-size:13px;color:var(--muted)}
+  code{background:#eef6e6;border-radius:6px;padding:1px 5px;font-size:13px}
+  .credit{font-size:14px;margin:16px 0 0}
+  .credit a{color:var(--forest);font-weight:800;text-decoration:underline;text-underline-offset:2px}
+  /* Dark, when the device is dark (the same colours as the game's dark theme). */
+  @media (prefers-color-scheme: dark){
+    :root{--forest:#e9f1df;--ink:#e9f1df;--muted:#bacab7;--card:#20342b;--line:#3d5546;color-scheme:dark}
+    body{background:#14251f}
+    .card{box-shadow:none}
+    a{color:#b1d79d}
+    .back{background:#eac073;color:#263a2c}
+    .note{background:#293e33;border-color:#4d6755;color:#bacab7}
+    code{background:#2b4133}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🐉 StinkDoku — Delete your data</h1>
+    <p class="lead">StinkDoku, by brewdad labs. Free to play, with no in-app purchases. No ads, no tracking.</p>
+
+    <h2>How to delete your data</h2>
+    <ol>
+      <li>Open StinkDoku (the iPhone app, the Android app or <a href="https://play.stinkdoku.com">play.stinkdoku.com</a>).</li>
+      <li>Open <strong>Settings</strong>.</li>
+      <li>Tap <strong>Delete my data</strong> and confirm. It can’t be undone.</li>
+    </ol>
+    <p>Can’t open the game, or no longer have the device? Email <a href="mailto:support@brewdadlabs.com?subject=Delete%20my%20StinkDoku%20data">support@brewdadlabs.com</a> with the subject <em>Delete my StinkDoku data</em>. Include your <strong>friend code</strong> (shown on the Friends screen) so we can find your dragon, since StinkDoku has no account or email to look you up by, and say which device you used. We will delete it within 30 days.</p>
+
+    <h2>What is deleted</h2>
+    <ul>
+      <li>Your player record and every device linked to it on our server.</li>
+      <li>Your dragon nickname, race and Daily results, friends, link codes and synced campaign progress.</li>
+      <li>On the device you use: progress, stats, settings, any saves of the earlier daily number puzzle and the cached scene pictures. The installed game stays, so you can keep playing offline.</li>
+      <li>If you gave your email to join the Android testers list, it is deleted when you ask by email.</li>
+    </ul>
+
+    <h2>What is kept, and for how long</h2>
+    <ul>
+      <li>A head-to-head match stays so your opponent still has a result. You are marked deleted in it, and your nickname is no longer shown.</li>
+      <li>Scores you posted to Apple’s Game Center are held by Apple. Manage them in Apple’s Game Center settings.</li>
+      <li>Other devices you linked keep what is already stored on them, but their shared online identity is gone.</li>
+      <li>On Android, the copy of your progress in your Google account’s backup stays until Android’s next backup of the phone. Reinstalling before then can bring the old progress back.</li>
+      <li>Our host, Cloudflare, may keep routine server logs that we do not control. Apart from the head-to-head matches above, with you marked deleted, the game database keeps nothing about you after deletion.</li>
+    </ul>
+
+    <p>Nothing here needs an account: StinkDoku has no accounts, email sign-up or passwords. See the <a href="./privacy">privacy policy</a> for what StinkDoku saves.</p>
+
+    <p class="credit">Made by BREWDad Labs.</p>
+
+    <div class="note">Published by brewdad labs. Last updated 2026-11-28.</div>
+
+    <a class="back" href="./index.html">&larr; Back to the dragons</a>
+  </div>
+</div>
+</body>
+</html>
