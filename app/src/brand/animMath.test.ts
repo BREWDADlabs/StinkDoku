@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as old from '../../../test/legacy/js/anim.js';
-import { WIN_SLOT, frameAt, frameCount, framePos, landFrame, pickWinSpots, slotKey, stepOfFrame, winPlacement, winTimeline, type AnimData } from './animMath';
+import { WIN_SLOT, frameAt, frameCount, framePos, landFrame, pickWinSpots, restFrame, slotKey, stepOfFrame, winPlacement, winTimeline, type AnimData } from './animMath';
 
 const anim = JSON.parse(readFileSync(resolve(process.cwd(), 'app/static/art/anim/anim.json'), 'utf8')) as AnimData;
 const loop = { seq: [[0, 500], [1, 180], [2, 420]] as [number, number][], loop: true, ms: 1100 };
@@ -126,8 +126,26 @@ describe('the approved board clips (each with its own frame count and speed)', (
   it('every other dragon and every other clip is exactly as before', async () => {
     const { createHash } = await import('node:crypto');
     const rest = structuredClone(anim);
-    for (const k of ['01', '02', '04', '05']) for (const n of ['placed', 'sit-down', 'stink-puff', 'stink-puff-cloud']) delete rest.slots[k]?.clips[n];
-    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('1c37181ba95cbbcb0b8c5d1757fd8d46a0f0cc6ce5e131fd64ac5f3036260517');
+    for (const k of ['01', '02', '04', '05']) for (const n of ['placed', 'sit-down', 'stink-puff', 'stink-puff-cloud', 'idle', 'sleep']) delete rest.slots[k]?.clips[n];
+    // Blink and fly-in keep their clip data (their sheets are new art: artFiles.test.ts), so they stay inside this fingerprint.
+    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('69291b9760ebd3eb5bf86053d5d9f1f440d9f36014148432ddeb7ba33c8899e9');
+  });
+});
+
+describe('the paws-down idle and sleep: the one frame a resting dragon shows', () => {
+  // At rest a dragon is one frame that CSS breathes (animMath.restFrame), so dragons 01, 02, 04 and 05 ship the first frame
+  // of their approved 32-frame idle and sleep sets; the 32 frames are kept in the art repository, not shipped.
+  it('dragons 01, 02, 04 and 05 have a one-frame idle and sleep, the others keep their four', () => {
+    for (const [k, s] of Object.entries(anim.slots).filter(([k]) => Number(k) <= 10)) {
+      const paws = ['01', '02', '04', '05'].includes(k);
+      for (const name of ['idle', 'sleep']) {
+        const c = s.clips[name];
+        expect([c?.frames, c?.cell], `${k} ${name}`).toEqual([paws ? 1 : 4, 192]);
+        if (paws) expect([c?.cols, c?.rows, c?.seq, c?.loop, c?.anchor], `${k} ${name}`).toEqual([1, 1, [[0, 83]], true, [96, 186]]);
+        expect(restFrame(name, c as NonNullable<typeof c>), `${k} ${name}`).toBe(0);
+      }
+      expect([s.clips.blink?.frames, s.clips['fly-in']?.frames], k).toEqual([4, 17]);
+    }
   });
 });
 
