@@ -1,0 +1,32 @@
+StinkDoku is a logic puzzle full of stinky dragons, and it has no ads. None.
+
+WHY IT EXISTS
+I made this game for my wife. She was playing a puzzle game to unwind at the end of the day, and it kept throwing ads at her until the thing meant to relax her was stressing her out. She said, "If this game didn't have ads, I would never stop playing." So I made her one without them.
+
+That is the whole idea. People shouldn't be monetized. StinkDoku is just a game: no ads, no tracking, nothing for sale, and it never asks who you are. You open it, you play, you put it down when you want to.
+
+HOW IT PLAYS
+Every row, every column and every colored area gets exactly one dragon. Dragons can't touch, not even at the corners. Double-tap to place a dragon, tap once to scratch out a square that can't work. Put one where it can't go and it lets you know. Easy to learn, and the later boards will make you think.
+
+WHAT'S INSIDE
+- 3,250 levels, from gentle warm-ups to boards that will make you sweat
+- A new Daily puzzle every day
+- Race your friends on the same puzzle and see who finishes first
+- Hints that explain why, not just where: the dragon walks you through the chain of squares that proves the answer
+- Nine dragons, each with their own personality, moves and reactions
+- A picture to unlock for every win, collected in your Scrapbook
+- Dragon School: short lessons that teach the solving tricks
+- Undo, scratch-outs, a mistake count and a clean board that stays put
+- Dark mode, larger text and sound and haptics settings
+- Works offline
+
+WHAT YOU WON'T FIND
+- Ads
+- Anything for sale
+- Accounts you have to make
+- Tracking, analytics or selling your data
+- Chat with strangers
+
+Rated for everyone. Made by one dad at brewdad labs.
+
+Questions or ideas: support@brewdadlabs.com

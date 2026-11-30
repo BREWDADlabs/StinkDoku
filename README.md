@@ -17,6 +17,19 @@ diagonally. Every board has exactly one solution and can be solved by logic alon
 - A picture reveal after a solo win
 - Plays offline once installed; online features are optional
 
+## Install on Android
+
+There are two ways to get StinkDoku on Android. Both are the same game, and both are updated together.
+
+- **Google Play:** [StinkDoku on Google Play](https://play.google.com/store/apps/details?id=com.brewdadlabs.stinkdoku).
+- **GitHub:** download the APK from the [latest release](https://github.com/BREWDADlabs/StinkDoku/releases/latest) and open it on your phone. The first time, Android asks you to allow installs from your browser or file manager.
+
+[Obtainium](https://github.com/ImranR98/Obtainium) and other apps that read GitHub releases can keep the APK up to date for you.
+Add this repository to one of them and it will tell you when a new release is out.
+
+The APK on GitHub and the Google Play version are signed with different keys, so you cannot switch between them without
+uninstalling first.
+
 ## Why it exists
 
 StinkDoku was made after ads ruined a favorite puzzle game. People shouldn't be monetized. So the game has rules it

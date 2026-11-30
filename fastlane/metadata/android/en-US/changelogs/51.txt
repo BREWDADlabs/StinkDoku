@@ -1,0 +1,5 @@
+Dragon names are assigned: nobody types a name any more.
+Adding a friend sends a request they can accept or decline.
+Large Text keeps the hint and every button on the screen.
+Restart keeps your puffs, hints and time.
+New paws-down art for four of the nine dragons.
