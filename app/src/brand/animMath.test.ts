@@ -61,9 +61,9 @@ const adults = slots.filter(([k]) => Number(k) <= 10); // slots 11 and up are th
     for (const [, s] of adults) for (const c of ['idle', 'placed', 'sleep', 'stink-puff', 'stink-puff-cloud']) expect(s.clips[c], c).toBeTruthy();
     expect(anim.slots['03']?.clips['kick-impact-fx']?.frames).toBe(8);
     for (const [k, s] of adults) {
-      // The win set: cheer 10, sit-down 8, fly-in 17 (dragon 01 has its new cheer 13; 01, 02, 04 and 05 their sit-down 12); the fly-in's first
+      // The win set: cheer 10, sit-down 8, fly-in 17 (the paws-down cheers: 01, 02, 04 and 07 have 13, 05 has 12; 01, 02, 04 and 05 their sit-down 12); the fly-in's first
       // landing frame (f13) is the impact
-      const cheer = k === '01' ? 13 : 10;
+      const cheer = CHEERS[k] ?? 10;
       const sitDown = ['01', '02', '04', '05'].includes(k) ? 12 : 8;
       expect([s.clips.cheer?.frames, s.clips['sit-down']?.frames, s.clips['fly-in']?.frames], k).toEqual([cheer, sitDown, 17]);
       expect(s.clips['fly-in']?.impactFrame, k).toBe(12);
@@ -128,21 +128,31 @@ describe('the approved board clips (each with its own frame count and speed)', (
     const rest = structuredClone(anim);
     for (const k of ['01', '02', '04', '05']) for (const n of ['placed', 'sit-down', 'stink-puff', 'stink-puff-cloud', 'idle', 'sleep']) delete rest.slots[k]?.clips[n];
     for (const [name, slots] of Object.entries(LIBRARY_MOVES)) for (const k of slots) delete rest.slots[k]?.clips[name];
+    for (const k of Object.keys(CHEERS)) delete rest.slots[k]?.clips.cheer;
+    delete rest.slots['09']?.clips['stink-puff'];
     // Blink and fly-in keep their clip data (their sheets are new art: artFiles.test.ts), so they stay inside this fingerprint.
-    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('6506515e13ce322000840b737e472af15b2581d5e1b297721774e1cd719d43c3');
+    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('1073d61f225281789a1aae919a0bc57ff864fc7a4bf4eaf0fd06cffd80d0eddf');
   });
 });
 
-// The library moves of the first two batches: the dragons that got (or changed) each one. Dragon 07's wave is not in
-// them yet, and neither is dance.
-const LIBRARY_MOVES: Record<string, string[]> = { wave: ['01', '05', '06'], sad: ['02', '06', '07', '08', '09'], surprised: ['03', '06', '07', '08', '09'], bow: ['03', '06'] };
+// The library moves (batches 1 to 5): the dragons that got (or changed) each one. Dragon 03's older wave (6 frames) and sad
+// (4 frames) are not among them, and neither is dance. Frame counts are 12 except where noted.
+const LIBRARY_MOVES: Record<string, string[]> = {
+  wave: ['01', '02', '04', '05', '06', '07', '08', '09'],
+  sad: ['01', '02', '04', '05', '06', '07', '08', '09'],
+  surprised: ['01', '02', '03', '04', '05', '06', '07', '08', '09'],
+  bow: ['01', '02', '03', '04', '06', '07', '08', '09'],
+};
+const OTHER_FRAMES: Record<string, number> = { '06 bow': 14, '07 bow': 14, '07 wave': 13 };
+// The cheers of the paws-down set: 13 frames (dragon 05: 12) at 14 a second, two passes in one loop, in the 256 cell.
+const CHEERS: Record<string, number> = { '01': 13, '02': 13, '04': 13, '05': 12, '07': 13 };
 
-describe('the library moves of the first batch, each with its own frame count and speed', () => {
-  it('wave, sad, surprised and bow are 12 frames at 12 a second, played once; dragon 06 bows in 14', () => {
+describe('the library moves, each with its own frame count and speed', () => {
+  it('wave, sad, surprised and bow are 12 frames at 12 a second, played once (dragon 07 waves in 13; 06 and 07 bow in 14)', () => {
     for (const [name, slots] of Object.entries(LIBRARY_MOVES)) {
       for (const k of slots) {
         const c = anim.slots[k]?.clips[name];
-        const frames = k === '06' && name === 'bow' ? 14 : 12;
+        const frames = OTHER_FRAMES[`${k} ${name}`] ?? 12;
         expect([c?.frames, c?.cell, c?.loop, c?.anchor, new Set(c?.seq.map((s) => s[1])), c?.seq.length], `${k} ${name}`).toEqual([frames, 192, false, [96, 186], new Set([83]), frames]);
         expect(new Set(c?.seq.map((s) => s[0])).size, `${k} ${name}`).toBe(frames); // every frame is shown, once
         expect(c?.ms, `${k} ${name}`).toBe(frames * 83);
@@ -151,10 +161,27 @@ describe('the library moves of the first batch, each with its own frame count an
   });
   it('the dragons that have each move are the ones the game picks from (Performer, the wrong-move bubble)', () => {
     const have = (name: string) => slotsWith(anim, name).map((s) => slotKey(s));
-    expect(have('wave')).toEqual(['01', '03', '05', '06']);
-    expect(have('sad')).toEqual(['02', '03', '06', '07', '08', '09']);
-    expect(have('surprised')).toEqual(['03', '06', '07', '08', '09']);
-    expect(have('bow')).toEqual(['03', '06']);
+    const all = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+    expect(have('wave')).toEqual(all);
+    expect(have('sad')).toEqual(all);
+    expect(have('surprised')).toEqual(all);
+    expect(have('bow')).toEqual(all.filter((k) => k !== '05')); // 05 has no bow yet
+  });
+  it('the cheers are 13 frames (dragon 05: 12) at 14 a second, two passes in one loop, in the 256 cell', () => {
+    for (const [k, frames] of Object.entries(CHEERS)) {
+      const c = anim.slots[k]?.clips.cheer;
+      expect([c?.frames, c?.cell, c?.loop, c?.anchor, c?.seq.length, c?.ms], k).toEqual([frames, 256, true, [128, 248], frames * 2, frames * 2 * 71]);
+      expect(new Set(c?.seq.map((s) => s[1])), k).toEqual(new Set([71]));
+      expect(c?.seq.map((s) => s[0]), k).toEqual([...Array(frames).keys(), ...Array(frames).keys()]); // the second pass starts over at frame 1
+    }
+    // The other dragons keep the 10-frame cheer, so the win ceremony takes its length from each dragon's own clip.
+    for (const k of ['03', '06', '08', '09']) expect([anim.slots[k]?.clips.cheer?.frames, anim.slots[k]?.clips.cheer?.ms], k).toEqual([10, 1400]);
+  });
+  it("dragon 09's puff is 16 frames at 12 a second, and its cloud is unchanged", () => {
+    const puff = anim.slots['09']?.clips['stink-puff'];
+    const cloud = anim.slots['09']?.clips['stink-puff-cloud'];
+    expect([puff?.frames, puff?.ms, puff?.cell], 'puff').toEqual([16, 16 * 83, 192]);
+    expect([cloud?.frames, cloud?.startMs, cloud?.ms], 'cloud').toEqual([10, undefined, 930]);
   });
   it("dragon 05's puff is 14 frames at 12 a second, and its cloud, unchanged, still starts with the puff", () => {
     const puff = anim.slots['05']?.clips['stink-puff'];

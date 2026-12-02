@@ -47,14 +47,38 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-09-apricot-lime_surprised.webp': '2d4404f795cbd26d192a4cd7e67c802d1598d5d96ca3dcd38cafc7660d195e73',
   'anim/dragon-02-lime-purple_sad.webp': '1e383835466785633b99f7977199d51accc1d15020697b7539f5e061507a406e',
   'anim/dragon-08-mint-gold_surprised.webp': 'f9f4266c243dab7f5722f8e9252db71e703f7c278ae30076a9847ceb97369cda',
+  'anim/dragon-01-peach-blue_bow.webp': 'd1e8810632439012ff180278108df94f33d9215c43b57571aa0a7f178c16f577',
+  'anim/dragon-01-peach-blue_cheer.webp': '50e282aa159bd22be59356e2106e2e00c611aea90a9d3d733a78786de4576bc4',
+  'anim/dragon-01-peach-blue_sad.webp': '7f33f281e10cd9fe8506fe61339743f82c266dcbcf33080d70d40469f0aa51c2',
+  'anim/dragon-01-peach-blue_surprised.webp': '8dd5a4d78b59ead094bab408b7c9083c6554e11e3a7d3d1e5615a82a18bb9a90',
+  'anim/dragon-02-lime-purple_bow.webp': 'e0cde8a6da11b82a6e1f999943529e7efa8dbbbf2e5931a660a288d8cf9b08c7',
+  'anim/dragon-02-lime-purple_cheer.webp': '6d35a1ecdadfb93e460b1187f3d9893da4581fff9874055cbc6bd23eb195eaa8',
+  'anim/dragon-02-lime-purple_surprised.webp': '3af858598c613167aaea073b3f637722b15e98b746b140ca66bc682529817e64',
+  'anim/dragon-02-lime-purple_wave.webp': 'f5409788c5de55b2d436df04503e8a98ed44b1625eadf9a616f2be54278e0771',
+  'anim/dragon-04-aqua-red-orange_bow.webp': '8fcbbdc88ebd1c99dead09c3e88991514b7e9035d70477046195c7f08826d71f',
+  'anim/dragon-04-aqua-red-orange_cheer.webp': 'f02f5f03bf6ae0be5c26ef5923de293eb0eb08655a2c7ff8b4233e935dc3cb9f',
+  'anim/dragon-04-aqua-red-orange_sad.webp': 'e08091e4829c8a247aa773fb8b79da068c4fb3fc2c9abd08c2e32f9fd47e5c27',
+  'anim/dragon-04-aqua-red-orange_surprised.webp': '6a54f3158849ad4d91a8d106fcf87beb49f598fb0096a266d149965bf3133694',
+  'anim/dragon-04-aqua-red-orange_wave.webp': '2d3be4d055dba3858d84d7e7df0cce32bb6e43eaccf0a226e7625ff83e74c945',
+  'anim/dragon-05-rose-cyan_cheer.webp': '3ac17055d07bc49ea23fd35735a2940fe06628d8e7e9cc2dd6903de349a792a9',
+  'anim/dragon-05-rose-cyan_sad.webp': '05005b929ac7abce68b4a890b7ccb68810fe5fc05225f39ae16bf53395c02f40',
+  'anim/dragon-05-rose-cyan_surprised.webp': 'a77a7072600c1f5cbbf10937d49177c062bf91b8d885404b0f8bfedd7e06dac9',
+  'anim/dragon-07-butter-periwinkle_bow.webp': 'ce679e778e65bc8ce1f08dd2c8f8400f9b5c8b91b8deed455ca1eb92dac8354b',
+  'anim/dragon-07-butter-periwinkle_cheer.webp': '19b0421267bcd451e59f2b69cc73c08b5307428ad11be010f42d6cc26609e4b4',
+  'anim/dragon-07-butter-periwinkle_wave.webp': 'f6ec40350fbd02d0604d40a8bf4e11e5ebda5b68d0fbd84956b3421df2932b39',
+  'anim/dragon-08-mint-gold_bow.webp': '66418f450716ff22e02e055c3042117a3966e774e8a260409e262d7b5651ba5b',
+  'anim/dragon-08-mint-gold_wave.webp': '9ad51fde0dd34d5cba0a56654ade02a6705814efed7b8f75c71609033d634d88',
+  'anim/dragon-09-apricot-lime_bow.webp': 'c97c5603a9f7a71c6477764a324951e338d1b557ecb2dc77570b7da3271fdcbf',
+  'anim/dragon-09-apricot-lime_stink-puff.webp': '5e082b077b43bb14be05f6540bd40df159a4a38a76a03e1b24ed35c3d63777c5',
+  'anim/dragon-09-apricot-lime_wave.webp': '500a8ddbba1afa18113f7882ba3aac91b098fe0081b950cf7ea284fd0a682242',
 };
-const REST_FILES = 109;
-const REST_DIGEST = '8f74d42f4b55e151d3fbed9008eab48203a9de0612d7519b5d61106abe33dc7f';
+const REST_FILES = 103;
+const REST_DIGEST = '0ede765ec4d9e1c361b05c7120596dfe3a771c37795d788297a782109056865f';
 
 const listing = (): string[] => ['anim', 'dragons'].flatMap((dir) => readdirSync(resolve(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${dir}/${resolve(e.parentPath, e.name).slice(resolve(ROOT, dir).length + 1)}`)).sort();
 
 describe('the dragon pictures', () => {
-  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves (two batches) are the approved files, to the byte', () => {
+  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves, cheers and puffs (all batches so far) are the approved files, to the byte', () => {
     for (const [file, hash] of Object.entries(CHANGED)) expect(sha(file), file).toBe(hash);
   });
   it('every other picture of every dragon is exactly as before', () => {
