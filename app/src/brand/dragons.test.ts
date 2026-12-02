@@ -82,8 +82,8 @@ describe('which dragon a colored area shows', () => {
     // every dragon has the board clips and the win set; some have library moves too (green keeps the shared kick effect)
     const core = ['blink', 'cheer', 'fly-in', 'idle', 'placed', 'sit-down', 'sleep', 'stink-puff', 'stink-puff-cloud'];
     expect([...availableClips(anim, 0)].sort()).toEqual([...core, 'wave'].sort()); // art slot 01: its first library move
-    expect([...availableClips(anim, 1)].sort()).toEqual(core); // 02 has none yet
-    expect([...availableClips(anim, 7)].sort()).toEqual([...core, 'sad'].sort()); // art slot 08, the pocket dragon
+    expect([...availableClips(anim, 1)].sort()).toEqual([...core, 'sad'].sort()); // 02: its sad
+    expect([...availableClips(anim, 7)].sort()).toEqual([...core, 'sad', 'surprised'].sort()); // art slot 08, the pocket dragon
     expect(availableClips(anim, 9)).toEqual(availableClips(anim, 0)); // wraps
     expect(slotKey(2)).toBe('03');
   });

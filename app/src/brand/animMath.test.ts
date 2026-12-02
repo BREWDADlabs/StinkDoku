@@ -133,9 +133,9 @@ describe('the approved board clips (each with its own frame count and speed)', (
   });
 });
 
-// The library moves of the first batch: the dragons that got (or changed) each one. Dragon 07's wave and dragon 08's
-// surprised are not in this batch, and dance is not either.
-const LIBRARY_MOVES: Record<string, string[]> = { wave: ['01', '05', '06'], sad: ['06', '07', '08', '09'], surprised: ['03', '06', '07', '09'], bow: ['03', '06'] };
+// The library moves of the first two batches: the dragons that got (or changed) each one. Dragon 07's wave is not in
+// them yet, and neither is dance.
+const LIBRARY_MOVES: Record<string, string[]> = { wave: ['01', '05', '06'], sad: ['02', '06', '07', '08', '09'], surprised: ['03', '06', '07', '08', '09'], bow: ['03', '06'] };
 
 describe('the library moves of the first batch, each with its own frame count and speed', () => {
   it('wave, sad, surprised and bow are 12 frames at 12 a second, played once; dragon 06 bows in 14', () => {
@@ -152,8 +152,8 @@ describe('the library moves of the first batch, each with its own frame count an
   it('the dragons that have each move are the ones the game picks from (Performer, the wrong-move bubble)', () => {
     const have = (name: string) => slotsWith(anim, name).map((s) => slotKey(s));
     expect(have('wave')).toEqual(['01', '03', '05', '06']);
-    expect(have('sad')).toEqual(['03', '06', '07', '08', '09']);
-    expect(have('surprised')).toEqual(['03', '06', '07', '09']);
+    expect(have('sad')).toEqual(['02', '03', '06', '07', '08', '09']);
+    expect(have('surprised')).toEqual(['03', '06', '07', '08', '09']);
     expect(have('bow')).toEqual(['03', '06']);
   });
   it("dragon 05's puff is 14 frames at 12 a second, and its cloud, unchanged, still starts with the puff", () => {

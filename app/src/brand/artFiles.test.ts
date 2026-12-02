@@ -45,6 +45,8 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-08-mint-gold_sad.webp': 'cc27cfd204248a4cebf55f440cb3f6aa6578232ad1f0035c1341a101398f7ad2',
   'anim/dragon-09-apricot-lime_sad.webp': '01d29da6f3f89e387d960adae41ff34151479db4625cfa702e6466a8acb0d2d4',
   'anim/dragon-09-apricot-lime_surprised.webp': '2d4404f795cbd26d192a4cd7e67c802d1598d5d96ca3dcd38cafc7660d195e73',
+  'anim/dragon-02-lime-purple_sad.webp': '1e383835466785633b99f7977199d51accc1d15020697b7539f5e061507a406e',
+  'anim/dragon-08-mint-gold_surprised.webp': 'f9f4266c243dab7f5722f8e9252db71e703f7c278ae30076a9847ceb97369cda',
 };
 const REST_FILES = 109;
 const REST_DIGEST = '8f74d42f4b55e151d3fbed9008eab48203a9de0612d7519b5d61106abe33dc7f';
@@ -52,7 +54,7 @@ const REST_DIGEST = '8f74d42f4b55e151d3fbed9008eab48203a9de0612d7519b5d61106abe3
 const listing = (): string[] => ['anim', 'dragons'].flatMap((dir) => readdirSync(resolve(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${dir}/${resolve(e.parentPath, e.name).slice(resolve(ROOT, dir).length + 1)}`)).sort();
 
 describe('the dragon pictures', () => {
-  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves are the approved files, to the byte', () => {
+  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves (two batches) are the approved files, to the byte', () => {
     for (const [file, hash] of Object.entries(CHANGED)) expect(sha(file), file).toBe(hash);
   });
   it('every other picture of every dragon is exactly as before', () => {

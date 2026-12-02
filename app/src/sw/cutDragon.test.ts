@@ -28,8 +28,8 @@ describe('the shipped dragon files are 01 to 09', () => {
     expect(files.filter((f) => /^art\/ui\/win-dragon-\d\d-(behind|tips)\.webp$/.test(f)).map((f) => f.slice(18, 20))).toEqual(['01', '01', '02', '02', '03', '03', '04', '04', '05', '05', '06', '06', '07', '07', '08', '08', '09', '09']);
     // every file numbered 08 is the gold pocket dragon's
     expect(files.filter((f) => /dragon-08/.test(f) && !/win-dragon-08-(behind|tips)\.webp$/.test(f)).every((f) => f.includes('dragon-08-mint-gold'))).toBe(true);
-    // its nine board and win sheets, and its sad (a library move)
-    expect(files.filter((f) => /^art\/anim\/dragon-08-mint-gold_[a-z-]+\.webp$/.test(f))).toHaveLength(10);
+    // its nine board and win sheets, and its sad and surprised (library moves)
+    expect(files.filter((f) => /^art\/anim\/dragon-08-mint-gold_[a-z-]+\.webp$/.test(f))).toHaveLength(11);
   });
 
   it('the precache list made from those files has the nine stills under their new names', () => {
