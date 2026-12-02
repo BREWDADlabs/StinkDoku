@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import * as old from '../../../test/legacy/js/anim.js';
-import { WIN_SLOT, frameAt, frameCount, framePos, landFrame, pickWinSpots, restFrame, slotKey, stepOfFrame, winPlacement, winTimeline, type AnimData } from './animMath';
+import { WIN_SLOT, frameAt, frameCount, framePos, landFrame, pickWinSpots, restFrame, slotKey, slotsWith, stepOfFrame, winPlacement, winTimeline, type AnimData } from './animMath';
 
 const anim = JSON.parse(readFileSync(resolve(process.cwd(), 'app/static/art/anim/anim.json'), 'utf8')) as AnimData;
 const loop = { seq: [[0, 500], [1, 180], [2, 420]] as [number, number][], loop: true, ms: 1100 };
@@ -108,9 +108,9 @@ describe('the approved board clips (each with its own frame count and speed)', (
     '01': { placed: [13, 62], cheer: [13, 71], 'sit-down': [12, 83], 'stink-puff': [13, 83] },
     '02': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [13, 83] },
     '04': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [13, 83] },
-    '05': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [12, 83] },
+    '05': { placed: [13, 62], 'sit-down': [12, 83], 'stink-puff': [14, 83] },
   };
-  it('placed 13 frames at 16 a second, cheer 13 at 14, sit-down 12 at 12, stink-puff 13 at 12 (dragon 05: 12)', () => {
+  it('placed 13 frames at 16 a second, cheer 13 at 14, sit-down 12 at 12, stink-puff 13 at 12 (dragon 05: 14)', () => {
     for (const [slot, clips] of Object.entries(want)) {
       for (const [name, [frames, ms]] of Object.entries(clips)) {
         const c = anim.slots[slot]?.clips[name];
@@ -127,8 +127,40 @@ describe('the approved board clips (each with its own frame count and speed)', (
     const { createHash } = await import('node:crypto');
     const rest = structuredClone(anim);
     for (const k of ['01', '02', '04', '05']) for (const n of ['placed', 'sit-down', 'stink-puff', 'stink-puff-cloud', 'idle', 'sleep']) delete rest.slots[k]?.clips[n];
+    for (const [name, slots] of Object.entries(LIBRARY_MOVES)) for (const k of slots) delete rest.slots[k]?.clips[name];
     // Blink and fly-in keep their clip data (their sheets are new art: artFiles.test.ts), so they stay inside this fingerprint.
-    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('69291b9760ebd3eb5bf86053d5d9f1f440d9f36014148432ddeb7ba33c8899e9');
+    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('6506515e13ce322000840b737e472af15b2581d5e1b297721774e1cd719d43c3');
+  });
+});
+
+// The library moves of the first batch: the dragons that got (or changed) each one. Dragon 07's wave and dragon 08's
+// surprised are not in this batch, and dance is not either.
+const LIBRARY_MOVES: Record<string, string[]> = { wave: ['01', '05', '06'], sad: ['06', '07', '08', '09'], surprised: ['03', '06', '07', '09'], bow: ['03', '06'] };
+
+describe('the library moves of the first batch, each with its own frame count and speed', () => {
+  it('wave, sad, surprised and bow are 12 frames at 12 a second, played once; dragon 06 bows in 14', () => {
+    for (const [name, slots] of Object.entries(LIBRARY_MOVES)) {
+      for (const k of slots) {
+        const c = anim.slots[k]?.clips[name];
+        const frames = k === '06' && name === 'bow' ? 14 : 12;
+        expect([c?.frames, c?.cell, c?.loop, c?.anchor, new Set(c?.seq.map((s) => s[1])), c?.seq.length], `${k} ${name}`).toEqual([frames, 192, false, [96, 186], new Set([83]), frames]);
+        expect(new Set(c?.seq.map((s) => s[0])).size, `${k} ${name}`).toBe(frames); // every frame is shown, once
+        expect(c?.ms, `${k} ${name}`).toBe(frames * 83);
+      }
+    }
+  });
+  it('the dragons that have each move are the ones the game picks from (Performer, the wrong-move bubble)', () => {
+    const have = (name: string) => slotsWith(anim, name).map((s) => slotKey(s));
+    expect(have('wave')).toEqual(['01', '03', '05', '06']);
+    expect(have('sad')).toEqual(['03', '06', '07', '08', '09']);
+    expect(have('surprised')).toEqual(['03', '06', '07', '09']);
+    expect(have('bow')).toEqual(['03', '06']);
+  });
+  it("dragon 05's puff is 14 frames at 12 a second, and its cloud, unchanged, still starts with the puff", () => {
+    const puff = anim.slots['05']?.clips['stink-puff'];
+    const cloud = anim.slots['05']?.clips['stink-puff-cloud'];
+    expect([puff?.frames, puff?.ms], 'puff').toEqual([14, 14 * 83]);
+    expect([cloud?.frames, cloud?.startMs, cloud?.ms], 'cloud').toEqual([10, 0, 10 * 83]);
   });
 });
 

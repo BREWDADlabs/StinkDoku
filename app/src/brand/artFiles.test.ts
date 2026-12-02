@@ -31,14 +31,28 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-04-aqua-red-orange_sleep.webp': 'c4039690c2246ed4cbd8eb6eca34c3bf8d2ace73e67515fa32dd6341f24f0e80',
   'anim/dragon-05-rose-cyan_idle.webp': 'bebd170ca16371ec5b9a6ade3bcb50a62e582c8fb9fc866a29234f5635304ca9',
   'anim/dragon-05-rose-cyan_sleep.webp': '80a769f75eb965e2576c70ee63153c83b4bd2c71dfda218f58328cd7a13e5855',
+  'anim/dragon-01-peach-blue_wave.webp': '89faee869510df6e4cfb1c278ea396581f64d00241208d1581cf75a249dd1518',
+  'anim/dragon-03-lavender-green_bow.webp': '17a2b59087a9305faea492e852125cd106a4cdf862e473878e4e20978197e1c1',
+  'anim/dragon-03-lavender-green_surprised.webp': '2629bd45bfc24ace341f5c76701f7c453cacc84e4d9b2b90056c26355f6ffb83',
+  'anim/dragon-05-rose-cyan_stink-puff.webp': 'd76133973e5e260d45ca218d04015d1b460182afd52bf1d9c3265711e4271027',
+  'anim/dragon-05-rose-cyan_wave.webp': 'a89aebbf83ee02fd617156bc563c98267395072b4531d3ff7ebb076b6a2c5130',
+  'anim/dragon-06-sky-orange-peach_bow.webp': '29c240762475a248b4ca1b7525f977085c73b3b3175413170f144231e0d70a2c',
+  'anim/dragon-06-sky-orange-peach_sad.webp': '72190341c698ddb47bc722cd72b620b434db956426130e061d96331f217cba75',
+  'anim/dragon-06-sky-orange-peach_surprised.webp': 'ff10ed26c4bd077895a84755296b079074f5fcf0216c455d911a866b16dcad49',
+  'anim/dragon-06-sky-orange-peach_wave.webp': '45fc9771b3b565b3e7bc5c952a531a3ad4d9efb9cedaf6e9de8c962feff044ef',
+  'anim/dragon-07-butter-periwinkle_sad.webp': '67076d721505a2474d28e34ceb97c0373a5415956467a01c624bcfb9672a8302',
+  'anim/dragon-07-butter-periwinkle_surprised.webp': '2031e93feb366088dfe319eaa7247a113ecb9127d190d831b22f0f9e7164d0e4',
+  'anim/dragon-08-mint-gold_sad.webp': 'cc27cfd204248a4cebf55f440cb3f6aa6578232ad1f0035c1341a101398f7ad2',
+  'anim/dragon-09-apricot-lime_sad.webp': '01d29da6f3f89e387d960adae41ff34151479db4625cfa702e6466a8acb0d2d4',
+  'anim/dragon-09-apricot-lime_surprised.webp': '2d4404f795cbd26d192a4cd7e67c802d1598d5d96ca3dcd38cafc7660d195e73',
 };
-const REST_FILES = 112;
-const REST_DIGEST = '422400aa2a7455635d1dc3e9ef76b63791e80f0b611102e2455ed9e5450fefaf';
+const REST_FILES = 109;
+const REST_DIGEST = '8f74d42f4b55e151d3fbed9008eab48203a9de0612d7519b5d61106abe33dc7f';
 
 const listing = (): string[] => ['anim', 'dragons'].flatMap((dir) => readdirSync(resolve(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${dir}/${resolve(e.parentPath, e.name).slice(resolve(ROOT, dir).length + 1)}`)).sort();
 
 describe('the dragon pictures', () => {
-  it('the paws-down stills, idles, sleeps, blinks and fly-ins are the approved files, to the byte', () => {
+  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves are the approved files, to the byte', () => {
     for (const [file, hash] of Object.entries(CHANGED)) expect(sha(file), file).toBe(hash);
   });
   it('every other picture of every dragon is exactly as before', () => {

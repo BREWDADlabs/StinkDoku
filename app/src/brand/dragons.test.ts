@@ -79,9 +79,11 @@ describe('which dragon a colored area shows', () => {
 
   it('reads the available clips from the animation data (all nine dragons have the core clips)', () => {
     expect(availableClips(anim, 2)).toContain('cheer');
-    // every dragon has the board clips and the win set (green also keeps the shared kick effect and the library moves)
-    expect([...availableClips(anim, 0)].sort()).toEqual(['blink', 'cheer', 'fly-in', 'idle', 'placed', 'sit-down', 'sleep', 'stink-puff', 'stink-puff-cloud']);
-    expect([...availableClips(anim, 7)].sort()).toEqual([...availableClips(anim, 0)].sort()); // art slot 08, the pocket dragon
+    // every dragon has the board clips and the win set; some have library moves too (green keeps the shared kick effect)
+    const core = ['blink', 'cheer', 'fly-in', 'idle', 'placed', 'sit-down', 'sleep', 'stink-puff', 'stink-puff-cloud'];
+    expect([...availableClips(anim, 0)].sort()).toEqual([...core, 'wave'].sort()); // art slot 01: its first library move
+    expect([...availableClips(anim, 1)].sort()).toEqual(core); // 02 has none yet
+    expect([...availableClips(anim, 7)].sort()).toEqual([...core, 'sad'].sort()); // art slot 08, the pocket dragon
     expect(availableClips(anim, 9)).toEqual(availableClips(anim, 0)); // wraps
     expect(slotKey(2)).toBe('03');
   });
@@ -96,9 +98,9 @@ describe('board clips in the animation data', () => {
     for (let s = 0; s < REGION_SLOTS; s++) {
       expect(availableClips(anim, s), String(s)).toContain('blink');
       expect(anim?.slots[slotKey(s)]?.clips.blink?.frames, `${s} blink`).toBe(4);
-      // The paws-down sets: placed 13 and the puff 13 (dragon 05: 12) on 01, 02, 04 and 05; every cloud is still 10.
+      // The paws-down sets: placed 13 and the puff 13 (dragon 05: 14) on 01, 02, 04 and 05; every cloud is still 10.
       const paws = [0, 1, 3, 4].includes(s);
-      const want = { placed: paws ? 13 : 10, 'stink-puff': paws ? (s === 4 ? 12 : 13) : 10, 'stink-puff-cloud': 10 };
+      const want = { placed: paws ? 13 : 10, 'stink-puff': paws ? (s === 4 ? 14 : 13) : 10, 'stink-puff-cloud': 10 };
       for (const [clip, n] of Object.entries(want)) expect(anim?.slots[slotKey(s)]?.clips[clip]?.frames, `${s} ${clip}`).toBe(n);
     }
     // Every dragon's cloud is its own drawing: no two dragons ship the same cloud sheet
