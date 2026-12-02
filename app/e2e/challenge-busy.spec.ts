@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { dailySize } from '../src/core/daily';
 import { bothPlaying, cellLabels, challenge, clockSeconds, closeAll, connected, forfeit, friends, load, nextResponse, openFriends, parkedText, playALittle, POLL_SERVER, popUp, savedLevel, setPrivacy, solveBoard } from './challengeKit';
 
 // Cases 10 and 13 of the two-client failure suite: a friend who is in a Daily Race is never interrupted, and with the live socket refused
@@ -10,7 +11,8 @@ async function startRace(page: Page): Promise<void> {
   await page.getByRole('button', { name: 'Play today’s daily' }).click();
   await page.getByRole('button', { name: 'Start Daily Race' }).click();
   await page.getByRole('button', { name: 'I’m ready' }).click();
-  await expect(page.getByRole('gridcell')).toHaveCount(36);
+  const n = dailySize(new Date().toISOString().slice(0, 10)); // today's size follows the weekday (UTC), not always 6
+  await expect(page.getByRole('gridcell')).toHaveCount(n * n);
 }
 
 /** How far the race clock on screen is ahead of this machine's clock, in seconds. It stays put while the race runs. */
