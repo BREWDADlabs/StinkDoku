@@ -1,0 +1,50 @@
+name: speed-probe
+# Throwaway measurement of app/e2e/speed.spec.ts on three commits, interleaved on one runner. Never merged.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Measure
+        env:
+          ART_DEPLOY_KEY: ${{ secrets.ART_DEPLOY_KEY }}
+        run: |
+          install -m 700 -d "$RUNNER_TEMP/art-key"
+          printf '%s\n' "$ART_DEPLOY_KEY" > "$RUNNER_TEMP/art-key/id"
+          chmod 600 "$RUNNER_TEMP/art-key/id"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/art-key/id -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+          SHAS="a39e32f fdad758 f5fd601"
+          for round in 1 2 3; do
+            for sha in $SHAS; do
+              git checkout -qf "$sha"; git clean -fdxq
+              npm ci --silent
+              npm run art >/dev/null 2>&1
+              [ "$round" = 1 ] && [ "$sha" = a39e32f ] && npx playwright install --with-deps chrome >/dev/null 2>&1
+              sed -i "s/const ms = Date.now() - start;/const ms = Date.now() - start; console.log('SPEEDMS ${sha} ' + ms);/" app/e2e/speed.spec.ts
+              cat > probe.config.ts <<'CFG'
+          import { defineConfig } from '@playwright/test';
+          export default defineConfig({ testDir: 'app/e2e', testMatch: 'speed.spec.ts', timeout: 60000, expect: { timeout: 10000 }, retries: 0, use: { baseURL: 'http://127.0.0.1:4173', headless: true, channel: 'chrome' }, projects: [{ name: 'chrome' }] });
+          CFG
+              npm run app:build >/dev/null 2>&1
+              npx vite preview --config app/vite.config.ts --port 4173 --host 127.0.0.1 --strictPort >/dev/null 2>&1 &
+              PID=$!
+              for i in $(seq 1 30); do curl -fs http://127.0.0.1:4173 >/dev/null && break; sleep 1; done
+              echo "ROUND $round $sha anim.json $(wc -c < app/static/art/anim/anim.json) bytes"
+              npx playwright test -c probe.config.ts --repeat-each 5 --reporter=list 2>&1 | grep -E "SPEEDMS|passed|failed" || true
+              kill $PID 2>/dev/null || true
+            done
+          done
+          rm -rf "$RUNNER_TEMP/art-key"
