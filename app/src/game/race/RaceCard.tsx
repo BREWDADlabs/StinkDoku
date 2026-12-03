@@ -30,17 +30,23 @@ export function RaceCard() {
     if ('board' in res) setBoard(res.board);
     else showToast(res.message);
   };
+  // The answer to a start or a resume can come seconds later. If the player has gone Back in the meantime, the board is
+  // not pushed over the screen they went to; the race is started and Resume on the Daily card picks it up.
   const go = async (): Promise<void> => {
     if (!board) return;
+    const from = nav.current.value;
     const out = await beginRace(store, deps, board);
     setBoard(null);
-    showToast(out.message);
-    if (out.ok) nav.push('play');
+    const here = nav.current.value === from;
+    if (!out.ok || here) showToast(out.message);
+    if (out.ok && here) nav.push('play');
   };
   const resume = async (): Promise<void> => {
     if (!online()) return offline();
-    if (await resumeRace(store, deps)) nav.push('play');
-    else showToast(raceErrorMessage({}).message);
+    const from = nav.current.value;
+    if (await resumeRace(store, deps)) {
+      if (nav.current.value === from) nav.push('play');
+    } else showToast(raceErrorMessage({}).message);
   };
   return (
     <section class="settings-group" aria-label={t('race.resultCard')}>

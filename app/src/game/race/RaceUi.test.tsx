@@ -157,3 +157,75 @@ describe('race result on the play screen', () => {
     store.dispose();
   });
 });
+
+/** A Back press, with the screen updating after it (a sheet it closed is gone before the next tap). */
+let backed = false;
+const back = (): Promise<boolean> => act(async () => { backed = nav.back(); }).then(() => backed);
+/** The race result lives on the board screen only, as in the app. */
+const OnBoard = (): preact.JSX.Element | null => (nav.current.value === 'play' ? <RaceDone /> : null);
+/** The stack a player really has: Home, then Daily from its card, then the board of the race. */
+const arrive = (): void => {
+  nav.push('daily');
+  nav.push('play');
+};
+
+describe('leaving the Daily screen: Back after a finished race', () => {
+  it('after a finished race, Back to daily leaves Home underneath, so Back goes on to Home', async () => {
+    const store = await mount(() => <OnBoard />);
+    arrive();
+    store.startPlay({ mode: 'race', puzzle: PUZ, date: todayUTC() });
+    raceResult.value = { date: todayUTC(), elapsedMs: 61000, penaltyMs: 0, adjustedMs: 61000, rank: 1, total: 5, streak: 3, flagged: false };
+    await settle();
+    await press('Back to daily');
+    expect(nav.current.value).toBe('daily');
+    expect(nav.stack.value).toEqual(['home', 'daily']); // it was ['daily']: Back had nowhere to go, and did nothing (iOS, web) or left the app (Android)
+    expect(await back()).toBe(true);
+    expect(nav.current.value).toBe('home');
+    store.dispose();
+  });
+});
+
+describe('leaving the Daily screen: a slow answer never brings the board back', () => {
+  it('a race start that answers after the player has gone Back does not bring the board over Home', async () => {
+    let answer: (start: { date: string; startToken: string; startedAt: number }) => void = () => undefined;
+    (svc.race as unknown as Record<string, ReturnType<typeof vi.fn>>).start = vi.fn(() => new Promise((resolve) => (answer = resolve as typeof answer)));
+    const store = await mount(() => <RaceCard />);
+    nav.push('daily');
+    await press('Start Daily Race');
+    await settle();
+    await press('I’m ready'); // the start is on its way
+    expect(await back()).toBe(true); // the first Back closes the Ready sheet
+    expect(await back()).toBe(true); // the second goes Home
+    expect(nav.current.value).toBe('home');
+    answer({ date: todayUTC(), startToken: 't', startedAt: Date.now() }); // the slow answer arrives now
+    await settle();
+    expect(nav.current.value).toBe('home');
+    expect(toastMessage.value).not.toBe('Go!'); // no "Go!" over Home either
+    store.dispose();
+  });
+  it('a resume that answers after the player has gone Back does not bring the board over Home', async () => {
+    const save = defaultSave();
+    save.race[todayUTC()] = { startedAt: 1, serverOffset: 0, marks: [], hearts: 3, hintsUsed: 0, mistakes: 0, done: false };
+    let answer: (board: unknown) => void = () => undefined;
+    (svc.race as unknown as Record<string, ReturnType<typeof vi.fn>>).today = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+    const store = await mount(() => <RaceCard />, save);
+    nav.push('daily');
+    await press('Resume today’s race');
+    expect(await back()).toBe(true);
+    expect(nav.current.value).toBe('home');
+    answer({ date: todayUTC(), n: 6, regions: PUZ.regions, engine: 1, serverNow: Date.now() });
+    await settle();
+    expect(nav.current.value).toBe('home');
+    store.dispose();
+  });
+  it('a start that answers while the player is still on Daily opens the board, as before', async () => {
+    const store = await mount(() => <RaceCard />);
+    nav.push('daily');
+    await press('Start Daily Race');
+    await settle();
+    await press('I’m ready');
+    await settle();
+    expect(nav.current.value).toBe('play');
+    store.dispose();
+  });
+});

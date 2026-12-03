@@ -22,7 +22,8 @@ export function RaceDone() {
   }
   const back = (): void => {
     store.setRace(null);
-    nav.reset('daily');
+    nav.reset('home'); // Daily goes on top of Home, so Back from it has somewhere to go
+    nav.push('daily');
   };
   const home = (): void => {
     store.setRace(null);
