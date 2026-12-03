@@ -75,3 +75,51 @@ describe('the back button', () => {
     expect(minimize).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('a one-screen stack that is not Home: Back goes Home, and only Home minimizes', () => {
+  it('a lone Daily screen (what Back to daily used to leave) goes Home', () => {
+    const minimize = vi.fn();
+    const nav = createNav({ minimize });
+    nav.reset('daily');
+    expect(nav.back()).toBe(true);
+    expect(nav.stack.value).toEqual(['home']);
+    expect(minimize).not.toHaveBeenCalled();
+  });
+
+  it('a resumed board (boot, or a parked race put back) goes Home, not out of the app', () => {
+    const minimize = vi.fn();
+    const nav = createNav({ minimize });
+    nav.reset('play');
+    expect(nav.back()).toBe(true);
+    expect(nav.stack.value).toEqual(['home']);
+    expect(minimize).not.toHaveBeenCalled();
+  });
+
+  it('an old saved stack of Daily then the board walks back to Home in two steps', () => {
+    const minimize = vi.fn();
+    const nav = createNav({ minimize });
+    nav.reset('daily');
+    nav.push('play');
+    nav.back();
+    expect(nav.stack.value).toEqual(['daily']);
+    nav.back();
+    expect(nav.stack.value).toEqual(['home']);
+    expect(minimize).not.toHaveBeenCalled();
+    expect(nav.back()).toBe(false); // now at Home
+    expect(minimize).toHaveBeenCalledTimes(1);
+  });
+
+  it('a sheet and a leave guard still come before it', () => {
+    const nav = createNav({ minimize: vi.fn() });
+    nav.reset('daily');
+    const closed = vi.fn();
+    cleanups.push(pushBack(closed));
+    nav.back();
+    expect(closed).toHaveBeenCalledTimes(1);
+    expect(nav.stack.value).toEqual(['daily']);
+    nav.setGuard(() => false);
+    nav.back();
+    expect(nav.stack.value).toEqual(['daily']);
+  });
+});
+
