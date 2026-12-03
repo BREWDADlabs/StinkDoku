@@ -21,6 +21,12 @@ export function isBackSwipe(from: SwipeStart, x: number, y: number): boolean {
   return from.x <= EDGE_PX && x - from.x >= MIN_RIGHT_PX && Math.abs(y - from.y) <= MAX_DRIFT_PX;
 }
 
+/** True when a back swipe has somewhere to go. */
+export function swipeBackAllowed(stack: readonly Screen[]): boolean {
+  const top = stack[stack.length - 1];
+  return stack.length > 1 && top !== undefined && !OFF_ON.includes(top);
+}
+
 export function useEdgeSwipeBack(nav: Nav): void {
   useEffect(() => {
     let from: SwipeStart | null = null;
@@ -33,7 +39,7 @@ export function useEdgeSwipeBack(nav: Nav): void {
       const began = from;
       from = null;
       if (!began || !t || !isBackSwipe(began, t.clientX, t.clientY)) return;
-      if (nav.stack.value.length > 1 &&!OFF_ON.includes(nav.current.value)) nav.back();
+      if (swipeBackAllowed(nav.stack.value)) nav.back();
     };
     const cancel = (): void => {
       from = null;
