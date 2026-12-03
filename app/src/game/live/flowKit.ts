@@ -62,6 +62,8 @@ export interface FlowBench {
   said: string[];
   /** Set one to make that route fail with it. */
   fails: { accept?: unknown; challenge?: unknown };
+  /** Set one to make that route answer only when the test lets it (a slow network). */
+  slow: { accept?: Promise<void>; challenge?: Promise<void> };
 }
 
 export function flowBench(game: { disk: Disk; tab: Tab } = (() => {
@@ -72,10 +74,12 @@ export function flowBench(game: { disk: Disk; tab: Tab } = (() => {
   const log: string[] = [];
   const said: string[] = [];
   const fails: FlowBench['fails'] = {};
+  const slow: FlowBench['slow'] = {};
   const note = (what: string) => async (code: string): Promise<unknown> => void log.push(`${what} ${code}`);
   const api: FlowApi = {
     async accept(code) {
       log.push(`accept ${code}`);
+      await slow.accept;
       if (fails.accept) throw fails.accept;
       return { state: 'accepted', roomCode: code, n: 6 };
     },
@@ -85,6 +89,7 @@ export function flowBench(game: { disk: Disk; tab: Tab } = (() => {
     cancel: note('cancel'),
     async challenge(friendId) {
       log.push(`challenge ${friendId}`);
+      await slow.challenge;
       if (fails.challenge) throw fails.challenge;
       return { roomCode: 'NEW234' };
     },
@@ -97,7 +102,7 @@ export function flowBench(game: { disk: Disk; tab: Tab } = (() => {
   const match = sessionBench({ store: tab.store, say: (text) => void said.push(text), onExit: (exit) => void holder.flow?.onExit(exit) });
   const flow = createInviteFlow({ store: tab.store, nav: tab.nav, inbox, parking: () => tab.parking, session: () => match.session, api, say: (text) => void said.push(text) });
   holder.flow = flow;
-  return { disk, tab, inbox, flow, session: match.session, rooms: match.rooms, room: match.room, log, said, fails };
+  return { disk, tab, inbox, flow, session: match.session, rooms: match.rooms, room: match.room, log, said, fails, slow };
 }
 
 /** The room seats both players and plays a match to its result. */
