@@ -33,7 +33,8 @@ test('the board is usable within 1.5 s on the second visit, CPU 4x slower (the f
     await tab.getByRole('button', { name: /Play level 30/ }).click();
     await expect(tab.getByRole('gridcell').first()).toBeVisible();
     times.push(Date.now() - start);
-    await tab.getByRole('gridcell').first().click();
+    // A tap on a cell starts a game, and Home then says "Resume" instead of "Play level 30": only the last try taps.
+    if (attempt === 2) await tab.getByRole('gridcell').first().click();
     await tab.close();
   }
   const ms = Math.min(...times);
