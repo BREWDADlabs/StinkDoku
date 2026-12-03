@@ -71,6 +71,14 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-09-apricot-lime_bow.webp': 'c97c5603a9f7a71c6477764a324951e338d1b557ecb2dc77570b7da3271fdcbf',
   'anim/dragon-09-apricot-lime_stink-puff.webp': '5e082b077b43bb14be05f6540bd40df159a4a38a76a03e1b24ed35c3d63777c5',
   'anim/dragon-09-apricot-lime_wave.webp': '500a8ddbba1afa18113f7882ba3aac91b098fe0081b950cf7ea284fd0a682242',
+  'anim/dragon-01-peach-blue_dance.webp': 'fecf2d1722d0f79a98e3d46bc6c7ec485c8165ba29e0187c69c032aab33978e4',
+  'anim/dragon-02-lime-purple_dance.webp': '537c719ca4870e1b1a2a3f4c5e4a0a39700907b7ca8a19d27234471cceba0bd5',
+  'anim/dragon-04-aqua-red-orange_dance.webp': 'e062f70238602f298928cabceea8a24636aeae05268d7161e3eeddf6ee344e98',
+  'anim/dragon-05-rose-cyan_dance.webp': 'f3796ae8b834ac531cb6be16e40d7aaacc76282e725d0be787ec4e835e75bb6f',
+  'anim/dragon-06-sky-orange-peach_dance.webp': 'aad3f85e7a8f303e4ed50273702536eca209c84e1126bd764c911f43a8f422be',
+  'anim/dragon-07-butter-periwinkle_dance.webp': 'fdc648dd8867d4b69ae0e26886ceaea774a23a1a29c43a63380ec9bef2be577c',
+  'anim/dragon-08-mint-gold_dance.webp': '6dea817db4fb5ae424d3c3cb93a62ea733ac6ee77865cf92b59d820d7f2652a1',
+  'anim/dragon-09-apricot-lime_dance.webp': 'a973888c4ccc8fb9d1608bad21ce281b5dadda46296ad8d3fac74c3e782e62b4',
 };
 const REST_FILES = 103;
 const REST_DIGEST = '0ede765ec4d9e1c361b05c7120596dfe3a771c37795d788297a782109056865f';
@@ -78,7 +86,7 @@ const REST_DIGEST = '0ede765ec4d9e1c361b05c7120596dfe3a771c37795d788297a78210905
 const listing = (): string[] => ['anim', 'dragons'].flatMap((dir) => readdirSync(resolve(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${dir}/${resolve(e.parentPath, e.name).slice(resolve(ROOT, dir).length + 1)}`)).sort();
 
 describe('the dragon pictures', () => {
-  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves, cheers and puffs (all batches so far) are the approved files, to the byte', () => {
+  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves, cheers, puffs and dances (all batches so far) are the approved files, to the byte', () => {
     for (const [file, hash] of Object.entries(CHANGED)) expect(sha(file), file).toBe(hash);
   });
   it('every other picture of every dragon is exactly as before', () => {
