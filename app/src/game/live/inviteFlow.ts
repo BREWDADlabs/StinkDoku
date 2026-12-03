@@ -176,6 +176,7 @@ class Flow implements InviteFlow {
         d.say(parkProblem(parked.reason));
         return this.close(true);
       }
+      const from = d.nav.current.value; // where the player is after the park: if they have left by the time the answer comes, they stay gone
       try {
         await d.api.accept(code);
       } catch (error) {
@@ -183,7 +184,7 @@ class Flow implements InviteFlow {
         return this.backNow();
       }
       d.inbox.remove(code);
-      if (await d.session().challenge(code, invite.fromNickname, 'guest')) d.nav.push('h2h');
+      if (await d.session().challenge(code, invite.fromNickname, 'guest')) await this.arrive(from);
       else await this.backNow();
     });
   }
@@ -205,6 +206,7 @@ class Flow implements InviteFlow {
       await this.leaveOpenSession();
       const parked = await parkFirst(d, null);
       if (!parked.ok) return d.say(parkProblem(parked.reason)), false;
+      const from = d.nav.current.value;
       let roomCode: string;
       try {
         roomCode = (await d.api.challenge(friend.id, 9)).roomCode;
@@ -225,9 +227,24 @@ class Flow implements InviteFlow {
         await this.backNow();
         return false;
       }
+      return this.arrive(from, true);
+    });
+  }
+
+  /**
+   * The match screen opens only if the player is still where they were when the network answered. One who has left
+   * (Back, the edge swipe, Home) is not pulled back: the room is left, which puts the parked game back through the exit.
+   */
+  private async arrive(from: string, host = false): Promise<boolean> {
+    const { d } = this;
+    if (d.nav.current.value === from) {
       d.nav.push('h2h');
       return true;
-    });
+    }
+    d.session().leave(true);
+    await this.settled();
+    if (host) d.inbox.setOutgoing(null);
+    return false;
   }
 
   private challengeProblem(error: ErrorLike, name: string): string {
