@@ -1,6 +1,6 @@
 // Swipe from the left edge to go back, as iOS players expect. The app is one page with its own screen stack, so the
 // system gesture has nothing to go back to: this does what the Back button does. It is off on the board screens
-// (a swipe there paints claws, and a match must not be left by accident) and on the first screen (nothing to go back to).
+// (a swipe there paints claws, and a match must not be left by accident) and on Home alone (nothing to go back to).
 import { useEffect } from 'preact/hooks';
 import type { Nav } from './nav';
 import type { Screen } from './store/types';
@@ -21,10 +21,10 @@ export function isBackSwipe(from: SwipeStart, x: number, y: number): boolean {
   return from.x <= EDGE_PX && x - from.x >= MIN_RIGHT_PX && Math.abs(y - from.y) <= MAX_DRIFT_PX;
 }
 
-/** True when a back swipe has somewhere to go. */
+/** True when a back swipe has somewhere to go: not on Home alone, and not on the board screens. */
 export function swipeBackAllowed(stack: readonly Screen[]): boolean {
   const top = stack[stack.length - 1];
-  return stack.length > 1 && top !== undefined && !OFF_ON.includes(top);
+  return top !== undefined && !OFF_ON.includes(top) && (stack.length > 1 || top !== 'home');
 }
 
 export function useEdgeSwipeBack(nav: Nav): void {

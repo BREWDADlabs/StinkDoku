@@ -1,6 +1,7 @@
 // The screen stack and the back button. Android back does the first of: close the open sheet,
 // ask a screen's leave guard (a head-to-head match asks "Leave the match?"), go back one screen, and only
-// at the root minimize the app.
+// at Home minimize the app. A lone screen that is not Home (a resumed board, a stale saved stack) goes Home first,
+// so Back never strands the player on any platform.
 import { computed, signal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { handleBack } from '../brand/ui/back';
 import type { Screen } from './store/types';
@@ -23,7 +24,8 @@ export interface Nav {
 }
 
 export function createNav(o: { minimize: () => void; root?: Screen }): Nav {
-  const stack = signal<Screen[]>([o.root ?? 'home']);
+  const home: Screen = o.root ?? 'home';
+  const stack = signal<Screen[]>([home]);
   const current = computed(() => stack.value[stack.value.length - 1] as Screen);
   let guard: (() => boolean) | null = null;
   const pop = (): boolean => {
@@ -51,6 +53,10 @@ export function createNav(o: { minimize: () => void; root?: Screen }): Nav {
       if (handleBack()) return true;
       if (guard && guard() === false) return true;
       if (pop()) return true;
+      if (current.value !== home) {
+        stack.value = [home];
+        return true;
+      }
       o.minimize();
       return false;
     },
