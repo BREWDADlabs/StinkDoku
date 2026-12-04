@@ -1,0 +1,3 @@
+Every dragon now has all five moves: bow, wave, dance, sad and surprised.
+New victory cheers, and four dragons have smoother fly-ins when you win.
+Back no longer gets stuck after you finish the Daily Race.
