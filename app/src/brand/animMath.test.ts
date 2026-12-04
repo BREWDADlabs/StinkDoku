@@ -61,13 +61,14 @@ const adults = slots.filter(([k]) => Number(k) <= 10); // slots 11 and up are th
     for (const [, s] of adults) for (const c of ['idle', 'placed', 'sleep', 'stink-puff', 'stink-puff-cloud']) expect(s.clips[c], c).toBeTruthy();
     expect(anim.slots['03']?.clips['kick-impact-fx']?.frames).toBe(8);
     for (const [k, s] of adults) {
-      // The win set: cheer 10, sit-down 8, fly-in 17 (the paws-down cheers: 01, 02, 04 and 07 have 13, 05 has 12; 01, 02, 04 and 05 their sit-down 12); the fly-in's first
-      // landing frame (f13) is the impact
-      const cheer = CHEERS[k] ?? 10;
+      // The win set: cheer (13 for 01, 02, 04 and 07, else 12), sit-down 8 (12 for 01, 02, 04 and 05) and the fly-in (17 frames with the impact on
+      // frame 12 unless it is one of the four new ones, FLY_INS); the fly-in's first landing frame is the impact
+      const cheer = CHEERS[k];
       const sitDown = ['01', '02', '04', '05'].includes(k) ? 12 : 8;
-      expect([s.clips.cheer?.frames, s.clips['sit-down']?.frames, s.clips['fly-in']?.frames], k).toEqual([cheer, sitDown, 17]);
-      expect(s.clips['fly-in']?.impactFrame, k).toBe(12);
-      expect(s.clips['fly-in']?.tags?.find((t) => t.name === 'land')?.from, k).toBe(12);
+      const [flyFrames, impact] = FLY_INS[k] ?? [17, 12];
+      expect([s.clips.cheer?.frames, s.clips['sit-down']?.frames, s.clips['fly-in']?.frames], k).toEqual([cheer, sitDown, flyFrames]);
+      expect(s.clips['fly-in']?.impactFrame, k).toBe(impact);
+      expect(s.clips['fly-in']?.tags?.find((t) => t.name === 'land')?.from, k).toBe(impact);
     }
   });
   it('every sheet file exists and every sequence frame is on the sheet', () => {
@@ -129,28 +130,26 @@ describe('the approved board clips (each with its own frame count and speed)', (
     for (const k of ['01', '02', '04', '05']) for (const n of ['placed', 'sit-down', 'stink-puff', 'stink-puff-cloud', 'idle', 'sleep']) delete rest.slots[k]?.clips[n];
     for (const [name, slots] of Object.entries(LIBRARY_MOVES)) for (const k of slots) delete rest.slots[k]?.clips[name];
     for (const k of Object.keys(CHEERS)) delete rest.slots[k]?.clips.cheer;
+    for (const k of Object.keys(FLY_INS)) delete rest.slots[k]?.clips['fly-in'];
     delete rest.slots['09']?.clips['stink-puff'];
     for (const k of Object.keys(DANCES)) delete rest.slots[k]?.clips.dance;
-    // Blink and fly-in keep their clip data (their sheets are new art: artFiles.test.ts), so they stay inside this fingerprint.
-    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('1073d61f225281789a1aae919a0bc57ff864fc7a4bf4eaf0fd06cffd80d0eddf');
+    // Blink and the other dragons' fly-ins keep their clip data (their sheets are new art: artFiles.test.ts), so they stay inside this fingerprint.
+    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('07c0cf874c2ce3128ee2fce1e1de5acb53390ac61b26cbc76bfda291d8601863');
   });
 });
 
-// The library moves (batches 1 to 5; the dances are batch 6): the dragons that got (or changed) each one. Dragon 03's older wave (6 frames) and sad
-// (4 frames) are not among them, and neither is the dance. Frame counts are 12 except where noted.
-const LIBRARY_MOVES: Record<string, string[]> = {
-  wave: ['01', '02', '04', '05', '06', '07', '08', '09'],
-  sad: ['01', '02', '04', '05', '06', '07', '08', '09'],
-  surprised: ['01', '02', '03', '04', '05', '06', '07', '08', '09'],
-  bow: ['01', '02', '03', '04', '06', '07', '08', '09'],
-};
-const OTHER_FRAMES: Record<string, number> = { '06 bow': 14, '07 bow': 14, '07 wave': 13 };
-// The cheers of the paws-down set: 13 frames (dragon 05: 12) at 14 a second, two passes in one loop, in the 256 cell.
-const DANCES: Record<string, number> = { '01': 11, '02': 12, '04': 12, '05': 12, '06': 12, '07': 12, '08': 12, '09': 12 };
-const CHEERS: Record<string, number> = { '01': 13, '02': 13, '04': 13, '05': 12, '07': 13 };
+// The library moves (batches 1 to 8; the dances are batch 6): every dragon has each one. Frame counts are 12 except where noted.
+const ALL_NINE = ['01', '02', '03', '04', '05', '06', '07', '08', '09'];
+const LIBRARY_MOVES: Record<string, string[]> = { wave: ALL_NINE, sad: ALL_NINE, surprised: ALL_NINE, bow: ALL_NINE };
+const OTHER_FRAMES: Record<string, number> = { '06 bow': 14, '07 bow': 14, '07 wave': 13, '03 sad': 14 };
+const DANCES: Record<string, number> = { '01': 11, '02': 12, '03': 12, '04': 12, '05': 12, '06': 12, '07': 12, '08': 12, '09': 12 };
+// The cheers, all in the 256 cell at 14 a second, two passes in one loop: the paws-down set has 13 frames (dragon 05: 12), the others 12 (batch 8).
+const CHEERS: Record<string, number> = { '01': 13, '02': 13, '03': 12, '04': 13, '05': 12, '06': 12, '07': 13, '08': 12, '09': 12 };
+// The fly-ins that are not the old 17 frames with the impact on frame 12: [frames, impact frame] (batch 8).
+const FLY_INS: Record<string, [number, number]> = { '02': [22, 13], '05': [25, 15], '07': [20, 14], '09': [24, 19] };
 
 describe('the library moves, each with its own frame count and speed', () => {
-  it('wave, sad, surprised and bow are 12 frames at 12 a second, played once (dragon 07 waves in 13; 06 and 07 bow in 14)', () => {
+  it('wave, sad, surprised and bow are 12 frames at 12 a second, played once (dragon 07 waves in 13; 06 and 07 bow in 14; dragon 03 sad is 14)', () => {
     for (const [name, slots] of Object.entries(LIBRARY_MOVES)) {
       for (const k of slots) {
         const c = anim.slots[k]?.clips[name];
@@ -167,27 +166,38 @@ describe('the library moves, each with its own frame count and speed', () => {
     expect(have('wave')).toEqual(all);
     expect(have('sad')).toEqual(all);
     expect(have('surprised')).toEqual(all);
-    expect(have('bow')).toEqual(all.filter((k) => k !== '05')); // 05 has no bow yet
+    expect(have('bow')).toEqual(all); // every dragon bows now
     expect(have('dance')).toEqual(all); // played in the won head-to-head (H2hPlay)
   });
-  it('the cheers are 13 frames (dragon 05: 12) at 14 a second, two passes in one loop, in the 256 cell', () => {
+  it('the cheers are 13 frames (dragon 05 and the batch 8 ones: 12) at 14 a second, two passes in one loop, in the 256 cell', () => {
     for (const [k, frames] of Object.entries(CHEERS)) {
       const c = anim.slots[k]?.clips.cheer;
       expect([c?.frames, c?.cell, c?.loop, c?.anchor, c?.seq.length, c?.ms], k).toEqual([frames, 256, true, [128, 248], frames * 2, frames * 2 * 71]);
       expect(new Set(c?.seq.map((s) => s[1])), k).toEqual(new Set([71]));
       expect(c?.seq.map((s) => s[0]), k).toEqual([...Array(frames).keys(), ...Array(frames).keys()]); // the second pass starts over at frame 1
     }
-    // The other dragons keep the 10-frame cheer, so the win ceremony takes its length from each dragon's own clip.
-    for (const k of ['03', '06', '08', '09']) expect([anim.slots[k]?.clips.cheer?.frames, anim.slots[k]?.clips.cheer?.ms], k).toEqual([10, 1400]);
+    // The win ceremony takes its length from each dragon's own clip.
   });
-  it('the dances (batch 6) are 12 frames (dragon 01: 11) at 12 a second, looped, with a 483 ms rest hold on frame 1; dragon 03 keeps its older 8-frame dance', () => {
+  it('the new fly-ins (batch 8) are 256-cell sheets played once: 83 ms (70 on two frames of 02) to the impact frame, 100 ms landing, 150 on the last, with a flight and a land tag', () => {
+    for (const [k, [frames, impact]] of Object.entries(FLY_INS)) {
+      const c = anim.slots[k]?.clips['fly-in'];
+      expect([c?.frames, c?.cell, c?.loop, c?.anchor, c?.impactPoint, c?.impactFrame, c?.seq.length], k).toEqual([frames, 256, false, [128, 248], [128, 249], impact, frames]);
+      expect(c?.seq.map((s) => s[0]), k).toEqual([...Array(frames).keys()]); // every frame is shown, once
+      expect(c?.seq.map((s) => s[1]).slice(impact + 1, -1).every((ms) => ms === 100), k).toBe(true);
+      expect(c?.seq.map((s) => s[1]).slice(0, impact + 1).every((ms) => ms === 83 || ms === 70), k).toBe(true);
+      expect(c?.seq.at(-1)?.[1], k).toBe(150);
+      expect(c?.ms, k).toBe(c?.seq.reduce((sum, s) => sum + s[1], 0));
+      expect(c?.tags?.map((t) => [t.name, t.from, t.to]), k).toEqual([['flight', 0, impact - 1], ['land', impact, frames - 1]]);
+      expect(landFrame(c as NonNullable<typeof c>), k).toBe(impact); // read from the clip, never the old 12
+    }
+  });
+  it('the dances (batches 6 and 8) are 12 frames (dragon 01: 11) at 12 a second, looped, with a 483 ms rest hold on frame 1', () => {
     for (const [k, frames] of Object.entries(DANCES)) {
       const c = anim.slots[k]?.clips.dance;
       expect([c?.frames, c?.cell, c?.loop, c?.anchor, c?.seq.length, c?.ms], k).toEqual([frames, 192, true, [96, 186], frames, 483 + (frames - 1) * 83]);
       expect(c?.seq.map((s) => s[1]), k).toEqual([483, ...Array(frames - 1).fill(83)]);
       expect(c?.seq.map((s) => s[0]), k).toEqual([...Array(frames).keys()]); // every frame is shown, once
     }
-    expect([anim.slots['03']?.clips.dance?.frames, anim.slots['03']?.clips.dance?.ms]).toEqual([8, 800]);
   });
   it("dragon 09's puff is 16 frames at 12 a second, and its cloud is unchanged", () => {
     const puff = anim.slots['09']?.clips['stink-puff'];
@@ -215,7 +225,7 @@ describe('the paws-down idle and sleep: the one frame a resting dragon shows', (
         if (paws) expect([c?.cols, c?.rows, c?.seq, c?.loop, c?.anchor], `${k} ${name}`).toEqual([1, 1, [[0, 83]], true, [96, 186]]);
         expect(restFrame(name, c as NonNullable<typeof c>), `${k} ${name}`).toBe(0);
       }
-      expect([s.clips.blink?.frames, s.clips['fly-in']?.frames], k).toEqual([4, 17]);
+      expect([s.clips.blink?.frames, s.clips['fly-in']?.frames], k).toEqual([4, FLY_INS[k]?.[0] ?? 17]);
     }
   });
 });

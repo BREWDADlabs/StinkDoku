@@ -20,9 +20,9 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-04-aqua-red-orange_blink.webp': 'f8ae49c3c2f5a3896f0148652063258bef2d8dc1f2ab29f118fa8e64f007e54f',
   'anim/dragon-05-rose-cyan_blink.webp': '240258ab90bbe7fc75d7cf30d058af86dfb06a944166c5f6190fc55c68992b86',
   'anim/dragon-01-peach-blue_fly-in.webp': '8b52097fb89433a85b6b262027e6c4ae3e9fe6254804998ff6da1b25fa33ab1d',
-  'anim/dragon-02-lime-purple_fly-in.webp': '62aec1011c501d4624ca69956923c4ce51e8f1742c59a55a072b07fe60148e9d',
+  'anim/dragon-02-lime-purple_fly-in.webp': 'e242c06851f24954fd5a7dba2d6c6e815015c080b3e2cc91a7b8a82f912eb93d',
   'anim/dragon-04-aqua-red-orange_fly-in.webp': 'e25baf2cac4f423806a5f2fd1f90f55fcf3b10e979c800930865beaf6e3d7db5',
-  'anim/dragon-05-rose-cyan_fly-in.webp': '7be41a105cc5aa395d2bd361ebf83138b1fc02468531e87a5044acc0f54fe40c',
+  'anim/dragon-05-rose-cyan_fly-in.webp': '333e506ffdc2220c3d6b19ab63aa7ef486a63dea7ca80a3354f258634e2a18f6',
   'anim/dragon-01-peach-blue_idle.webp': '9dd138f3ddd3665adf494ad74dded8c69d49563b2944bf33b556834981322127',
   'anim/dragon-01-peach-blue_sleep.webp': '15fe119c2134e123d9535f4b5f01f923df9cf4c8bc783c12bafdd84d823f0772',
   'anim/dragon-02-lime-purple_idle.webp': 'c52b39b51bf5293abee8310a74dcc04e16833bda20c30f762192aa477639a287',
@@ -60,9 +60,9 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-04-aqua-red-orange_sad.webp': 'e08091e4829c8a247aa773fb8b79da068c4fb3fc2c9abd08c2e32f9fd47e5c27',
   'anim/dragon-04-aqua-red-orange_surprised.webp': '6a54f3158849ad4d91a8d106fcf87beb49f598fb0096a266d149965bf3133694',
   'anim/dragon-04-aqua-red-orange_wave.webp': '2d3be4d055dba3858d84d7e7df0cce32bb6e43eaccf0a226e7625ff83e74c945',
-  'anim/dragon-05-rose-cyan_cheer.webp': '3ac17055d07bc49ea23fd35735a2940fe06628d8e7e9cc2dd6903de349a792a9',
+  'anim/dragon-05-rose-cyan_cheer.webp': 'f03dce93b69fcf302f34d3e419173449baa80465152b010c1aaef42f64ca00bc',
   'anim/dragon-05-rose-cyan_sad.webp': '05005b929ac7abce68b4a890b7ccb68810fe5fc05225f39ae16bf53395c02f40',
-  'anim/dragon-05-rose-cyan_surprised.webp': 'a77a7072600c1f5cbbf10937d49177c062bf91b8d885404b0f8bfedd7e06dac9',
+  'anim/dragon-05-rose-cyan_surprised.webp': '54142546f5a6fb85b5e8138758c995eb06a8a86ccf32f4ca01b99d8b46122f67',
   'anim/dragon-07-butter-periwinkle_bow.webp': 'ce679e778e65bc8ce1f08dd2c8f8400f9b5c8b91b8deed455ca1eb92dac8354b',
   'anim/dragon-07-butter-periwinkle_cheer.webp': '19b0421267bcd451e59f2b69cc73c08b5307428ad11be010f42d6cc26609e4b4',
   'anim/dragon-07-butter-periwinkle_wave.webp': 'f6ec40350fbd02d0604d40a8bf4e11e5ebda5b68d0fbd84956b3421df2932b39',
@@ -79,14 +79,24 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-07-butter-periwinkle_dance.webp': 'fdc648dd8867d4b69ae0e26886ceaea774a23a1a29c43a63380ec9bef2be577c',
   'anim/dragon-08-mint-gold_dance.webp': '6dea817db4fb5ae424d3c3cb93a62ea733ac6ee77865cf92b59d820d7f2652a1',
   'anim/dragon-09-apricot-lime_dance.webp': 'a973888c4ccc8fb9d1608bad21ce281b5dadda46296ad8d3fac74c3e782e62b4',
+  'anim/dragon-03-lavender-green_cheer.webp': '396ae8fb2045f1d270b01a5bd2b99e28bc99060dd954ab4065c4458bcc6db47e',
+  'anim/dragon-03-lavender-green_dance.webp': '48c07b4eef1d799f56c47112ea72a2119aca671106fc3a21d0e11a35b0dd01a0',
+  'anim/dragon-03-lavender-green_sad.webp': '937433bbdfb669cbd20d606ca60625c6548fa7db62179a47e152efefbf6dbdaa',
+  'anim/dragon-03-lavender-green_wave.webp': 'acdc539b9139718e187ce41eef5d98b441988fec68793287628a83946c804fae',
+  'anim/dragon-05-rose-cyan_bow.webp': '222bc0ebdac3a6681b4f2f31c032ab6666d2fc568a67ff9828a101a73c17bdbd',
+  'anim/dragon-06-sky-orange-peach_cheer.webp': 'ad7bdae3ce9495f6e6eb209465852f4b542034a6e67002142ab2801365fc3fd9',
+  'anim/dragon-07-butter-periwinkle_fly-in.webp': '51323eb6660a48b170ff9bdf22e35e2283487448fdf985b73c216332a6968aa5',
+  'anim/dragon-08-mint-gold_cheer.webp': '835d22d7522fce24b47e464b78cf5d1a8eb1fa992262806be5125d340686ccc1',
+  'anim/dragon-09-apricot-lime_cheer.webp': '9cd4218a8dfeaf07833ae02f4017f7359fd39ab0e153b74c97d5aa382db17a49',
+  'anim/dragon-09-apricot-lime_fly-in.webp': '94e5097e563e26460a264f122efb66070209cba318f880f0af286516320f8b50',
 };
-const REST_FILES = 103;
-const REST_DIGEST = '0ede765ec4d9e1c361b05c7120596dfe3a771c37795d788297a782109056865f';
+const REST_FILES = 94;
+const REST_DIGEST = '9a54b11fa2dbc19a473090a2c7c0a3b7219d7a30fe114282f82379e3f3443bcc';
 
 const listing = (): string[] => ['anim', 'dragons'].flatMap((dir) => readdirSync(resolve(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${dir}/${resolve(e.parentPath, e.name).slice(resolve(ROOT, dir).length + 1)}`)).sort();
 
 describe('the dragon pictures', () => {
-  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves, cheers, puffs and dances (all batches so far) are the approved files, to the byte', () => {
+  it('the paws-down stills, idles, sleeps, blinks and fly-ins and the library moves, cheers, fly-ins, puffs and dances (all batches so far) are the approved files, to the byte', () => {
     for (const [file, hash] of Object.entries(CHANGED)) expect(sha(file), file).toBe(hash);
   });
   it('every other picture of every dragon is exactly as before', () => {
