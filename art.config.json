@@ -1,6 +1,6 @@
 {
   "repo": "git@github.com:BREWDADlabs/StinkDoku-art.git",
-  "ref": "1fa217420396d8fb3d7f4077459703f7b3d84c13",
+  "ref": "557159b67e996693d686458c8cc6a51f41a93360",
   "paths": [
     "app/static/art",
     "app/static/scenes",
