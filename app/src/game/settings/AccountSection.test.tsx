@@ -70,6 +70,23 @@ describe('account section', () => {
     expect(svc.identity.link.createCode).toHaveBeenCalled();
     expect(document.body.textContent).toContain('ABCD EFGH');
   });
+  it('the code sheet warns that offline wins made after the code do not come along', async () => {
+    await mount();
+    await act(() => row('Link a device').click());
+    await act(() => inDialog('Show a link code')?.click());
+    await flush();
+    expect(document.body.textContent).toContain('Anything you win offline after this code is made will not come along.');
+  });
+  it('the join sheet says exactly what travels and what stays on each device', async () => {
+    await mount();
+    await act(() => row('Link a device').click());
+    await act(() => inDialog('I have a link code')?.click());
+    await flush();
+    const text = document.body.textContent ?? '';
+    expect(text).toContain('same name, friends, levels and stats');
+    expect(text).toContain('Scrapbook pictures and layout settings stay on each device.');
+    expect(text).not.toContain('same name, friends and progress');
+  });
   it('joining a code links the device and says who you are now', async () => {
     await mount();
     await act(() => row('Link a device').click());

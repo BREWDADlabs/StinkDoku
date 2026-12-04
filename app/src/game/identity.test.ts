@@ -55,6 +55,11 @@ describe('nickname', () => {
     expect(deps.ensureDevice).toHaveBeenCalledWith('Fresh Name');
     expect(deps.routes.setNickname).not.toHaveBeenCalled();
   });
+  it('a device that had no identity asks for a sync once it has one, so earlier play reaches the server', async () => {
+    const { deps } = setup(defaultSave(), {}, null);
+    await chooseNickname(deps, 'Fresh Name');
+    expect(deps.sync.request).toHaveBeenCalledTimes(1);
+  });
   it('says so when the filter refuses a name', async () => {
     const { deps } = setup(defaultSave(), { routes: { ...setup().deps.routes, setNickname: vi.fn(async () => Promise.reject({ code: 'bad_nickname' })) } });
     expect(await chooseNickname(deps, 'nope')).toEqual({ ok: false, message: 'That name is not allowed. Try another.' });
@@ -76,6 +81,31 @@ describe('linking', () => {
     expect(deps.link.join).toHaveBeenCalledWith('ABCDEFGH');
     expect(deps.setSynced).toHaveBeenCalledWith(true);
     expect(deps.sync.now).toHaveBeenCalled();
+  });
+  it('showing a code syncs first, so progress made before now is on the server when the code is used', async () => {
+    const order: string[] = [];
+    const { deps } = setup();
+    deps.sync.now = vi.fn(async () => (order.push('sync'), true));
+    deps.link.createCode = vi.fn(async () => (order.push('code'), { code: 'ABCDEFGH', expiresAt: 1 }));
+    expect(await showLinkCode(deps)).toEqual({ code: 'ABCDEFGH', expiresAt: 1 });
+    expect(order).toEqual(['sync', 'code']);
+  });
+  it('a device with no identity registers, then syncs, then makes the code', async () => {
+    const order: string[] = [];
+    const { deps } = setup(defaultSave(), {}, null);
+    const ensure = deps.ensureDevice;
+    deps.ensureDevice = vi.fn(async (n) => (order.push('register'), ensure(n)));
+    deps.sync.now = vi.fn(async () => (order.push('sync'), true));
+    deps.link.createCode = vi.fn(async () => (order.push('code'), { code: 'ABCDEFGH', expiresAt: 1 }));
+    await showLinkCode(deps);
+    expect(order).toEqual(['register', 'sync', 'code']);
+  });
+  it('a sync that cannot run (offline) or fails does not stop the code', async () => {
+    for (const now of [vi.fn(async () => false), vi.fn(async () => Promise.reject(new Error('down')))]) {
+      const { deps } = setup();
+      deps.sync.now = now;
+      expect(await showLinkCode(deps)).toEqual({ code: 'ABCDEFGH', expiresAt: 1 });
+    }
   });
   it('refuses a malformed code without calling the server, and explains server errors', async () => {
     const { deps } = setup();
