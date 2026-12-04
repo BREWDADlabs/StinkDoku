@@ -43,6 +43,7 @@ export function LinkCodeSheet({ open, code, say, onClose }: { open: boolean; cod
         {text}
       </p>
       <p class="note">{t('link.codeNote')}</p>
+      <p class="note">{t('link.codeWarn')}</p>
       <div class="btn-row">
         <Button variant="secondary" onClick={copy}>
           {t('link.copy')}

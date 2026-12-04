@@ -51,6 +51,7 @@ export async function chooseNickname(deps: IdentityDeps, name: string): Promise<
     const creds = deps.loadCreds();
     if (!creds) {
       await deps.ensureDevice(name);
+      deps.sync.request(); // a device with an identity can send what was played before it had one
     } else {
       const res = await deps.routes.setNickname(name);
       deps.saveCreds({ ...creds, nickname: res.nickname || name });
@@ -70,10 +71,14 @@ export async function randomNickname(deps: IdentityDeps): Promise<Outcome> {
   }
 }
 
-/** A fresh link code to type on the other device. Registers this device first when needed. */
+/**
+ * A fresh link code to type on the other device. Registers this device first when needed, and syncs before the code is
+ * made so what was played so far is on the server when the other device joins (a sync that cannot run does not stop the code).
+ */
 export async function showLinkCode(deps: IdentityDeps): Promise<{ code: string; expiresAt: number } | Outcome> {
   try {
     if (!deps.loadCreds()) await deps.ensureDevice(null);
+    await deps.sync.now().catch(() => false);
     return await deps.link.createCode();
   } catch (error) {
     return fail(linkErrorMessage(error as ErrorLike));
