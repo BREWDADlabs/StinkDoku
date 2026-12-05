@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 
 // The wrapper reads `globalThis.Capacitor` live on every call, so the native
@@ -138,15 +140,28 @@ describe('native: plugin calls, lifecycle', () => {
     expect(doc.removeEventListener).toHaveBeenCalledTimes(2);
   });
 
-  it('statusBar and hideSplash map to their plugins', async () => {
+  it('statusBar sets the status bar style through Capacitor SystemBars (the status bar only, never the navigation bar), and hideSplash maps to its plugin', async () => {
     const setStyle = vi.fn(() => Promise.resolve());
     const hide = vi.fn(() => Promise.resolve());
-    stubBridge({ StatusBar: { setStyle }, SplashScreen: { hide } });
+    stubBridge({ SystemBars: { setStyle }, SplashScreen: { hide } });
     await native.statusBar('dark');
     await native.statusBar('light');
-    expect(setStyle.mock.calls).toEqual([[{ style: 'DARK' }], [{ style: 'LIGHT' }]]);
+    await native.statusBar('default');
+    expect(setStyle.mock.calls).toEqual([[{ style: 'DARK', bar: 'StatusBar' }], [{ style: 'LIGHT', bar: 'StatusBar' }], [{ style: 'DEFAULT', bar: 'StatusBar' }]]);
     await native.hideSplash();
     expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it('statusBar no longer uses the StatusBar plugin (its deprecated color calls), and is a no-op without SystemBars', async () => {
+    const old = vi.fn(() => Promise.resolve());
+    stubBridge({ StatusBar: { setStyle: old } });
+    await expect(native.statusBar('dark')).resolves.toBeUndefined();
+    expect(old).not.toHaveBeenCalled();
+  });
+
+  it('package.json no longer depends on the StatusBar plugin', () => {
+    const pkg = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
+    expect(Object.keys(pkg.dependencies ?? {})).not.toContain('@capacitor/status-bar');
   });
 
   it('minimizeApp() calls the App plugin (Android back button)', async () => {
