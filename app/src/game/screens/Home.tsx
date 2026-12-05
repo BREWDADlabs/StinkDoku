@@ -11,6 +11,8 @@ import { dailyDoneDate, liveStreak } from '../../core/daily';
 import { inTutorial, levelNameLower } from '../../core/numbering';
 import { todayUTC } from '../../core/puzzle';
 import { useGame } from '../context';
+import type { Nav } from '../nav';
+import type { GameStore } from '../store/types';
 import { resumeTarget } from '../launch';
 import { skipTutorialAndPlay, startCampaign } from '../levelFlow';
 import { inboxOrNull } from '../live/liveBoot';
@@ -77,9 +79,23 @@ function useHomeTouch(): { 'data-touched'?: string; onPointerDown: () => void } 
   };
 }
 
-/** "Played before? Link a device": on Home until this device has won a level or has an identity. */
-function FirstRunLink({ won }: { won: boolean }) {
-  return won || loadCreds() ? null : <PlayedBefore onLinked={() => undefined} />;
+/**
+ * The two quiet links under the big Play button, on one row so Home is no taller for them: "Skip the tutorial" while in it, and
+ * "Played before? Link a device" until this device has won a level or has an identity.
+ */
+function HomeLinks({ store, nav, level }: { store: GameStore; nav: Nav; level: number }) {
+  const link = noWinYet(store.save.value) && !loadCreds();
+  if (!link && !inTutorial(level)) return null; // no empty row: Home stays exactly as tall as it was
+  return (
+    <div class="home-links">
+      {inTutorial(level) && (
+        <Button variant="text" onClick={() => void skipTutorialAndPlay(store).then(() => nav.push('play'))}>
+          {t('home.skipTutorial')}
+        </Button>
+      )}
+      {link && <PlayedBefore onLinked={() => undefined} />}
+    </div>
+  );
 }
 
 /** Home: the big Play button, the Daily card, Play a friend, and the small buttons. */
@@ -107,17 +123,7 @@ export function HomeScreen({ now = () => Date.now() }: { now?: () => number }) {
       >
         {t(resuming ? 'home.resume' : 'home.play', { name: levelNameLower(level) })}
       </Button>
-      <FirstRunLink won={!noWinYet(save)} />
-      {inTutorial(level) && (
-        <Button
-          variant="text"
-          onClick={() => {
-            void skipTutorialAndPlay(store).then(() => nav.push('play'));
-          }}
-        >
-          {t('home.skipTutorial')}
-        </Button>
-      )}
+      <HomeLinks store={store} nav={nav} level={level} />
       <section class="daily-card" aria-label={t('home.dailyTitle')}>
         <h2>{t('home.dailyTitle')}</h2>
         <p class="daily-streak">{streak > 0 ? (streak === 1 ? t('home.streakOne') : t('home.streak', { n: streak })) : t('home.noStreak')}</p>

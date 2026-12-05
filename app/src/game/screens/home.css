@@ -173,7 +173,8 @@
   /* Slimmer, but the bottom padding stays 8px larger than the top: the wooden picture's ledge is drawn there. */
   .screen-home > .btn-primary, html[data-skins~='btn-amber'] .screen-home > .btn-primary { min-height: 3rem; padding-block: 3px 11px; }
   /* Skip the tutorial is a text link: its own height already leaves air around the words. */
-  .screen-home > .btn-text { min-height: 2.75rem; margin-top: calc(-1 * var(--s2)); padding-block: 0; }
+  .screen-home > .btn-text, .screen-home > .home-links { margin-top: calc(-1 * var(--s2)); }
+  .screen-home > .btn-text, .home-links .btn-text { min-height: 2.75rem; padding-block: 0; }
   .daily-card { grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--s3); row-gap: var(--s1); padding: var(--s2) calc(var(--s3) + 1px); }
   .daily-card > * { grid-column: 1 / -1; }
   .daily-card > h2 { grid-column: 1; }
@@ -201,7 +202,7 @@
   /* Each part of the right half has its own row, named here: a part placed by row is laid out before one that is not,
      so leaving any to find its own place would put it out of order. A part that is not there leaves an empty row. */
   .screen-home > .btn-primary { grid-row: 2; margin-top: 0; }
-  .screen-home > .btn-text { grid-row: 3; }
+  .screen-home > .btn-text, .screen-home > .home-links { grid-row: 3; }
   .screen-home > .daily-card { grid-row: 4; }
   .screen-home > .note { grid-row: 5; }
   .screen-home > .list-row { grid-row: 6; }
@@ -240,3 +241,7 @@
   .screen-daily { gap: var(--s1); padding-block: var(--s2); }
   .cal b, .cal i { min-height: 1.75rem; }
 }
+
+/* The two quiet links share one row (small, each on one line) so Home is no taller for "Played before?"; on a narrow phone the row wraps between them. */
+.home-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: var(--s2); }
+.home-links .btn { font-size: var(--fs-sm); white-space: nowrap; padding-inline: var(--s2); }

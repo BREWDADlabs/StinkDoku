@@ -169,13 +169,13 @@ for (const p of POSTURES) {
   test.describe(`iPhone Duo, ${p.name} (${p.w}x${p.h})`, () => {
     for (const [who, save, count] of [
       ['a player on level 2', SAVE, 9],
-      ['a new player', null, 10],
+      ['a new player', null, 11],
     ] as const) {
       test(`Home fits, for ${who}`, async ({ page }) => {
         await open(page, p, save);
         const home = await fits(page, ['[data-screen="home"] button', '.wordmark', '.mascot'], p.inset);
         expect(home.over, 'Home is taller than the screen (px)').toBeLessThanOrEqual(1);
-        expect(home.count, 'Play, (Skip,) the Daily button, Play a friend and six small buttons, the wordmark and the picture').toBe(count + 2);
+        expect(home.count, 'Play, (Skip, Played before?,) the Daily button, Play a friend and six small buttons, the wordmark and the picture').toBe(count + 2);
         expect(home.bad, 'Home').toEqual([]);
         expect(await page.locator('.mascot').evaluate((el) => el.getBoundingClientRect().height), 'the picture still shows').toBeGreaterThanOrEqual(60);
       });

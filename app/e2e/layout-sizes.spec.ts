@@ -62,7 +62,7 @@ for (const [w, h] of [[375, 647], [320, 568]] as const) {
   test(`${w}x${h}: every control on Home and on Levels can be reached`, async ({ page }) => {
     await open(page, w, h, null); // a new player: Home is at its tallest, with "Skip the tutorial"
     const home = await unreachable(page, '[data-screen="home"]');
-    expect(home.count, 'Home: Play, Skip, Daily, Play a friend and the six small buttons').toBe(10);
+    expect(home.count, 'Home: Play, Skip, Played before?, Daily, Play a friend and the six small buttons').toBe(11);
     expect(home.bad, 'Home').toEqual([]);
     expect(await noSideScroll(page), 'Home does not scroll sideways').toBe(true);
     await page.getByRole('button', { name: 'All levels', exact: true }).click();
