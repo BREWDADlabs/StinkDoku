@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAnimator, setSharedAnimator } from '../../brand/anim';
 import { toastMessage } from '../../brand/ui';
 import { ApiError } from '../../platform/api';
+import { VERSION } from '../../platform/config';
 import { createPuzzleSource } from '../../platform/gen';
 import { defaultExtras, defaultSave, defaultSettings } from '../../platform/saveTypes';
 import { storage } from '../../platform/storage';
@@ -66,9 +67,9 @@ describe('pure helpers', () => {
 });
 
 const tapsOpen = async (): Promise<void> => {
-  for (let i = 0; i < TAPS_TO_OPEN - 1; i++) await press('StinkDoku 1.0.0');
+  for (let i = 0; i < TAPS_TO_OPEN - 1; i++) await press(`StinkDoku ${VERSION}`);
   expect(document.body.textContent).not.toContain('Enter today’s tester code.');
-  await press('StinkDoku 1.0.0');
+  await press(`StinkDoku ${VERSION}`);
   expect(document.body.textContent).toContain('Enter today’s tester code.');
 };
 

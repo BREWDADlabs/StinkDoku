@@ -1,7 +1,7 @@
 {
   "name": "stinkdoku",
-  "version": "1.0.0",
-  "build": 52,
+  "version": "1.0.1",
+  "build": 53,
   "private": true,
   "type": "module",
   "description": "StinkDoku: a no-ads dragon logic puzzle. A Preact client (app/) built by Vite and a Cloudflare Worker API (src/worker/).",

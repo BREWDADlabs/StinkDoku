@@ -1,0 +1,2 @@
+"Played before? Link a device" is now on your first screen and on Home until you win your first level, so moving to a new phone is easy.
+A game left alone for ten minutes now pauses itself, and the time you were away is not counted.

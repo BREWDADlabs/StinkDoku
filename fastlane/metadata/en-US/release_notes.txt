@@ -1,4 +1,2 @@
-Every dragon now has all five moves: bow, wave, dance, sad and surprised.
-New victory cheers, and four dragons have smoother fly-ins when you win.
-Back no longer gets stuck after you finish the Daily Race.
-Linking a device now sends your latest levels and stats first, and the link screens say what comes along.
+"Played before? Link a device" is now on your first screen and on Home until you win your first level, so moving to a new phone is easy.
+A game left alone for ten minutes now pauses itself, and the time you were away is not counted.
