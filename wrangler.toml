@@ -2,6 +2,9 @@ name = "stinky-dragons"
 main = "src/worker/index.js"
 compatibility_date = "2026-11-02"
 workers_dev = true
+# Off on purpose: a version uploaded from the command line carries this Worker's production bindings (the live D1 database and R2
+# buckets), so a preview URL for it would run new code against live data. The live deployment is unaffected.
+preview_urls = false
 
 # The client is built by Vite into app/dist. Workers Builds runs this for previews.
 [build]
