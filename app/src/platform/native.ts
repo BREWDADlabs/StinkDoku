@@ -47,13 +47,17 @@ function copyText(text: string, url: string): Promise<boolean> {
   return Promise.resolve(false);
 }
 
-// ---- Status bar and splash --------------------------------------------------
-/** `theme` is the game's own theme; the glyph color is the opposite (DARK = light text on a dark background). */
+// ---- Status bar (SystemBars) and splash -------------------------------------
+/**
+ * `theme` is the game's own theme; the glyph color is the opposite (DARK = light text on a dark background). It goes through
+ * Capacitor's built-in SystemBars (the status bar only, never the navigation bar): the old StatusBar plugin read and set the
+ * deprecated window status bar color, which Google Play flags and Android 15 and later ignore.
+ */
 export function statusBar(theme: 'light' | 'dark' | 'default' = 'light'): Promise<void> {
-  const StatusBar = plugin<{ setStyle(o: unknown): unknown }>('StatusBar');
-  if (!StatusBar) return Promise.resolve();
+  const SystemBars = plugin<{ setStyle(o: unknown): unknown }>('SystemBars');
+  if (!SystemBars) return Promise.resolve();
   const style = theme === 'dark' ? 'DARK' : theme === 'default' ? 'DEFAULT' : 'LIGHT';
-  return call(() => StatusBar.setStyle({ style })).then(() => undefined);
+  return call(() => SystemBars.setStyle({ style, bar: 'StatusBar' })).then(() => undefined);
 }
 
 export function hideSplash(): Promise<void> {
