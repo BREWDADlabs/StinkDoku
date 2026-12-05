@@ -130,7 +130,7 @@ function betterScene(a, b) {
 }
 
 // What a reset clears: pictures, lessons, badges and counts; the layout preferences stay.
-function clearedExtras(x) {
+export function clearedExtras(x) {
   return { ...defaultExtras(), prefs: { ...x.prefs }, prefsUpdatedAt: x.prefsUpdatedAt };
 }
 

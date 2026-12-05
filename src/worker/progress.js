@@ -12,7 +12,7 @@
 
 import { json, jsonError, nowMs, readJson } from './util.js';
 import { requireDevice } from './auth.js';
-import { mergeProgress, normalizeProgress, STAT_SUM_KEYS } from '../shared/progress.js';
+import { clearedExtras, COUNT_LEN, mergeProgress, normalizeProgress, STAT_SUM_KEYS } from '../shared/progress.js';
 
 // A synced campaign carries one small entry per completed level (about 30 bytes each),
 // so the default 8 KB body cap in readJson() would be passed after roughly 270 levels
@@ -51,6 +51,13 @@ function applySyncSeq(sync, deviceId, seq, incoming) {
       incoming.stats[key] = Math.max(0, now - already);
       last.delta[key] = Math.max(already, now);
     }
+    // The dragon counts of the optional extras are gains too, and are counted once the same way.
+    if (incoming.extras) {
+      const seen = Array.isArray(last.delta.counts) ? last.delta.counts : Array(COUNT_LEN).fill(0);
+      const sent = incoming.extras.counts;
+      incoming.extras.counts = sent.map((now, i) => Math.max(0, now - (Number(seen[i]) || 0)));
+      last.delta.counts = sent.map((now, i) => Math.max(Number(seen[i]) || 0, now));
+    }
     return;
   }
   if (!last && Object.keys(sync).length >= MAX_SYNC_DEVICES) {
@@ -58,6 +65,7 @@ function applySyncSeq(sync, deviceId, seq, incoming) {
   }
   const delta = {};
   for (const key of STAT_SUM_KEYS) delta[key] = incoming.stats[key];
+  if (incoming.extras) delta.counts = [...incoming.extras.counts];
   sync[deviceId] = { seq, delta };
 }
 
@@ -79,6 +87,8 @@ const FIRST_SYNC_LIMIT = { games: 5000, stars: 15000, wins: 45000, totalTime: 18
 
 function dropImplausibleGain(storedStats, incoming) {
   const limit = storedStats.games > 0 ? GAIN_LIMIT : FIRST_SYNC_LIMIT;
+  // A dragon cannot have been placed more often than a game is won (each win places one of each, so the same limit).
+  if (incoming.extras && incoming.extras.counts.some((n) => n > limit.wins)) incoming.extras.counts = Array(COUNT_LEN).fill(0);
   if (!STAT_SUM_KEYS.some((key) => incoming.stats[key] > limit[key])) return;
   for (const key of STAT_SUM_KEYS) incoming.stats[key] = 0;
 }
@@ -148,7 +158,8 @@ export async function deleteProgressRoute(request, env, now = nowMs(env)) {
   const row = await env.DB.prepare('select progress from players where id = ?')
     .bind(auth.device.player_id).first();
   const before = normalizeProgress(parseProgress(row && row.progress) || {});
-  const emptied = normalizeProgress({ c: before.c, r: now, settings: before.settings, settingsUpdatedAt: before.settingsUpdatedAt, updatedAt: now });
+  // The pictures, lessons, badges and dragon counts go with the progress; the two layout preferences stay, like the settings.
+  const emptied = normalizeProgress({ c: before.c, r: now, settings: before.settings, settingsUpdatedAt: before.settingsUpdatedAt, updatedAt: now, extras: before.extras ? clearedExtras(before.extras) : undefined });
   await env.DB.prepare('update players set progress = ?, progress_updated_at = ? where id = ?')
     .bind(JSON.stringify(emptied), now, auth.device.player_id).run();
   return json({ reset: true, updatedAt: now, r: now }, 200, request);
