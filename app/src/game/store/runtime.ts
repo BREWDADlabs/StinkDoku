@@ -3,7 +3,7 @@ import { signal } from '@preact/signals';
 import type { Play } from '../../core/board';
 import type { FeedbackEvent } from '../../core/feedback';
 import type { Hint } from '../../core/hints';
-import type { Mode } from '../../core/pause';
+import { IDLE_PAUSE_MS, type Mode } from '../../core/pause';
 import { SLEEP_AFTER_MS } from '../../brand/animMath';
 import { createClock, type Clock } from './clock';
 import { createPersister, type Persister } from './persist';
@@ -31,6 +31,8 @@ export interface Runtime {
   emit(items: FeedbackEvent[]): void;
   /** Losses per campaign level since the app started (used for the Skip button). */
   losses: Record<number, number>;
+  /** Set by the store: called with the clock time that ran since the last touch, once that reaches IDLE_PAUSE_MS. */
+  idle: { fn: ((ranMs: number) => void) | null };
 }
 
 function createSignals(p: Persistence): Runtime['s'] {
@@ -120,6 +122,8 @@ export function createRuntime(o: { persistence: Persistence; now?: () => number 
   const s = createSignals(p);
   let visible = true;
   let lastTouch = now();
+  let ranSinceTouch = 0; // clock time since the last touch: time the app was hidden or paused is not in it
+  const idle: Runtime['idle'] = { fn: null };
   const over = (): boolean => Boolean(s.play.value?.done || s.play.value?.lost);
   const writeProgress = (): void => saveProgress(s, p);
   const persister = createPersister(writeProgress);
@@ -128,13 +132,16 @@ export function createRuntime(o: { persistence: Persistence; now?: () => number 
     onTick(delta) {
       const slot = Math.floor(s.elapsedMs.value / (CLOCK_SAVE_SECONDS * 1000));
       advance(s, now(), delta);
+      ranSinceTouch += delta;
       if (now() - lastTouch > SLEEP_AFTER_MS) s.asleep.value = true;
+      if (ranSinceTouch >= IDLE_PAUSE_MS) idle.fn?.(ranSinceTouch);
       if (Math.floor(s.elapsedMs.value / (CLOCK_SAVE_SECONDS * 1000)) !== slot) saveClock(s, p, persister);
     },
   });
   return {
     s,
     losses: {},
+    idle,
     now,
     persistence: p,
     persister,
@@ -156,6 +163,7 @@ export function createRuntime(o: { persistence: Persistence; now?: () => number 
     },
     touch() {
       lastTouch = now();
+      ranSinceTouch = 0;
       s.asleep.value = false;
     },
     emit(items) {

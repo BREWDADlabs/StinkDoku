@@ -24,6 +24,9 @@ export function autoPausable(mode: Mode | undefined): boolean {
   return mode === 'campaign' || mode === 'daily';
 }
 
+/** A board that runs for this long without a touch pauses itself (the player has walked away). */
+export const IDLE_PAUSE_MS = 10 * 60 * 1000;
+
 /** A saved level or daily entry, as it is stored in the device save. */
 export interface SavedEntry {
   done?: boolean;

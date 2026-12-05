@@ -180,6 +180,19 @@ function lossActions(rt: Runtime): Pick<Actions, 'secondWind' | 'tryAgain' | 'sk
   };
 }
 
+/**
+ * Ten minutes of running clock without a touch: the board pauses itself and those minutes are not charged. A race keeps
+ * its clock on the server and a match cannot pause, so only a campaign or a daily practice board is paused.
+ */
+function watchIdle(rt: Runtime, pause: () => void): void {
+  const { s } = rt;
+  rt.idle.fn = (ranMs) => {
+    if (!autoPausable(s.mode.value ?? undefined) || s.paused.value) return;
+    s.elapsedMs.value = Math.max(0, s.elapsedMs.value - ranMs);
+    pause();
+  };
+}
+
 function lifecycleActions(rt: Runtime): Pick<Actions, 'go' | 'startPlay' | 'pause' | 'resume' | 'restart' | 'setVisible' | 'touch'> {
   const { s } = rt;
   const pause = (): void => {
@@ -188,6 +201,7 @@ function lifecycleActions(rt: Runtime): Pick<Actions, 'go' | 'startPlay' | 'paus
     rt.saveNow();
     rt.refreshClock();
   };
+  watchIdle(rt, pause);
   return {
     go: (screen) => {
       s.screen.value = screen;
