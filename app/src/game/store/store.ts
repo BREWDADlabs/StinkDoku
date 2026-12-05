@@ -203,9 +203,7 @@ function lifecycleActions(rt: Runtime): Pick<Actions, 'go' | 'startPlay' | 'paus
   };
   watchIdle(rt, pause);
   return {
-    go: (screen) => {
-      s.screen.value = screen;
-    },
+    go: (screen) => void (s.screen.value = screen),
     startPlay({ mode, puzzle, level, date }: StartOptions) {
       if (rt.persister.pending()) rt.saveNow();
       const key = keyOf(mode, level ?? null, date ?? null);
