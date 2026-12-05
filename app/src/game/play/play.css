@@ -337,3 +337,10 @@ body:has([data-screen='play']) .toast-host { bottom: calc(max(env(safe-area-inse
 @media (max-width: 639.98px) and (orientation: portrait) {
   [data-text='large'] .screen-play > .h2h-bar { padding-top: var(--s1); row-gap: 2px; }
 }
+
+/* "Played before? Link a device" on a first-run board once the coach is gone: one quiet link under the board. */
+.link-offer {
+  display: flex;
+  justify-content: center;
+  padding: 0.25rem 0;
+}

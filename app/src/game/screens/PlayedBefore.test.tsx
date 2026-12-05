@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAnimator, setSharedAnimator } from '../../brand/anim';
 import { levelPuzzle } from '../../core/levels';
 import { clearCreds, saveCreds } from '../../platform/save';
+import { storage } from '../../platform/storage';
 import { defaultExtras, defaultSave, defaultSettings, type SaveV2 } from '../../platform/saveTypes';
 import { setAccountServices } from '../accountServices';
 import { GameCtx } from '../context';
@@ -18,7 +19,8 @@ import { HomeScreen } from './Home';
 import { PlayScreen } from './Play';
 
 let host: HTMLElement;
-beforeEach(() => {
+beforeEach(async () => {
+  await storage.init();
   setSharedAnimator(createAnimator({ fetchImpl: async () => ({ ok: false, json: async () => ({}) }) }));
   setAccountServices(fakeServices());
 });

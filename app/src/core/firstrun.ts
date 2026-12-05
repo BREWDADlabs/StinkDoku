@@ -87,6 +87,14 @@ export function hasProgress(read: Reader): boolean {
   return progressReason(read) !== null;
 }
 
+/**
+ * True while this device has never won a level: a first level that was started and not finished still counts. This is when
+ * "Played before? Link a device" is offered, so a player moving to a new phone can always find it.
+ */
+export function noWinYet(save: { unlocked: number; levels: Record<string, { done?: boolean } | undefined> }): boolean {
+  return save.unlocked <= 1 && !Object.values(save.levels).some((level) => level?.done);
+}
+
 /** True only on a truly fresh install: open the first-run flow, with a quiet "Played before?" link. */
 export function needsFirstRun(read: Reader): boolean {
   return !hasProgress(read);

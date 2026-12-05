@@ -18,7 +18,8 @@ import { useGame } from '../context';
 import { createFeedback } from '../feedback';
 import { H2hPlay } from '../h2h/H2hPlay';
 import { RaceDone } from '../race/RaceDone';
-import { Coach, activeCoach, coachSkipped } from '../play/Coach';
+import { Coach, PlayedBefore, activeCoach, coachSkipped } from '../play/Coach';
+import { noWinYet } from '../../core/firstrun';
 import { HintPanel } from '../play/HintPanel';
 import { SpeechBubble } from '../play/SpeechBubble';
 import { Hud } from '../play/Hud';
@@ -110,8 +111,8 @@ function useLessonGate(store: GameStore) {
   return <LessonView lesson={due} index={LESSONS.indexOf(due)} total={LESSONS.length} onDone={finish} onSkip={finish} onSkipTutorial={leave} level={level} />;
 }
 
-/** A brand-new player on the first level: the one place "Played before?" is offered. */
-const level1New = (store: GameStore): boolean => store.level.value === 1 && store.save.value.unlocked === 1 && Object.keys(store.save.value.levels).length === 0;
+/** A player who has not won a level yet, on the first level: "Played before?" is offered here (and on Home). */
+const level1New = (store: GameStore): boolean => store.level.value === 1 && noWinYet(store.save.value);
 
 /** For a player still inside the tutorial, on a tutorial level in play: leave it for the level shown as "Level 1". The tutorial stays on the map. */
 function tutorialSkip(store: GameStore): (() => void) | undefined {
@@ -231,6 +232,11 @@ export function PlayScreen() {
       {flow.bar}
       <div class="under-board">
         {coach && <Coach step={coach} level={store.level.value} onSkip={() => (coachSkipped.value = true)} playedBefore={level1New(store)} onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />}
+        {!coach && !store.hint.value && !held && level1New(store) && (
+          <div class="link-offer">
+            <PlayedBefore onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />
+          </div>
+        )}
         {store.hint.value && !held && <HintPanel hint={store.hint.value} speaker={hintSpeaker(play, store.hint.value)} onMark={() => void store.markHint()} onDismiss={() => store.dismissHint()} />}
       </div>
       <Toolbar

@@ -1,3 +1,6 @@
+import { noWinYet } from '../../core/firstrun';
+import { loadCreds } from '../../platform/save';
+import { PlayedBefore } from '../play/Coach';
 import { useEffect, useState } from 'preact/hooks';
 import { Dragon } from '../../brand/Dragon';
 import { sharedAnimator } from '../../brand/anim';
@@ -74,6 +77,11 @@ function useHomeTouch(): { 'data-touched'?: string; onPointerDown: () => void } 
   };
 }
 
+/** "Played before? Link a device": on Home until this device has won a level or has an identity. */
+function FirstRunLink({ won }: { won: boolean }) {
+  return won || loadCreds() ? null : <PlayedBefore onLinked={() => undefined} />;
+}
+
 /** Home: the big Play button, the Daily card, Play a friend, and the small buttons. */
 export function HomeScreen({ now = () => Date.now() }: { now?: () => number }) {
   const { store, nav } = useGame();
@@ -83,7 +91,6 @@ export function HomeScreen({ now = () => Date.now() }: { now?: () => number }) {
   const unfinished = resumeTarget(save, today);
   const resuming = unfinished?.mode === 'campaign';
   const level = unfinished?.mode === 'campaign' ? unfinished.level : save.unlocked;
-  const done = dailyDoneDate(save, today) !== null;
   const countdown = useCountdown(now);
   const streak = liveStreak(save, today);
   const touch = useHomeTouch();
@@ -100,6 +107,7 @@ export function HomeScreen({ now = () => Date.now() }: { now?: () => number }) {
       >
         {t(resuming ? 'home.resume' : 'home.play', { name: levelNameLower(level) })}
       </Button>
+      <FirstRunLink won={!noWinYet(save)} />
       {inTutorial(level) && (
         <Button
           variant="text"
@@ -113,7 +121,7 @@ export function HomeScreen({ now = () => Date.now() }: { now?: () => number }) {
       <section class="daily-card" aria-label={t('home.dailyTitle')}>
         <h2>{t('home.dailyTitle')}</h2>
         <p class="daily-streak">{streak > 0 ? (streak === 1 ? t('home.streakOne') : t('home.streak', { n: streak })) : t('home.noStreak')}</p>
-        <p class="daily-next">{done ? t('home.dailyDone') : ''} {t('home.nextIn', { time: countdown })}</p>
+        <p class="daily-next">{dailyDoneDate(save, today) !== null ? t('home.dailyDone') : ''} {t('home.nextIn', { time: countdown })}</p>
         <Button full onClick={() => nav.push('daily')}>
           {t(unfinished?.mode === 'daily' ? 'home.practiceResume' : 'home.dailyPlay')}
         </Button>

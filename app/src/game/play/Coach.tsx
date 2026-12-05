@@ -22,7 +22,7 @@ export function activeCoach(level: number | null, play: Play, mode: string | nul
 }
 
 /** "Played before?": enter a link code from another device. Only a brand-new player is offered it. */
-function PlayedBefore({ onLinked }: { onLinked: () => void }) {
+export function PlayedBefore({ onLinked }: { onLinked: () => void }) {
   const [open, setOpen] = useState(false);
   return (
     <>
