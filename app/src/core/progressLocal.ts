@@ -15,9 +15,10 @@ import {
   type Rec,
   type Stats,
 } from './progress';
+import { foldExtras, isEmptyExtras, normalizeCounts, normalizeExtras, resetLocalExtras, type ExtrasSync, type LocalExtras } from './progressExtras';
 
-/** The device save mapped to the sync blob. Only done levels sync. */
-export function progressFromLocal(data: unknown, settings: unknown, now = 0): ProgressBlob {
+/** The device save mapped to the sync blob. Only done levels sync. `extras` is the device's extras (scrapbook, lessons, badges, dragon counts, two preferences). */
+export function progressFromLocal(data: unknown, settings: unknown, now = 0, extras: LocalExtras | null = null): ProgressBlob {
   const src = rec(data);
   const levels: Record<string, unknown> = {};
   for (const [rawLevel, raw] of Object.entries(rec(src.levels))) {
@@ -38,6 +39,16 @@ export function progressFromLocal(data: unknown, settings: unknown, now = 0): Pr
     settings,
     settingsUpdatedAt: rec(settings).settingsUpdatedAt,
     updatedAt: now,
+    extras: extras
+      ? {
+          scenes: extras.scenes,
+          lessons: extras.lessons,
+          badges: extras.badges,
+          counts: extras.dragonCounts,
+          prefs: { leftHanded: rec(extras.prefs).leftHanded, relaxed: rec(extras.prefs).relaxed },
+          prefsUpdatedAt: extras.prefsUpdatedAt,
+        }
+      : undefined,
   });
 }
 
@@ -51,8 +62,9 @@ export function syncPayload(
   baseline: unknown,
   now = 0,
   knownLevels: Record<string, Partial<LevelBlob>> | null = null,
+  extras: LocalExtras | null = null,
 ): ProgressBlob {
-  const current = progressFromLocal(data, settings, now);
+  const current = progressFromLocal(data, settings, now, extras);
   if (knownLevels && typeof knownLevels === 'object') {
     for (const [level, mine] of Object.entries(current.levels)) {
       const known = knownLevels[level];
@@ -65,7 +77,14 @@ export function syncPayload(
   const stats = defaultStats();
   for (const key of STAT_SUM_KEYS) stats[key] = Math.max(0, current.stats[key] - base.stats[key]);
   stats.bestStreak = current.stats.bestStreak;
-  return { ...current, stats };
+  const out: ProgressBlob = { ...current, stats };
+  if (out.extras) {
+    // The dragon counts go as a delta from the server's totals at the last reply, like stats.
+    const sent = normalizeCounts(extras?.syncedCounts);
+    out.extras = { ...out.extras, counts: out.extras.counts.map((n, i) => Math.max(0, n - (sent[i] as number))) };
+    if (isEmptyExtras(out.extras)) delete out.extras;
+  }
+  return out;
 }
 
 function applyReset(data: LocalData, server: ProgressBlob): boolean {
@@ -105,13 +124,15 @@ function applyLevels(data: LocalData, server: ProgressBlob): boolean {
 /**
  * Folds a server blob back into the device `data` and `settings`. Returns true when something changed.
  * `sentStats` is the `data.stats` snapshot taken when the request was sent: a game finished while the
- * request was in flight is kept locally and sent on the next sync.
+ * request was in flight is kept locally and sent on the next sync. `ext` is the device's extras, changed in place, with the
+ * dragon counts as sent; a reply without an `extras` part (a Worker that does not know it) changes nothing there.
  */
 export function applyServerProgress(
   data: LocalData,
   settings: LocalSettings,
   blob: unknown,
   sentStats: Partial<Stats> | null = null,
+  ext: ExtrasSync | null = null,
 ): boolean {
   const server = normalizeProgress(blob);
   // An older campaign on the server must not restore unlocks/levels into the current campaign: its level numbers mean other boards.
@@ -123,6 +144,7 @@ export function applyServerProgress(
   if (applyReset(data, server)) {
     sentStats = null;
     changed = true;
+    if (ext?.extras) resetLocalExtras(ext);
   }
   const unlocked = Math.max(nonNegativeInt(data.unlocked) || 1, server.unlocked);
   if (unlocked !== data.unlocked) {
@@ -152,6 +174,9 @@ export function applyServerProgress(
     }
     settings.settingsUpdatedAt = server.settingsUpdatedAt;
   }
+  const sentExtras = rec(blob).extras;
+  if (ext?.extras && sentExtras && typeof sentExtras === 'object' && foldExtras(ext, normalizeExtras(sentExtras))) changed = true;
+
   data.progressUpdatedAt = server.updatedAt;
   data.syncedStats = { ...server.stats };
   return changed;

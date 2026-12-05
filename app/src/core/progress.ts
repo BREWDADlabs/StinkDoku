@@ -5,6 +5,8 @@
 // mark `r` drops the levels, unlock and stats of a blob saved before a reset.
 // PROGRESS_VERSION and CAMPAIGN_VERSION must never change here: changing either wipes saved campaigns.
 
+import { clearedExtras, isEmptyExtras, mergeExtras, normalizeExtras, type ExtrasBlob } from './progressExtras';
+
 export const PROGRESS_VERSION = 1;
 export const CAMPAIGN_VERSION = 3;
 
@@ -45,6 +47,8 @@ export interface ProgressBlob {
   settings: SettingsBlob;
   settingsUpdatedAt: number;
   updatedAt: number;
+  /** Scrapbook, lessons, badges, dragon counts and two layout preferences; left out when empty (progressExtras.ts). */
+  extras?: ExtrasBlob;
 }
 
 /** A saved level on this device. Unknown fields are kept. */
@@ -134,7 +138,7 @@ export function normalizeProgress(input: unknown): ProgressBlob {
     levels[level] = { stars, seconds };
   }
 
-  return {
+  const out: ProgressBlob = {
     v: PROGRESS_VERSION,
     c: nonNegativeInt(src.c),
     r: src.r == null ? null : nonNegativeInt(src.r),
@@ -145,6 +149,9 @@ export function normalizeProgress(input: unknown): ProgressBlob {
     settingsUpdatedAt: nonNegativeInt(src.settingsUpdatedAt),
     updatedAt: nonNegativeInt(src.updatedAt),
   };
+  const extras = normalizeExtras(src.extras);
+  if (!isEmptyExtras(extras)) out.extras = extras;
+  return out;
 }
 
 function mergeLevels(A: ProgressBlob, B: ProgressBlob): Record<string, LevelBlob> {
@@ -180,6 +187,7 @@ export function mergeProgress(a: unknown, b: unknown, { reset = false }: { reset
     stale.levels = {};
     stale.unlocked = 1;
     stale.stats = defaultStats();
+    if (stale.extras) stale.extras = clearedExtras(stale.extras);
   }
   const r = A.r == null ? B.r : B.r == null ? A.r : Math.max(A.r, B.r);
   // A blob from an older campaign contributes no levels/unlocked once a newer campaign is involved.
@@ -196,7 +204,7 @@ export function mergeProgress(a: unknown, b: unknown, { reset = false }: { reset
   for (const key of STAT_SUM_KEYS) stats[key] = A.stats[key] + B.stats[key];
   stats.bestStreak = Math.max(A.stats.bestStreak, B.stats.bestStreak);
   const settings = A.settingsUpdatedAt >= B.settingsUpdatedAt ? A.settings : B.settings;
-  return {
+  const out: ProgressBlob = {
     v: PROGRESS_VERSION,
     c,
     r,
@@ -207,4 +215,9 @@ export function mergeProgress(a: unknown, b: unknown, { reset = false }: { reset
     settingsUpdatedAt: Math.max(A.settingsUpdatedAt, B.settingsUpdatedAt),
     updatedAt: Math.max(A.updatedAt, B.updatedAt),
   };
+  if (A.extras || B.extras) {
+    const extras = mergeExtras(A.extras, B.extras);
+    if (!isEmptyExtras(extras)) out.extras = extras;
+  }
+  return out;
 }

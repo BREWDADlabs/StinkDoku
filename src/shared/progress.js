@@ -4,7 +4,12 @@
 // same rules apply wherever progress is combined, so the server and every device
 // agree. The syncable blob is deliberately small:
 //
-//   { v, unlocked, levels:{[n]:{stars,seconds}}, stats, settings, settingsUpdatedAt, updatedAt }
+//   { v, unlocked, levels:{[n]:{stars,seconds}}, stats, settings, settingsUpdatedAt, updatedAt, extras? }
+//
+// `extras` (optional, left out when empty) carries what the scrapbook, the lessons, the badges and the dragon counts hold, and
+// the two layout preferences: scenes/lessons/badges are unions (the earlier first-seen date wins), counts are summed as deltas
+// like stats, the preferences are last write wins by their own stamp. A blob without it (builds 50 to 52) is merged as before
+// and never empties stored extras.
 //
 // Merge rules (the whole point of "nothing is lost"):
 //   * unlocked      → the HIGHER unlocked level
@@ -67,6 +72,102 @@ function pickSettings(input) {
   return out;
 }
 
+// ---- extras ---------------------------------------------------------------
+const ID_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,47}$/;
+export const COUNT_LEN = 10;
+const MAX_SCENES = 400;
+const MAX_LESSONS = 64;
+const MAX_BADGES = 200;
+
+const rec = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const validId = (id) => typeof id === 'string' && ID_RE.test(id);
+const dateText = (v) => (typeof v === 'string' && v.length > 0 && v.length <= 32 ? v : null);
+
+export function normalizeCounts(input) {
+  const out = Array(COUNT_LEN).fill(0);
+  if (Array.isArray(input)) for (let i = 0; i < COUNT_LEN; i++) out[i] = nonNegativeInt(input[i]);
+  return out;
+}
+
+export function defaultExtras() {
+  return { scenes: {}, lessons: [], badges: {}, counts: Array(COUNT_LEN).fill(0), prefs: { leftHanded: false, relaxed: false }, prefsUpdatedAt: 0 };
+}
+
+// The clean, fully shaped extras (ids checked, sizes capped, in a fixed order so equal data is equal text).
+export function normalizeExtras(input) {
+  const src = rec(input);
+  const out = defaultExtras();
+  for (const id of Object.keys(rec(src.scenes)).filter(validId).sort().slice(0, MAX_SCENES)) {
+    const e = rec(src.scenes[id]);
+    const first = dateText(e.first);
+    if (first === null) continue;
+    out.scenes[id] = { first, level: Number.isInteger(e.level) && e.level >= 0 ? e.level : null };
+  }
+  if (Array.isArray(src.lessons)) out.lessons = [...new Set(src.lessons.filter(validId))].sort().slice(0, MAX_LESSONS);
+  for (const id of Object.keys(rec(src.badges)).filter(validId).sort().slice(0, MAX_BADGES)) {
+    const day = dateText(src.badges[id]);
+    if (day !== null) out.badges[id] = day;
+  }
+  out.counts = normalizeCounts(src.counts);
+  const prefs = rec(src.prefs);
+  out.prefs = { leftHanded: Boolean(prefs.leftHanded), relaxed: Boolean(prefs.relaxed) };
+  out.prefsUpdatedAt = nonNegativeInt(src.prefsUpdatedAt);
+  return out;
+}
+
+export function isEmptyExtras(x) {
+  return Object.keys(x.scenes).length === 0 && x.lessons.length === 0 && Object.keys(x.badges).length === 0
+    && x.counts.every((n) => n === 0) && !x.prefs.leftHanded && !x.prefs.relaxed && x.prefsUpdatedAt === 0;
+}
+
+// The earlier first-seen date wins; on a tie the lower level (a number before none).
+function betterScene(a, b) {
+  if (a.first !== b.first) return a.first < b.first ? a : b;
+  if (a.level === b.level) return a;
+  if (a.level === null) return b;
+  if (b.level === null) return a;
+  return a.level <= b.level ? a : b;
+}
+
+// What a reset clears: pictures, lessons, badges and counts; the layout preferences stay.
+function clearedExtras(x) {
+  return { ...defaultExtras(), prefs: { ...x.prefs }, prefsUpdatedAt: x.prefsUpdatedAt };
+}
+
+function mergePrefs(A, B) {
+  if (A.prefsUpdatedAt !== B.prefsUpdatedAt) {
+    const win = A.prefsUpdatedAt > B.prefsUpdatedAt ? A : B;
+    return { ...win.prefs };
+  }
+  return { leftHanded: A.prefs.leftHanded || B.prefs.leftHanded, relaxed: A.prefs.relaxed || B.prefs.relaxed };
+}
+
+function mergeExtras(a, b) {
+  const A = a || defaultExtras();
+  const B = b || defaultExtras();
+  const scenes = {};
+  for (const id of new Set([...Object.keys(A.scenes), ...Object.keys(B.scenes)])) {
+    const sa = A.scenes[id];
+    const sb = B.scenes[id];
+    const win = !sa ? sb : (!sb ? sa : betterScene(sa, sb));
+    scenes[id] = { first: win.first, level: win.level };
+  }
+  const badges = {};
+  for (const id of new Set([...Object.keys(A.badges), ...Object.keys(B.badges)])) {
+    const da = A.badges[id];
+    const db = B.badges[id];
+    badges[id] = da === undefined ? db : (db === undefined ? da : (da <= db ? da : db));
+  }
+  return {
+    scenes,
+    lessons: [...new Set([...A.lessons, ...B.lessons])].sort(),
+    badges,
+    counts: A.counts.map((n, i) => n + B.counts[i]),
+    prefs: mergePrefs(A, B),
+    prefsUpdatedAt: Math.max(A.prefsUpdatedAt, B.prefsUpdatedAt),
+  };
+}
+
 // Coerces a possibly-malformed / partial blob into the clean canonical shape.
 export function normalizeProgress(input) {
   const src = input && typeof input === 'object' ? input : {};
@@ -86,7 +187,7 @@ export function normalizeProgress(input) {
     levels[level] = { stars, seconds };
   }
 
-  return {
+  const out = {
     v: PROGRESS_VERSION,
     c: nonNegativeInt(src.c),
     r: src.r == null ? null : nonNegativeInt(src.r),
@@ -97,6 +198,9 @@ export function normalizeProgress(input) {
     settingsUpdatedAt: nonNegativeInt(src.settingsUpdatedAt),
     updatedAt: nonNegativeInt(src.updatedAt),
   };
+  const extras = normalizeExtras(src.extras);
+  if (!isEmptyExtras(extras)) out.extras = extras;
+  return out;
 }
 
 // Combines two progress blobs. Commutative and idempotent for the monotonic fields;
@@ -113,6 +217,7 @@ export function mergeProgress(a, b, { reset = false } = {}) {
     stale.levels = {};
     stale.unlocked = 1;
     stale.stats = defaultStats();
+    if (stale.extras) stale.extras = clearedExtras(stale.extras);
   }
   const r = A.r == null ? B.r : (B.r == null ? A.r : Math.max(A.r, B.r));
   // A blob from an older campaign contributes no levels/unlocked once a newer campaign is involved.
@@ -139,7 +244,7 @@ export function mergeProgress(a, b, { reset = false } = {}) {
 
   const settings = A.settingsUpdatedAt >= B.settingsUpdatedAt ? A.settings : B.settings;
 
-  return {
+  const out = {
     v: PROGRESS_VERSION,
     c,
     r,
@@ -150,12 +255,18 @@ export function mergeProgress(a, b, { reset = false } = {}) {
     settingsUpdatedAt: Math.max(A.settingsUpdatedAt, B.settingsUpdatedAt),
     updatedAt: Math.max(A.updatedAt, B.updatedAt),
   };
+  if (A.extras || B.extras) {
+    const extras = mergeExtras(A.extras, B.extras);
+    if (!isEmptyExtras(extras)) out.extras = extras;
+  }
+  return out;
 }
 
 // ---- client <-> blob mapping -------------------------------------------
 
 // The client `data.levels` entry is `{done, stars, seconds}`; only done levels sync.
-export function progressFromLocal(data, settings, now = 0) {
+// `extras` is the device's extras (scenes, lessons, badges, dragonCounts, prefs, prefsUpdatedAt), or null.
+export function progressFromLocal(data, settings, now = 0, extras = null) {
   const src = data && typeof data === 'object' ? data : {};
   const levels = {};
   const srcLevels = src.levels && typeof src.levels === 'object' ? src.levels : {};
@@ -176,6 +287,14 @@ export function progressFromLocal(data, settings, now = 0) {
     settings,
     settingsUpdatedAt: settings && settings.settingsUpdatedAt,
     updatedAt: now,
+    extras: extras ? {
+      scenes: extras.scenes,
+      lessons: extras.lessons,
+      badges: extras.badges,
+      counts: extras.dragonCounts,
+      prefs: { leftHanded: rec(extras.prefs).leftHanded, relaxed: rec(extras.prefs).relaxed },
+      prefsUpdatedAt: extras.prefsUpdatedAt,
+    } : undefined,
   });
 }
 
@@ -187,8 +306,9 @@ export function progressFromLocal(data, settings, now = 0) {
 // session a win sends one level instead of the whole campaign (about 30 KB at 1000
 // levels). The server merges whatever arrives, so leaving levels out loses nothing.
 // Without it (first sync, new identity, after a reset) every level is sent.
-export function syncPayload(data, settings, baseline, now = 0, knownLevels = null) {
-  const current = progressFromLocal(data, settings, now);
+// The dragon counts go as a delta from `extras.syncedCounts` (the server's totals at the last reply), like stats.
+export function syncPayload(data, settings, baseline, now = 0, knownLevels = null, extras = null) {
+  const current = progressFromLocal(data, settings, now, extras);
   if (knownLevels && typeof knownLevels === 'object') {
     for (const [level, mine] of Object.entries(current.levels)) {
       const known = knownLevels[level];
@@ -201,7 +321,13 @@ export function syncPayload(data, settings, baseline, now = 0, knownLevels = nul
   const stats = defaultStats();
   for (const key of STAT_SUM_KEYS) stats[key] = Math.max(0, current.stats[key] - base.stats[key]);
   stats.bestStreak = current.stats.bestStreak;
-  return { ...current, stats };
+  const out = { ...current, stats };
+  if (out.extras) {
+    const sent = normalizeCounts(rec(extras).syncedCounts);
+    out.extras = { ...out.extras, counts: out.extras.counts.map((n, i) => Math.max(0, n - sent[i])) };
+    if (isEmptyExtras(out.extras)) delete out.extras;
+  }
+  return out;
 }
 
 // Folds a server blob back into the client's `data` and `settings`. Returns true when
@@ -212,7 +338,10 @@ export function syncPayload(data, settings, baseline, now = 0, knownLevels = nul
 // totals; without the snapshot the reply overwrote it and that game was lost from the
 // stats. With it, the difference is kept locally (and sent on the next sync, because
 // `syncedStats` is the server's totals).
-export function applyServerProgress(data, settings, blob, sentStats = null) {
+//
+// `ext` ({ extras, sentCounts }) is the device's extras, changed in place, and the dragon counts as they were when the request
+// was sent. A reply without an `extras` part (a Worker that does not know it) changes nothing there.
+export function applyServerProgress(data, settings, blob, sentStats = null, ext = null) {
   const server = normalizeProgress(blob);
   // An older campaign on the server must not restore unlocks/levels into the remapped campaign.
   if (server.c < CAMPAIGN_VERSION) { server.levels = {}; server.unlocked = 1; }
@@ -233,6 +362,10 @@ export function applyServerProgress(data, settings, blob, sentStats = null) {
     data.progressReset = server.r;
     sentStats = null;
     changed = true;
+    if (ext && ext.extras) {
+      Object.assign(ext.extras, { scenes: {}, lessons: [], badges: {}, dragonCounts: Array(COUNT_LEN).fill(0), syncedCounts: Array(COUNT_LEN).fill(0) });
+      ext.sentCounts = null;
+    }
   }
 
   const unlocked = Math.max(nonNegativeInt(data.unlocked) || 1, server.unlocked);
@@ -273,7 +406,43 @@ export function applyServerProgress(data, settings, blob, sentStats = null) {
     settings.settingsUpdatedAt = server.settingsUpdatedAt;
   }
 
+  if (ext && ext.extras && blob && typeof blob === 'object' && blob.extras && typeof blob.extras === 'object' && foldExtras(ext, normalizeExtras(blob.extras))) changed = true;
+
   data.progressUpdatedAt = server.updatedAt;
   data.syncedStats = { ...server.stats };
+  return changed;
+}
+
+// Folds the server's extras into the device's. Returns true when something changed.
+function foldExtras(ext, X) {
+  const L = ext.extras;
+  let changed = false;
+  if (!L.scenes || typeof L.scenes !== 'object') L.scenes = {};
+  for (const [id, s] of Object.entries(X.scenes)) {
+    const mine = L.scenes[id];
+    const win = mine ? betterScene(mine, s) : s;
+    if (!mine || mine.first !== win.first || mine.level !== win.level) { L.scenes[id] = { first: win.first, level: win.level }; changed = true; }
+  }
+  if (!Array.isArray(L.lessons)) L.lessons = [];
+  for (const id of X.lessons) if (!L.lessons.includes(id)) { L.lessons.push(id); changed = true; }
+  if (!L.badges || typeof L.badges !== 'object') L.badges = {};
+  for (const [id, day] of Object.entries(X.badges)) {
+    if (L.badges[id] === undefined || day < L.badges[id]) { L.badges[id] = day; changed = true; }
+  }
+  const mine = normalizeCounts(L.dragonCounts);
+  const sent = ext.sentCounts ? normalizeCounts(ext.sentCounts) : null;
+  const next = X.counts.map((total, i) => (sent ? total + Math.max(0, mine[i] - sent[i]) : Math.max(total, mine[i])));
+  if (JSON.stringify(next) !== JSON.stringify(L.dragonCounts)) { L.dragonCounts = next; changed = true; }
+  if (JSON.stringify(X.counts) !== JSON.stringify(L.syncedCounts)) { L.syncedCounts = [...X.counts]; changed = true; }
+  const stamp = nonNegativeInt(L.prefsUpdatedAt);
+  if (!L.prefs || typeof L.prefs !== 'object') L.prefs = {};
+  if (X.prefsUpdatedAt > stamp) {
+    L.prefs.leftHanded = X.prefs.leftHanded;
+    L.prefs.relaxed = X.prefs.relaxed;
+    L.prefsUpdatedAt = X.prefsUpdatedAt;
+    changed = true;
+  } else if (X.prefsUpdatedAt === stamp) {
+    for (const key of ['leftHanded', 'relaxed']) if (X.prefs[key] && !L.prefs[key]) { L.prefs[key] = true; changed = true; }
+  }
   return changed;
 }
