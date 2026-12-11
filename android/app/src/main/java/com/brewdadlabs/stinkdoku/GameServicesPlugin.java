@@ -12,34 +12,16 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
 /**
- * Optional Google Play Games sign-in.
- *
- * <p>This is deliberately a STUB. Play Games Services cannot initialize without a
- * project registered in the Google Play Console (the SDK refuses to start without a
- * valid APP_ID), so the plugin reports {@code available:false / reason:"not_configured"}
- * and the game carries on with auto-assigned nicknames and friend codes. Nothing about
- * playing, racing or friending depends on it.
- *
- * <p>To enable it later:
- * <ol>
- *   <li>Create the Play Games Services project in the Play Console and copy its id.</li>
- *   <li>android/app/build.gradle: add
- *       {@code implementation "com.google.android.gms:play-services-games-v2:<latest>"}</li>
- *   <li>android/app/src/main/AndroidManifest.xml, inside {@code <application>}: add
- *       {@code <meta-data android:name="com.google.android.gms.games.APP_ID"
- *       android:value="@string/play_games_project_id" />} and put
- *       {@code <string name="play_games_project_id">123456789</string>} in strings.xml.</li>
- *   <li>Replace the method bodies below with the real calls:
- *       {@code PlayGames.getGamesSignInClient(activity).signIn()} and
- *       {@code PlayGames.getPlayersClient(activity).getCurrentPlayer()}. Keep the same
- *       result shapes so no JavaScript changes are needed.</li>
- * </ol>
+ * Optional Google Play Games sign-in. The player starts it from Settings; nothing asks on first run and the game is
+ * unchanged without it. The real SDK lives only in the Play build (see PlayGamesBridges in src/play); the GitHub build
+ * and any Play build without a project id report {@code available:false / reason:"not_configured"}.
  */
 @CapacitorPlugin(name = "GameServices")
 public class GameServicesPlugin extends Plugin {
 
     private static final String PLATFORM = "android";
     private static final String NOT_CONFIGURED = "not_configured";
+    private final PlayGamesBridge games = PlayGamesBridges.get();
 
     /** @return the device's memory in bytes, so Home can choose how much animation to load. */
     @PluginMethod
@@ -89,20 +71,25 @@ public class GameServicesPlugin extends Plugin {
     /** @return whether Play Games sign-in can be used on this build. */
     @PluginMethod
     public void isAvailable(PluginCall call) {
+        boolean ready = games.configured(getContext());
         JSObject result = new JSObject();
-        result.put("available", false);
+        result.put("available", ready);
         result.put("platform", PLATFORM);
-        result.put("reason", NOT_CONFIGURED);
+        if (!ready) result.put("reason", NOT_CONFIGURED);
         call.resolve(result);
     }
 
     /** @return the signed-in player, or a graceful "not available" result. */
     @PluginMethod
     public void signIn(PluginCall call) {
-        JSObject result = new JSObject();
-        result.put("signedIn", false);
-        result.put("reason", NOT_CONFIGURED);
-        call.resolve(result);
+        games.signIn(getActivity(), (signedIn, reason, playerId, displayName) -> {
+            JSObject result = new JSObject();
+            result.put("signedIn", signedIn);
+            if (reason != null) result.put("reason", reason);
+            if (playerId != null) result.put("playerId", playerId);
+            if (displayName != null) result.put("displayName", displayName);
+            call.resolve(result);
+        });
     }
 
     /** Play Games sign-in is managed by the Play Games app, so this is a no-op. */
