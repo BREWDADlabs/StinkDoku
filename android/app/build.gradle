@@ -19,6 +19,11 @@ def uploadProps = new Properties()
 if (uploadPropsFile.isFile()) {
     uploadPropsFile.withInputStream { uploadProps.load(it) }
 }
+// The Google Play Games project id (digits only) comes from configuration, never from the repo: Gradle property
+// `stinkdokuPlayGamesProjectId` (e.g. in ~/.gradle/gradle.properties) or env STINKDOKU_PLAY_GAMES_PROJECT_ID. Empty by
+// default, which keeps Play Games "not_configured" and the game unchanged.
+def rawGamesId = (project.findProperty('stinkdokuPlayGamesProjectId') ?: System.getenv('STINKDOKU_PLAY_GAMES_PROJECT_ID') ?: '').toString().trim()
+def playGamesProjectId = rawGamesId ==~ /\d+/ ? rawGamesId : ''
 def hasUploadKey = ['storeFile', 'storePassword', 'keyAlias', 'keyPassword'].every { uploadProps.getProperty(it) }
 
 android {
@@ -35,6 +40,18 @@ android {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    // Two builds of one app (same application id): `play` for Google Play (carries Play Games sign-in) and `github` for the
+    // GitHub / Obtainium APK (no Google services at all).
+    flavorDimensions "store"
+    productFlavors {
+        play {
+            dimension "store"
+            resValue "string", "play_games_project_id", playGamesProjectId
+        }
+        github {
+            dimension "store"
         }
     }
     signingConfigs {
@@ -67,24 +84,26 @@ android {
     }
 }
 
-// A copy of each APK named after the version (StinkDoku-1.0.0-27-debug.apk), for sharing by hand, in
-// build/outputs/named. The APKs themselves keep the names Capacitor and Android Studio expect (app-debug.apk), so
-// `npm run android` still finds what it installs.
-['debug', 'release'].each { type ->
-    def cap = type.capitalize()
-    def named = tasks.register("copyNamed${cap}Apk", Copy) {
-        from(layout.buildDirectory.dir("outputs/apk/${type}")) {
-            include "app-${type}*.apk"
-            rename { "StinkDoku-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}-${type}.apk" }
+// A copy of each APK named after the version (StinkDoku-1.0.1-54-github-release.apk), for sharing by hand, in
+// build/outputs/named. The APKs themselves keep the names Gradle and Android Studio expect (app-github-release.apk).
+// Tasks: copyNamed{Play|Github}{Debug|Release}Apk, run after assemble{Play|Github}{Debug|Release}.
+['play', 'github'].each { flavor ->
+    ['debug', 'release'].each { type ->
+        def suffix = "${flavor.capitalize()}${type.capitalize()}"
+        def named = tasks.register("copyNamed${suffix}Apk", Copy) {
+            from(layout.buildDirectory.dir("outputs/apk/${flavor}/${type}")) {
+                include "app-${flavor}-${type}*.apk"
+                rename { "StinkDoku-${android.defaultConfig.versionName}-${android.defaultConfig.versionCode}-${flavor}-${type}.apk" }
+            }
+            into layout.buildDirectory.dir('outputs/named')
         }
-        into layout.buildDirectory.dir('outputs/named')
+        tasks.matching { it.name == "assemble${suffix}" }.configureEach { finalizedBy named }
     }
-    tasks.matching { it.name == "assemble${cap}" }.configureEach { finalizedBy named }
 }
 
 // Never ship an unsigned release by accident: fail release tasks without the upload key.
 gradle.taskGraph.whenReady { graph ->
-    if (!hasUploadKey && graph.allTasks.any { it.project == project && it.name ==~ /(bundle|assemble|package)Release.*/ }) {
+    if (!hasUploadKey && graph.allTasks.any { it.project == project && it.name ==~ /(bundle|assemble|package)\w*Release.*/ }) {
         throw new GradleException("Release signing is not configured: ${uploadPropsPath} is missing or incomplete.")
     }
 }
@@ -101,6 +120,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    // Optional Play Games sign-in: the Play build only. The github flavor has no Google services.
+    playImplementation "com.google.android.gms:play-services-games-v2:22.1.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
