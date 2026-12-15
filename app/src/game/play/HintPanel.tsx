@@ -24,14 +24,29 @@ export function HintPanel({ hint, onMark, onDismiss, speaker }: HintPanelProps) 
   const v = speaker === undefined ? undefined : VOICES[speaker];
   const text = hintText(hint);
   const ref = useRef<HTMLElement>(null);
-  useLayoutEffect(() => fitUnderBoard(ref.current), [text]);
   const more = useRef<HTMLParagraphElement>(null);
   // A sentence that scrolls inside the panel fades at its bottom while there is more of it, so a half line is not taken for the end.
   const markMore = (): void => {
     const el = more.current;
-    if (el) el.toggleAttribute('data-more', el.scrollHeight - el.scrollTop > el.clientHeight + 1);
+    if (!el) return;
+    // Cut the box to a whole number of lines, so the last line shown is whole and the fade shows there is more.
+    el.style.maxHeight = '';
+    if (el.scrollHeight > el.clientHeight + 1) {
+      const line = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3 || 20;
+      const whole = Math.max(1, Math.floor(el.clientHeight / line)) * line;
+      if (whole < el.clientHeight) el.style.maxHeight = `${whole}px`;
+    }
+    el.toggleAttribute('data-more', el.scrollHeight - el.scrollTop > el.clientHeight + 1);
   };
-  useLayoutEffect(markMore, [text]);
+  useLayoutEffect(() => fitUnderBoard(ref.current), [text]);
+  useLayoutEffect(() => {
+    markMore();
+    const screen = ref.current?.closest('.screen-play');
+    if (!screen || typeof ResizeObserver === 'undefined') return undefined;
+    const watch = new ResizeObserver(markMore); // the room changes with the screen (the screen's own size is not changed by the cut)
+    watch.observe(screen);
+    return () => watch.disconnect();
+  }, [text]);
   return (
     <section class="hint-panel" aria-label={t('game.hint')} ref={ref}>
       {v && speaker !== undefined && (
@@ -72,6 +87,7 @@ function fitUnderBoard(panel: HTMLElement | null): (() => void) | undefined {
   const fit = (): void => {
     screen.removeAttribute('data-hint-over');
     screen.style.removeProperty('--hint-room');
+    panel.querySelector<HTMLElement>('.hint-text')?.style.removeProperty('max-height'); // measured whole, before it is cut to whole lines
     const actions = panel.querySelector('.hint-actions');
     const box = panel.getBoundingClientRect();
     const cut = panel.scrollHeight > panel.clientHeight + 1 || (actions !== null && actions.getBoundingClientRect().bottom > box.bottom + 0.5);
