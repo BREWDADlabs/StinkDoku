@@ -105,6 +105,8 @@ export interface Extras {
   };
   /** Friends Live: the one-time note on the Friends screen (online status is off until you turn it on) was shown. */
   friendsNoteSeen?: boolean;
+  /** The Friends room size picked last on this device (6 to 9). Device-local, never synced; missing means the default (core/h2hSize.ts). */
+  h2hSize?: number;
   [key: string]: unknown;
 }
 

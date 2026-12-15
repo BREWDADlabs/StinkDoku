@@ -7,7 +7,8 @@ import { UiArt } from '../art';
 import { accountServices } from '../accountServices';
 import { useGame } from '../context';
 import { takeH2hIntent } from '../h2hIntent';
-import { H2H_DEFAULT_SIZE, H2H_SIZES, h2hState, type H2hState } from '../h2h/session';
+import { h2hDefaultSize } from '../../core/h2hSize';
+import { H2H_SIZES, h2hState, type H2hState } from '../h2h/session';
 import { ChallengeWait } from '../live/ChallengeWait';
 import { TopBack } from '../TopBack';
 
@@ -23,11 +24,16 @@ function copyOrShare(code: string): void {
 
 function Menu({ onCreate, onJoin, onQuick, friends }: { onCreate: (n: number) => void; onJoin: (code: string) => void; onQuick: () => void; friends: () => void }) {
   const [code, setCode] = useState('');
-  const [size, setSize] = useState(String(H2H_DEFAULT_SIZE));
+  const { store } = useGame();
+  const [size, setSize] = useState(String(h2hDefaultSize(store.save.peek(), store.extras.peek().h2hSize)));
+  const pick = (next: string): void => {
+    setSize(next);
+    store.updateExtras((e) => ({ ...e, h2hSize: Number(next) }));
+  };
   return (
     <>
       <p>{t('h2h.intro')}</p>
-      <Segmented label={t('h2h.size')} value={size} options={H2H_SIZES.map((n) => ({ value: String(n), label: `${n}×${n}` }))} onChange={setSize} />
+      <Segmented label={t('h2h.size')} value={size} options={H2H_SIZES.map((n) => ({ value: String(n), label: `${n}×${n}` }))} onChange={pick} />
       <p class="note">{t('h2h.sizeNote')}</p>
       <Button variant="primary" full onClick={() => onCreate(Number(size))}>
         <Icon name="home" inline /> {t('h2h.create')}
