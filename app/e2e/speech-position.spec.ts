@@ -125,7 +125,7 @@ for (const size of WIN_SIZES) {
 }
 
 // The line a dragon says when its hint is marked sits where a mistake line does: under the board (beside it on a screen on its side).
-for (const size of SIZES.filter((x) => x.name !== 'Duo outer')) {
+for (const size of [...SIZES.filter((x) => x.name !== 'Duo outer'), ...SIDE]) {
   test(`${size.name}: the marked-hint line covers no square`, async ({ page }) => {
     await page.setViewportSize({ width: size.w, height: size.h });
     await page.addInitScript((save) => {
@@ -151,7 +151,7 @@ for (const size of SIZES.filter((x) => x.name !== 'Duo outer')) {
 }
 
 // After 45 seconds with no play a dragon yawns in a line under the board (beside it on a screen on its side), over no square.
-for (const size of SIZES.filter((x) => x.name !== 'Duo outer')) {
+for (const size of [...SIZES.filter((x) => x.name !== 'Duo outer'), ...SIDE]) {
   test(`${size.name}: the yawn line covers no square`, async ({ page }) => {
     await page.clock.install();
     await page.setViewportSize({ width: size.w, height: size.h });
@@ -163,7 +163,7 @@ for (const size of SIZES.filter((x) => x.name !== 'Duo outer')) {
     await page.goto('/');
     await page.getByRole('button', { name: /Play level 2/ }).click();
     await page.getByRole('gridcell').first().waitFor();
-    await page.clock.runFor(50_000);
+    await page.clock.runFor(46_500); // the yawn is at 45 s and its line stays 2.6 s
     const bubble = page.locator('.speech[data-kind="yawn"]');
     await expect(bubble).toBeVisible();
     const board = (await page.getByRole('grid').boundingBox()) as { x: number; y: number; width: number; height: number };
