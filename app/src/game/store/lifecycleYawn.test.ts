@@ -16,9 +16,9 @@ const advance = (ms: number): void => {
     vi.advanceTimersByTime(step);
   }
 };
-function open(mode: 'campaign' | 'daily' | 'race' | 'h2h') {
+function open(mode: 'campaign' | 'daily' | 'race' | 'h2h', level = 21) {
   const store: GameStore = createGameStore({ persistence: persistence(), now: () => clock });
-  store.startPlay({ mode, puzzle: PUZZLE, level: mode === 'campaign' ? 4 : undefined, date: mode === 'daily' ? '2026-11-17' : undefined });
+  store.startPlay({ mode, puzzle: PUZZLE, level: mode === 'campaign' ? level : undefined, date: mode === 'daily' ? '2026-11-17' : undefined });
   const yawns: number[] = [];
   let seen = store.events.peek().seq;
   effect(() => {
@@ -47,6 +47,13 @@ describe('the dragons yawn when you have been thinking a while', () => {
     store.tap(5);
     advance(46_000);
     expect(yawns).toHaveLength(2);
+  });
+  it('not on a coached tutorial board (the coach card is under the board)', () => {
+    for (const level of [1, 3, 4, 10]) {
+      const coached = open('campaign', level);
+      advance(50_000);
+      expect(coached.yawns, `level ${level}`).toEqual([]);
+    }
   });
   it('never once the dragons are asleep (a long gap between ticks, such as a backgrounded app, goes straight to sleep)', () => {
     const { yawns } = open('campaign');

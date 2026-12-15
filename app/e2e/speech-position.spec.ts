@@ -159,9 +159,9 @@ for (const size of [...SIZES.filter((x) => x.name !== 'Duo outer'), ...SIDE]) {
       localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
       localStorage.setItem('stinky-seen-how', '1');
       localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
-    }, SAVE);
+    }, { ...SAVE, unlocked: 40 }); // a coached tutorial board (the first levels) never yawns
     await page.goto('/');
-    await page.getByRole('button', { name: /Play level 2/ }).click();
+    await page.getByRole('button', { name: /Play level \d\d/ }).click();
     await page.getByRole('gridcell').first().waitFor();
     await page.clock.runFor(46_500); // the yawn is at 45 s and its line stays 2.6 s
     const bubble = page.locator('.speech[data-kind="yawn"]');

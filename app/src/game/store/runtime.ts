@@ -2,6 +2,7 @@
 import { signal } from '@preact/signals';
 import type { Play } from '../../core/board';
 import type { FeedbackEvent } from '../../core/feedback';
+import { coachStep } from '../../core/coach';
 import type { Hint } from '../../core/hints';
 import { IDLE_PAUSE_MS, type Mode } from '../../core/pause';
 import { SLEEP_AFTER_MS, YAWN_AFTER_MS } from '../../brand/animMath';
@@ -110,10 +111,16 @@ function saveClock(s: Runtime['s'], p: Persistence, persister: Persister): void 
   if (next) p.writeSave(next);
 }
 
+/** A coached board (tutorial levels): the player is reading the coach card under the board, so no bubble lands on it. */
+function coached(s: Runtime['s']): boolean {
+  const play = s.play.value;
+  return s.mode.value === 'campaign' && play !== null && coachStep(s.level.value, play) !== null;
+}
+
 /** A long think: no play for YAWN_AFTER_MS (but not yet asleep) on a campaign or daily board, and no hint open (the player is reading it). */
 function yawnDue(s: Runtime['s'], idleMs: number): boolean {
   const mode = s.mode.value;
-  return idleMs > YAWN_AFTER_MS && idleMs <= SLEEP_AFTER_MS && (mode === 'campaign' || mode === 'daily') && !s.hint.value;
+  return idleMs > YAWN_AFTER_MS && idleMs <= SLEEP_AFTER_MS && (mode === 'campaign' || mode === 'daily') && !s.hint.value && !coached(s);
 }
 
 /** Tells the screen to yawn; returns true (the yawn is spent until the next play). */
