@@ -8,6 +8,7 @@ import { GameCtx } from './context';
 import { h2hState, idleState } from './h2h/session';
 import { createNav, type Nav } from './nav';
 import { RaceCard } from './race/RaceCard';
+import { FriendsScreen } from './screens/Friends';
 import { H2hScreen } from './screens/H2h';
 import { fakeServices } from './settings/fakeServices';
 import { createGameStore } from './store/store';
@@ -87,6 +88,8 @@ describe('Play a friend offline', () => {
     goOffline();
     await mount(() => <H2hScreen />);
     expect(document.body.textContent).toContain('Dragons need internet to play a friend');
+    const art = document.querySelector('img.ui-art-offline');
+    expect([art?.getAttribute('src'), art?.getAttribute('alt')], 'the dozing dragon, decoration only').toEqual(['art/ui/offline.webp', '']);
     expect(button('Play a level')).toBeDefined();
     await act(() => (button('Try again') as HTMLButtonElement).click());
     expect(button('Create a room'), 'still offline').toBeUndefined();
@@ -103,5 +106,15 @@ describe('Play a friend offline', () => {
     });
     expect(store.play.value).not.toBeNull();
     expect(nav.current.value).toBe('play');
+  });
+});
+
+describe('the Friends screen offline', () => {
+  it('shows the dozing dragon above the note, with Try again', async () => {
+    goOffline();
+    await mount(() => <FriendsScreen />);
+    expect(document.body.textContent).toContain('Dragons need internet for friends');
+    expect(document.querySelector('img.ui-art-offline')?.getAttribute('src')).toBe('art/ui/offline.webp');
+    expect(button('Try again')).toBeDefined();
   });
 });

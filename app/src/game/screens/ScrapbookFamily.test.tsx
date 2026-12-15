@@ -69,6 +69,11 @@ describe('Scrapbook', () => {
     expect(host.querySelectorAll('.pic.found')).toHaveLength(2);
     expect(host.querySelectorAll('.pic.empty')).toHaveLength(2);
     expect(host.querySelector('.pic.empty')?.getAttribute('aria-label')).toBe('Not found yet');
+    // a locked page is the padlock picture, with the way to unlock it written under it
+    const lock = host.querySelector('.pic.empty img.ui-art-scrapbook-locked');
+    expect([lock?.getAttribute('src'), lock?.getAttribute('alt')]).toEqual(['art/ui/scrapbook-locked.webp', '']);
+    expect(host.querySelectorAll('.pic.empty img.ui-art-scrapbook-locked')).toHaveLength(2);
+    expect(host.querySelector('.pic.empty')?.textContent).toContain('Win a level to find it');
     expect(host.querySelector('.pic.found figcaption')?.textContent).toContain('Scene b');
     expect(host.querySelector('.pic.found figcaption')?.textContent).toContain('First seen Nov 10, tutorial 7');
     expect(host.querySelector('.pic.found img')?.getAttribute('alt')).toBe('Picture b');

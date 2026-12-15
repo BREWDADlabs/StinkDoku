@@ -123,3 +123,29 @@ for (const size of WIN_SIZES) {
     }
   });
 }
+
+// The line a dragon says when its hint is marked sits where a mistake line does: under the board (beside it on a screen on its side).
+for (const size of SIZES.filter((x) => x.name !== 'Duo outer')) {
+  test(`${size.name}: the marked-hint line covers no square`, async ({ page }) => {
+    await page.setViewportSize({ width: size.w, height: size.h });
+    await page.addInitScript((save) => {
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+      localStorage.setItem('stinky-seen-how', '1');
+      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
+    }, SAVE);
+    await page.goto('/');
+    await page.getByRole('button', { name: /Play level 2/ }).click();
+    await page.getByRole('button', { name: /^Hint/ }).click();
+    const mark = page.getByRole('button', { name: 'Mark it for me' });
+    if ((await mark.count()) === 0) return; // not a hint that can be marked
+    await mark.click();
+    const bubble = page.locator('.speech[data-kind="marked"]');
+    await expect(bubble).toBeVisible();
+    await page.waitForTimeout(400);
+    const board = (await page.getByRole('grid').boundingBox()) as { x: number; y: number; width: number; height: number };
+    const line = (await bubble.boundingBox()) as { x: number; y: number; width: number; height: number };
+    const sideways = size.w > size.h;
+    if (sideways) expect(line.x, 'beside the board').toBeGreaterThanOrEqual(board.x + board.width - 4);
+    else expect(line.y, 'under the board').toBeGreaterThanOrEqual(board.y + board.height - 12);
+  });
+}
