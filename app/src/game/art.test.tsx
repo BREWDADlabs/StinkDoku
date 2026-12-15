@@ -15,10 +15,13 @@ import { createRevealController } from './win/reveal';
 import { RevealLayer } from './win/RevealLayer';
 
 const root = (path: string): string => resolve(process.cwd(), path);
-/** The pixel size in a WebP file's header (the extended format, which every file with transparency uses). */
+/** The pixel size in a WebP file's header: the extended format (every file with transparency) or a plain lossy one (a picture with none). */
 function webpSize(file: string): { w: number; h: number } {
   const b = readFileSync(root(`app/static/${file}`));
-  expect(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 16)).toBe('RIFFWEBPVP8X');
+  expect(b.toString('latin1', 0, 4) + b.toString('latin1', 8, 12)).toBe('RIFFWEBP');
+  const kind = b.toString('latin1', 12, 16);
+  if (kind === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff }; // the frame header after the 3-byte tag and start code
+  expect(kind).toBe('VP8X');
   return { w: b.readUIntLE(24, 3) + 1, h: b.readUIntLE(27, 3) + 1 };
 }
 

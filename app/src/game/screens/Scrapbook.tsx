@@ -50,7 +50,10 @@ function Slot({ slot }: { slot: ScrapbookSlot<LibraryScene> }) {
   if (!found) {
     return (
       <li class="pic empty" aria-label={t('scrapbook.notFound')}>
-        <span class="pic-frame" aria-hidden="true" />
+        <span class="pic-frame" aria-hidden="true">
+          <UiArt name="scrapbook-locked" />
+        </span>
+        <small class="pic-unlock">{t('scrapbook.unlock')}</small>
       </li>
     );
   }

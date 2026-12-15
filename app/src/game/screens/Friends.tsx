@@ -4,6 +4,7 @@ import { t } from '../../brand/strings';
 import { Button, ListRow, showToast } from '../../brand/ui';
 import { normalizeFriendCode } from '../../platform/friends';
 import { accountServices } from '../accountServices';
+import { UiArt } from '../art';
 import { useGame } from '../context';
 import { acceptRequest, addFriend, declineRequest, loadFriends, newFriendCode, removeFriend, type FriendsDeps, type FriendsView } from '../friendsActions';
 import { inboxOrNull, inviteFlow } from '../live/liveBoot';
@@ -89,6 +90,7 @@ export function FriendsScreen() {
       <p>{t('friends.intro')}</p>
       {problem && (
         <>
+          {problem === t('friends.offline') && <UiArt name="offline" />}
           <p class="note" role="status">
             {problem}
           </p>

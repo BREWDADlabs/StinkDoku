@@ -37,7 +37,7 @@ export interface Voiced {
   /** The move the dragon makes while it speaks (a library clip name), if any. */
   clip?: string;
   /** What the line is about: a mistake line sits under the board, a win line over it. */
-  kind?: 'win' | 'mistake' | 'hint';
+  kind?: 'win' | 'mistake' | 'hint' | 'marked';
 }
 
 export interface FeedbackDeps {
@@ -56,6 +56,8 @@ export interface Feedback {
   pop: Signal<number | null>;
   /** Puff effects playing over squares. */
   fx: Signal<PuffFx[]>;
+  /** The dragon that gave a hint nods and says a short line, once the hint was marked. */
+  marked(slot: number): void;
   /** The dragon speaking now, if any. */
   voice: Signal<Voiced | null>;
   dispose(): void;
@@ -86,9 +88,9 @@ interface Ctx extends Feedback {
   clashId: number;
 }
 
-const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint', string>> = { mistake: 'surprised' };
+const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint' | 'marked', string>> = { mistake: 'surprised', marked: 'nod' };
 
-function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint', why = ''): void {
+function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint' | 'marked', why = ''): void {
   const s = dragonSlot(slot);
   const id = c.nextId();
   const line = (VOICES[s] as (typeof VOICES)[number])[kind];
@@ -178,6 +180,7 @@ export function createFeedback(deps: FeedbackDeps): Feedback {
     pop: signal<number | null>(null),
     fx: signal<PuffFx[]>([]),
     voice: signal<Voiced | null>(null),
+    marked: (slot) => say(c, slot, 'marked'),
     lastSlot: 0,
     dispose: () => undefined,
     nextId: () => ++fxId,
@@ -208,6 +211,7 @@ export function createFeedback(deps: FeedbackDeps): Feedback {
     pop: c.pop,
     fx: c.fx,
     voice: c.voice,
+    marked: c.marked,
     dispose() {
       stop();
       follow();

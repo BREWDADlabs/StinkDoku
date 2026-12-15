@@ -12,6 +12,8 @@
 .ui-art-loss { height: clamp(6rem, 20vh, 10rem); margin-bottom: var(--s3); }
 .ui-art-waiting { height: clamp(6rem, 22vh, 10.5rem); }
 .ui-art-scrapbook-empty { height: clamp(7rem, 24vh, 11.5rem); }
+.ui-art-offline { height: clamp(5rem, 18vh, 9rem); margin-bottom: var(--s3); }
+@media (max-height: 700px) { .ui-art-offline { height: clamp(4rem, 13vh, 6rem); margin-bottom: var(--s2); } }
 
 /* Coach: the teacher stands left of the bubble, her paw pointing right at the words. Where the screen is too narrow
    for her, the small dragon is shown instead. */

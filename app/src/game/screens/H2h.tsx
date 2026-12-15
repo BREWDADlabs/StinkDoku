@@ -143,6 +143,7 @@ export function H2hScreen() {
           <Menu onCreate={(n) => void session.create(n)} onJoin={(c) => void session.join(c)} onQuick={needNet(() => void session.quick())} friends={() => nav.push('friends')} />
         ) : (
           <>
+            <UiArt name="offline" />
             <p class="note">{t('h2h.offline')}</p>
             <Button variant="secondary" onClick={net.recheck}>
               {t('h2h.retry')}

@@ -9,12 +9,14 @@ export const UI_ART = {
   waiting: { w: 457, h: 497 },
   'scrapbook-empty': { w: 466, h: 508 },
   coach: { w: 252, h: 288 },
+  offline: { w: 457, h: 497 },
+  'scrapbook-locked': { w: 512, h: 512 },
 } as const;
 export type UiArtName = keyof typeof UI_ART;
 
 const uiArtSrc = (name: string): string => `art/ui/${name}.webp`;
 
-/** One illustration: loss (the elder swamp dragon, 04), waiting (dragon 02), empty Scrapbook and coach (dragon 03). */
+/** One illustration: loss (the elder swamp dragon, 04), waiting (dragon 02), empty Scrapbook and coach (dragon 03), offline (the green dragon dozing) and the padlock page of the Scrapbook. */
 export function UiArt({ name }: { name: UiArtName }) {
   const { w, h } = UI_ART[name];
   return <img class={`ui-art ui-art-${name}`} src={uiArtSrc(name)} alt="" loading="lazy" decoding="async" draggable={false} width={w} height={h} />;

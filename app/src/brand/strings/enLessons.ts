@@ -5,6 +5,7 @@ export const enLessons = {
   'scrapbook.intro': 'Every level you win shows a picture. The ones you have seen live here.',
   'scrapbook.none': 'No pictures yet. Win a level to find one.',
   'scrapbook.notFound': 'Not found yet',
+  'scrapbook.unlock': 'Win a level to find it',
   'scrapbook.firstOn': 'First seen {date}',
   'scrapbook.save': 'Save to this device',
   'scrapbook.saved': 'Saved on this device',
