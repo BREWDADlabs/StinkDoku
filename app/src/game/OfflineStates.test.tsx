@@ -63,6 +63,25 @@ describe('the Daily race card offline', () => {
   });
 });
 
+describe('Daily offline: Practice is the main button and the race is the quiet one', () => {
+  const race = (): HTMLButtonElement => button('Start Daily Race') as HTMLButtonElement;
+  const practice = (): HTMLButtonElement => button('Practice puzzle') as HTMLButtonElement;
+  it('online the race is the gold button and Practice the quiet one; offline they swap, and swap back', async () => {
+    const { DailyScreen } = await import('./screens/Daily');
+    await mount(() => <DailyScreen />);
+    expect(race().className).toContain('btn-primary');
+    expect(practice().className).toContain('btn-secondary');
+    goOffline();
+    await act(async () => void window.dispatchEvent(new Event('offline')));
+    expect(race().className).toContain('btn-secondary');
+    expect(practice().className).toContain('btn-primary');
+    vi.stubGlobal('navigator', { ...navigator, onLine: true });
+    await act(async () => void window.dispatchEvent(new Event('online')));
+    expect(race().className).toContain('btn-primary');
+    expect(practice().className).toContain('btn-secondary');
+  });
+});
+
 describe('Play a friend offline', () => {
   it('offers Try again and Play a level, and the menu comes back once online', async () => {
     goOffline();
