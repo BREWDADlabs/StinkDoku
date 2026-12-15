@@ -58,11 +58,14 @@ async function mountHome(save: SaveV2) {
 const won = (level: string): SaveV2 => ({ ...defaultSave(), unlocked: 2, levels: { [level]: { done: true, stars: 3, seconds: 40 } } as SaveV2['levels'] });
 
 describe('on the first board of a first-run device', () => {
-  it('is offered with the coach, and stays after "Skip the tips"', async () => {
-    await mountPlay(defaultSave(), 1);
+  it('is offered with the first tip, which has no "Skip the tips" (the header skips the tutorial); it appears from the second tip and the link stays after it', async () => {
+    const store = await mountPlay(defaultSave(), 1);
     expect(has()).toBe(true);
-    const skip = [...host.querySelectorAll('button')].find((b) => b.textContent === 'Skip the tips') as HTMLButtonElement;
-    await act(() => skip.click());
+    const skipTips = (): HTMLButtonElement | undefined => [...host.querySelectorAll('button')].find((b) => b.textContent === 'Skip the tips') as HTMLButtonElement | undefined;
+    expect(skipTips(), 'not on the first tip').toBeUndefined();
+    await act(() => store.longPress(levelPuzzle(1).solution[0] as number)); // the first dragon: now it is the second tip
+    expect(skipTips(), 'from the second tip').toBeDefined();
+    await act(() => (skipTips() as HTMLButtonElement).click());
     expect(coachSkipped.value).toBe(true);
     expect(has()).toBe(true);
   });

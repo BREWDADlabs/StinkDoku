@@ -43,6 +43,25 @@ describe('Typewriter', () => {
     expect(host.querySelector('[aria-hidden="true"]')?.textContent).toBe('Hello there');
   });
 
+  it('types fast enough that a coach line is whole in about a second, and a tap finishes it at once', async () => {
+    vi.useFakeTimers();
+    const host = document.createElement('div');
+    const line = 'Every row and every column gets one dragon. Double-tap the outlined square.';
+    render(<Typewriter text={line} />, host);
+    await act(async () => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(host.querySelector('[aria-hidden="true"]')?.textContent).toBe(line);
+    render(<Typewriter text="Another line that is long enough to still be typing" />, host);
+    await act(async () => {
+      vi.advanceTimersByTime(50);
+    });
+    await act(async () => {
+      (host.querySelector('.typewriter') as HTMLElement).click();
+    });
+    expect(host.querySelector('[aria-hidden="true"]')?.textContent).toBe('Another line that is long enough to still be typing');
+  });
+
   it('shows the whole line at once when instant (reduced motion)', () => {
     const host = document.createElement('div');
     render(<Typewriter text="Hello there" instant />, host);
