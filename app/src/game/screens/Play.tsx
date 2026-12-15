@@ -238,7 +238,7 @@ export function PlayScreen() {
             <PlayedBefore onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />
           </div>
         )}
-        {store.hint.value && !held && !covered && <HintPanel hint={store.hint.value} speaker={hintSpeaker(play, store.hint.value)} onMark={() => { const speaker = hintSpeaker(play, store.hint.value as NonNullable<typeof store.hint.value>); if (store.markHint() && speaker !== undefined) feedback.marked(speaker); }} onDismiss={() => store.dismissHint()} />}
+        {store.hint.value && !held && !covered && <HintPanel hint={store.hint.value} speaker={hintSpeaker(play, store.hint.value)} onMark={() => { const speaker = hintSpeaker(play, store.hint.value as NonNullable<typeof store.hint.value>); const before = store.play.peek(); if (store.markHint() && store.play.peek() !== before && speaker !== undefined) feedback.marked(speaker); }} onDismiss={() => store.dismissHint()} />}
       </div>
       <Toolbar
         canUndo={play.undo.length > 0}

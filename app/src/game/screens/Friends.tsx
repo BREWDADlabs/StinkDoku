@@ -86,7 +86,7 @@ export function FriendsScreen() {
     <main class="screen screen-friends screen-safe" data-screen="friends">
       <TopBack />
       <h1>{t('friends.title')}</h1>
-      <Performer clip="wave" size="5rem" />
+      {problem !== t('friends.offline') && <Performer clip="wave" size="5rem" />}
       <p>{t('friends.intro')}</p>
       {problem && (
         <>

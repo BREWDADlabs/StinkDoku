@@ -115,6 +115,7 @@ describe('the Friends screen offline', () => {
     await mount(() => <FriendsScreen />);
     expect(document.body.textContent).toContain('Dragons need internet for friends');
     expect(document.querySelector('img.ui-art-offline')?.getAttribute('src')).toBe('art/ui/offline.webp');
+    expect(document.querySelector('.performer'), 'one dragon on the screen, not the waving one over the dozing one').toBeNull();
     expect(button('Try again')).toBeDefined();
   });
 });
