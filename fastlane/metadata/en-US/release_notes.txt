@@ -1,2 +1,7 @@
-"Played before? Link a device" is now on your first screen and on Home until you win your first level, so moving to a new phone is easy.
-A game left alone for ten minutes now pauses itself, and the time you were away is not counted.
+When a dragon clashes with one already on the board, that one is outlined. Mistake messages no longer sit on top of the board on most screens.
+Hints hide while you pause and come back free.
+The first tutorial tip is faster and simpler.
+Home fits small phones better, and the green dragon greets your tap.
+Offline, Daily and Play a friend tell you and offer something to play.
+Play a friend remembers the board size you pick.
+On tall screens, Daily shows your streak and yesterday's result.
