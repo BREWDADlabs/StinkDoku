@@ -42,7 +42,8 @@ export function Companion({ level }: { level: number | null }) {
 }
 
 /** The green dragon with a speech bubble: one line, and a way out. The square to tap is lit by the board's hint ring. */
-export function Coach({ step, onSkip, level = null, playedBefore = false, onLinked = () => undefined }: { step: CoachStep; onSkip: () => void; level?: number | null; playedBefore?: boolean; onLinked?: () => void }) {
+/** `firstTip`: the very first line of the very first board. Its only ways out are the header's Skip the tutorial and, for a returning player, Played before?; Skip the tips comes from the second tip on. */
+export function Coach({ step, onSkip, level = null, playedBefore = false, firstTip = false, onLinked = () => undefined }: { step: CoachStep; onSkip: () => void; level?: number | null; playedBefore?: boolean; firstTip?: boolean; onLinked?: () => void }) {
   return (
     <section class="coach" aria-label={t('coach.mascot')}>
       <Companion level={level} />
@@ -51,9 +52,11 @@ export function Coach({ step, onSkip, level = null, playedBefore = false, onLink
           <Typewriter text={t(step.textKey as StringKey)} instant={reducedMotion()} />
         </p>
         <div class="coach-links">
-          <Button variant="text" onClick={onSkip}>
-            {t('coach.skip')}
-          </Button>
+          {!firstTip && (
+            <Button variant="text" onClick={onSkip}>
+              {t('coach.skip')}
+            </Button>
+          )}
           {playedBefore && <PlayedBefore onLinked={onLinked} />}
         </div>
       </div>

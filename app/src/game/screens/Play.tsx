@@ -232,7 +232,7 @@ export function PlayScreen() {
       <PlayBoard store={store} play={play} input={input} feedback={feedback} flow={flow} covered={covered} coach={coach} />
       {flow.bar}
       <div class="under-board">
-        {coach && <Coach step={coach} level={store.level.value} onSkip={() => (coachSkipped.value = true)} playedBefore={level1New(store)} onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />}
+        {coach && <Coach step={coach} level={store.level.value} onSkip={() => (coachSkipped.value = true)} playedBefore={level1New(store)} firstTip={level1New(store) && !play.marks.some((m) => m !== 0)} onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />}
         {!coach && !store.hint.value && !held && level1New(store) && (
           <div class="link-offer">
             <PlayedBefore onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />

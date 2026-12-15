@@ -2,9 +2,10 @@ import { useEffect, useState } from 'preact/hooks';
 
 /**
  * Text that types itself out. Screen readers get the whole line at once (the typed part is hidden from them), and the
- * whole line shows straight away when `instant` is true (reduced motion) or when it is the same text as before.
+ * whole line shows straight away when `instant` is true (reduced motion) or when it is the same text as before. A tap on the
+ * line finishes it at once.
  */
-export function Typewriter({ text, instant = false, msPerChar = 28 }: { text: string; instant?: boolean; msPerChar?: number }) {
+export function Typewriter({ text, instant = false, msPerChar = 12 }: { text: string; instant?: boolean; msPerChar?: number }) {
   const [n, setN] = useState(instant ? text.length : 0);
   useEffect(() => {
     if (instant) {
@@ -16,7 +17,8 @@ export function Typewriter({ text, instant = false, msPerChar = 28 }: { text: st
     return () => clearInterval(id);
   }, [text, instant, msPerChar]);
   return (
-    <span class="typewriter">
+    // A tap is a convenience only: the screen reader text is always whole.
+    <span class="typewriter" onClick={() => setN(text.length)}>
       <span class="sr-only">{text}</span>
       <span aria-hidden="true">{text.slice(0, n)}</span>
       <span aria-hidden="true" class="typewriter-rest">
