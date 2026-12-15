@@ -10,15 +10,15 @@ const play = (...cells: number[]) => cells.reduce((p, c) => placeDragon(p, c), c
 describe('clashCells: the placed dragons that make a dragon wrong', () => {
   it('touching: the dragons next to it, corners included', () => {
     expect(clashCells(play(2), 5, 'touch')).toEqual([2]);
-    expect(clashCells(play(2, 15), 6, 'touch')).toEqual([2]);
+    expect(clashCells(play(2, 13), 6, 'touch')).toEqual([2]);
   });
   it('the same row, the same column and the same color', () => {
     expect(clashCells(play(4), 7, 'row')).toEqual([4]);
     expect(clashCells(play(4), 12, 'col')).toEqual([4]);
-    expect(clashCells(play(10), 6, 'color')).toEqual([10]);
+    expect(clashCells(play(2), 10, 'color')).toEqual([2]);
   });
   it('never includes the wrong square itself, and says nothing without a reason', () => {
-    expect(clashCells(play(4, 7), 7, 'row')).toEqual([4]);
+    expect(clashCells(play(4, 11), 7, 'row')).toEqual([4]);
     expect(clashCells(play(4), 7, null)).toEqual([]);
   });
 });

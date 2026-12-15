@@ -169,6 +169,7 @@ function PlayBoard({ store, play, input, feedback, flow, covered, coach }: PlayB
           autoShade={settings.autoShade}
           input={input}
           pulseCells={feedback.pulse.value}
+          clashCells={feedback.clash.value}
           fx={feedback.fx.value}
           popIndex={feedback.pop.value}
           asleep={store.asleep.value}

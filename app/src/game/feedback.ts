@@ -9,7 +9,7 @@ import { t } from '../brand/strings';
 import { dragonSlot } from '../brand/dragons';
 import { VOICES } from '../brand/voices';
 import type { GameAudio } from '../brand/audio';
-import type { FeedbackEvent, WrongReason } from '../core/feedback';
+import { clashCells, type FeedbackEvent, type WrongReason } from '../core/feedback';
 import { isTutorialLevel } from '../core/levels';
 import type { GameStore } from './store/types';
 
@@ -47,6 +47,8 @@ export interface FeedbackDeps {
 export interface Feedback {
   /** Cells pulsing along the row, column and area just completed. */
   pulse: Signal<number[]>;
+  /** The placed dragons that make the last mistake wrong: outlined while its bubble is up (also when motion is reduced). */
+  clash: Signal<number[]>;
   /** The square whose dragon just landed (it hops in). */
   pop: Signal<number | null>;
   /** Puff effects playing over squares. */
@@ -75,6 +77,8 @@ interface Ctx extends Feedback {
   nextId(): number;
   /** Slot of the dragon placed last (it speaks when the board is won). */
   lastSlot: number;
+  /** Which mistake the outline belongs to, so an older timer never clears a newer outline. */
+  clashId: number;
 }
 
 const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint', string>> = { mistake: 'surprised' };
@@ -89,12 +93,26 @@ function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint', why = ''): 
   });
 }
 
+/** Outlines the dragons that make a wrong dragon wrong, for as long as the reason is on screen. */
+function showClash(c: Ctx, e: Extract<FeedbackEvent, { type: 'wrong' }>): void {
+  const play = c.deps.store.play.value;
+  const cells = play ? clashCells(play, e.index, e.reason) : [];
+  c.clash.value = cells;
+  if (cells.length === 0) return;
+  const id = c.nextId();
+  c.clashId = id;
+  c.after(MISTAKE_MS, () => {
+    if (c.clashId === id) c.clash.value = [];
+  });
+}
+
 function onWrong(c: Ctx, e: Extract<FeedbackEvent, { type: 'wrong' }>): void {
   const { store, audio, haptic, reducedMotion } = c.deps;
   audio.play('puff');
   void haptic('error');
   const level = store.level.value;
   say(c, e.slot, 'mistake', wrongText(e.reason, store.mode.value === 'campaign' && level !== null && isTutorialLevel(level)));
+  showClash(c, e);
   if (reducedMotion()) return;
   const id = c.nextId();
   c.fx.value = [...c.fx.value, { id, index: e.index, slot: e.slot }];
@@ -150,6 +168,8 @@ export function createFeedback(deps: FeedbackDeps): Feedback {
   const c: Ctx = {
     deps,
     pulse: signal<number[]>([]),
+    clash: signal<number[]>([]),
+    clashId: 0,
     pop: signal<number | null>(null),
     fx: signal<PuffFx[]>([]),
     voice: signal<Voiced | null>(null),
@@ -179,6 +199,7 @@ export function createFeedback(deps: FeedbackDeps): Feedback {
   });
   return {
     pulse: c.pulse,
+    clash: c.clash,
     pop: c.pop,
     fx: c.fx,
     voice: c.voice,

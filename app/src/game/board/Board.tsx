@@ -47,6 +47,8 @@ export interface BoardProps {
   previewMode?: 'x' | 'erase' | null;
   /** Cells pulsing along a completed row, column and area. */
   pulseCells?: readonly number[];
+  /** Dragons that make a wrong dragon wrong: drawn with a double outline (not color alone). */
+  clashCells?: readonly number[];
   /** Puff effects playing over squares. */
   fx?: readonly { id: number; index: number; slot: number }[];
   /** A square whose dragon is hidden while the ceremony dragon takes its place. */
@@ -89,7 +91,7 @@ function Ghost({ slot, order }: { slot: number; order: number }): JSX.Element {
 }
 
 /** One square: its area color and borders, its mark (dragon or claw), and whatever hint, swipe or effect lies on it. */
-function Tile({ puzzle, marks, hintCells, scratchCells, highlight, hiddenDragon, previewCells, pulseCells, fx, popIndex, asleep, focused, animator, index, blocked }: TileProps): JSX.Element {
+function Tile({ puzzle, marks, hintCells, scratchCells, highlight, hiddenDragon, previewCells, pulseCells, clashCells, fx, popIndex, asleep, focused, animator, index, blocked }: TileProps): JSX.Element {
   const { n, regions } = puzzle;
   const r = Math.floor(index / n);
   const c = index % n;
@@ -99,7 +101,7 @@ function Tile({ puzzle, marks, hintCells, scratchCells, highlight, hiddenDragon,
   const hinted = hintCells?.includes(index) ?? false;
   const soft = Boolean(highlight && (highlight.rows.includes(r) || highlight.cols.includes(c) || highlight.regions.includes(reg)));
   const ghost = mark === DRAGON ? undefined : highlight?.ghosts?.find((g) => g.cell === index);
-  const cls = ['tile', patternClass(reg), hinted ? 'hinted' : '', hinted && scratchCells?.includes(index) ? 'hint-scratch' : '', soft ? (highlight?.deadEnd ? 'hint-dead' : 'hint-soft') : '', previewCells?.includes(index) ? 'swipe' : '', pulseCells?.includes(index) ? 'pulse' : '', hiddenDragon === index ? 'win-gone' : '', mark === DRAGON ? 'success' : '', mark === DRAGON && popIndex === index ? 'pop' : '', blocked ? 'blocked' : '']
+  const cls = ['tile', patternClass(reg), hinted ? 'hinted' : '', hinted && scratchCells?.includes(index) ? 'hint-scratch' : '', soft ? (highlight?.deadEnd ? 'hint-dead' : 'hint-soft') : '', previewCells?.includes(index) ? 'swipe' : '', pulseCells?.includes(index) ? 'pulse' : '', clashCells?.includes(index) ? 'clash' : '', hiddenDragon === index ? 'win-gone' : '', mark === DRAGON ? 'success' : '', mark === DRAGON && popIndex === index ? 'pop' : '', blocked ? 'blocked' : '']
     .filter(Boolean)
     .join(' ');
   const style = `--cell:var(--region-${dragonSlot(reg)});--bw:${borderWidths(edges)}`;

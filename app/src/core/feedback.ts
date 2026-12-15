@@ -40,6 +40,21 @@ export function wrongReason(play: Play, index: number): WrongReason | null {
   return null;
 }
 
+/** The placed dragons that make a dragon on `index` wrong for `reason` (never `index` itself); empty without a reason. */
+export function clashCells(play: Play, index: number, reason: WrongReason | null): number[] {
+  if (!reason) return [];
+  const { n, regions } = play.puzzle;
+  const r = Math.floor(index / n);
+  const c = index % n;
+  const clashes = (d: number): boolean => {
+    if (reason === 'touch') return Math.abs(Math.floor(d / n) - r) <= 1 && Math.abs((d % n) - c) <= 1;
+    if (reason === 'row') return Math.floor(d / n) === r;
+    if (reason === 'col') return d % n === c;
+    return regions[d] === regions[index];
+  };
+  return dragons(play).filter((d) => d !== index && clashes(d));
+}
+
 /** The cells of the row, column and area that a dragon on `index` completes. */
 export function lineCells(play: Play, index: number): number[] {
   const { n, regions } = play.puzzle;
