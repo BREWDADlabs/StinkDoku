@@ -52,14 +52,19 @@ export function AccountSection({ store }: { store: GameStore }) {
     showToast((await task).message);
   };
   return (
+    <>
     <section class="settings-group" aria-label={t('account.title')}>
       <h2>{t('account.title')}</h2>
       <ListRow label={t('account.nickname')} detail={svc.identity.loadCreds()?.nickname ?? t('account.nicknameNone')} icon="dragon" onClick={needsNet(() => setPanel('nickname'))} />
       <ListRow label={t('account.link')} detail={t('account.linkNote')} icon="link" onClick={needsNet(() => setPanel('link'))} />
       {platform && <ListRow label={t('account.platform', { name: platform.label })} detail={t('account.platformNote', { name: platform.label })} icon="gamepad" onClick={needsNet(() => void signIn())} />}
       {lb.enabled() && <ListRow label={t('race.gc')} icon="trophy" onClick={() => void lb.showLeaderboards().then((r) => r.ok || showToast(t(r.reason === 'not_signed_in' ? 'race.gcSignIn' : 'race.gcDown')))} />}
+    </section>
+    <section class="settings-group" aria-label={t('account.startOver')}>
+      <h2>{t('account.startOver')}</h2>
       <ListRow label={t('account.reset')} icon="restart" onClick={() => setPanel('reset')} />
       <ListRow label={t('account.delete')} icon="trash" onClick={needsNet(() => setPanel('delete'))} />
+    </section>
       <NicknameSheet open={panel === 'nickname'} deps={svc.identity} say={showToast} onClose={close} />
       <LinkMenuSheet open={panel === 'link'} onClose={close} go={(next) => (next === 'code' ? void showCode() : setPanel(next))} />
       <LinkCodeSheet open={panel === 'code'} code={code} say={showToast} onClose={close} />
@@ -67,11 +72,7 @@ export function AccountSection({ store }: { store: GameStore }) {
       <DevicesSheet open={panel === 'devices'} deps={svc.identity} say={showToast} onClose={close} />
       <ConfirmSheet open={panel === 'reset'} prefix="reset" keepKey="reset.keep" onConfirm={() => void run(resetProgress(store, svc.identity))} onClose={close} />
       <ConfirmSheet open={panel === 'delete'} prefix="delete" keepKey="delete.cancel" onConfirm={() => void run(deleteMyData(store, svc.identity))} onClose={close} />
-      <PlatformSheet
-        open={panel === 'platform'}
-        {...done}
-        onClose={close}
-      />
-    </section>
+      <PlatformSheet open={panel === 'platform'} {...done} onClose={close} />
+    </>
   );
 }

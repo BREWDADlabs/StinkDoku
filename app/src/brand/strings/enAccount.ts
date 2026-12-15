@@ -7,6 +7,7 @@ export const enAccount = {
   'account.linkNote': 'Same dragon, flames and streak on every device you play on.',
   'account.platform': 'Sign in with {name}',
   'account.platformNote': 'Optional. Use your {name} name and friends.',
+  'account.startOver': 'Start over',
   'account.reset': 'Reset progress',
   'account.delete': 'Delete my data',
   'account.offline': 'Dragons need internet for that.',
