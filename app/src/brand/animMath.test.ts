@@ -135,12 +135,12 @@ describe('the approved board clips (each with its own frame count and speed)', (
     delete rest.slots['09']?.clips['stink-puff'];
     for (const k of Object.keys(DANCES)) delete rest.slots[k]?.clips.dance;
     // Blink and the other dragons' fly-ins keep their clip data (their sheets are new art: artFiles.test.ts), so they stay inside this fingerprint.
-    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('c0f830e371e9579a921efb75de4bf00d04e3243bcabecc302c57bafe5e2b70b3');
+    expect(createHash('sha256').update(JSON.stringify(rest)).digest('hex')).toBe('6ca273079cafcb73f8336ddfbb262152988e401ed96df954a19887bbd1300002');
   });
 });
 
 describe('the library moves, each with its own frame count and speed', () => {
-  it('wave, sad, surprised, bow, think and nod are 12 frames at 12 a second, played once (dragon 07 waves in 13; 06 and 07 bow in 14; dragon 03 sad is 14)', () => {
+  it('wave, sad, surprised, bow, think, nod and yawn are 12 frames at 12 a second, played once (dragon 07 waves in 13; 06 and 07 bow in 14; dragon 03 sad is 14)', () => {
     for (const [name, slots] of Object.entries(LIBRARY_MOVES)) {
       for (const k of slots) {
         const c = anim.slots[k]?.clips[name];
@@ -160,6 +160,7 @@ describe('the library moves, each with its own frame count and speed', () => {
     expect(have('bow')).toEqual(all); // every dragon bows now
     expect(have('think')).toEqual(all); // the hint panel's dragon (HintPanel)
     expect(have('nod')).toEqual(all); // the hint panel's dragon when the hint is marked (HintPanel)
+    expect(have('yawn')).toEqual(all); // the dragon that yawns after a long think (feedback.ts)
     expect(have('dance')).toEqual(all); // played in the won head-to-head (H2hPlay)
   });
   it("dragon 09's puff is 16 frames at 12 a second, and its cloud is unchanged", () => {
