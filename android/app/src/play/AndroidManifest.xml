@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <application>
         <!-- The Play Games project id comes from the build (see docs/PLAY_GAMES.md); it stays empty until one is set. -->
         <meta-data
             android:name="com.google.android.gms.games.APP_ID"
             android:value="@string/play_games_project_id" />
+        <!-- The library starts itself at launch through this provider, and would try an automatic sign-in on a phone
+             with Google Play services. Sign-in is optional and only ever starts from the Settings row, so the provider
+             is removed and PlayGamesBridges starts the SDK on that tap, and only with a project id set. -->
+        <provider
+            android:name="com.google.android.gms.games.provider.PlayGamesInitProvider"
+            tools:node="remove" />
     </application>
 </manifest>
