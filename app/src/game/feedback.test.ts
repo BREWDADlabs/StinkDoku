@@ -78,6 +78,20 @@ describe('a wrong dragon', () => {
     expect(wrongText('col', false)).toBe('This column already has its dragon.');
     expect(wrongText('color', false)).toBe('This color already has its dragon.');
   });
+
+  it('a mistake with nothing on the board to point at nudges toward a hint while one is left', () => {
+    expect(wrongText(null, false, 2)).toBe('Not here. A hint can show where to look.');
+    expect(wrongText(null, false, 0), 'no hint left, nothing to point at').toBe('');
+    expect(wrongText(null, false), 'unknown hints, nothing to point at').toBe('');
+    expect(wrongText(null, true, 2), 'the tutorial keeps its own line').toBe('No puff lost while you learn. Try the outlined square!');
+    expect(wrongText('row', false, 2), 'a visible reason is never replaced').toBe('This row already has its dragon.');
+  });
+
+  it('the first dragon on an empty board says the nudge', () => {
+    const s = setup();
+    s.store.longPress(0); // wrong, with no dragon placed to point at
+    expect(s.fb.voice.value?.text).toMatch(/ Not here\. A hint can show where to look\.$/);
+  });
 });
 
 describe('claws, undo and hints', () => {
