@@ -3,7 +3,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAnimator, setSharedAnimator } from '../../brand/anim';
 import { toastMessage } from '../../brand/ui';
-import { defaultExtras, defaultSave, defaultSettings } from '../../platform/saveTypes';
+import { defaultExtras, defaultSave, defaultSettings, type SaveV2 } from '../../platform/saveTypes';
 import { setAccountServices, type AccountServices } from '../accountServices';
 import { GameCtx } from '../context';
 import { createNav, type Nav } from '../nav';
@@ -30,9 +30,9 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function mount(ui: () => preact.JSX.Element) {
+async function mount(ui: () => preact.JSX.Element, save: SaveV2 = defaultSave()) {
   const store = createGameStore({
-    persistence: { loadSave: defaultSave, writeSave: () => true, loadSettings: defaultSettings, writeSettings: () => true, loadExtras: defaultExtras, writeExtras: () => true },
+    persistence: { loadSave: () => save, writeSave: () => true, loadSettings: defaultSettings, writeSettings: () => true, loadExtras: defaultExtras, writeExtras: () => true },
   });
   nav = createNav({ minimize: () => undefined });
   host = document.createElement('div');
@@ -45,9 +45,12 @@ async function mount(ui: () => preact.JSX.Element) {
 const press = (label: string): Promise<void> => act(() => ([...document.querySelectorAll('button')].find((b) => b.textContent?.includes(label)) as HTMLButtonElement).click());
 const phase = (patch: Partial<ReturnType<typeof idleState>>): Promise<void> => act(() => void (h2hState.value = { ...idleState(), ...patch }));
 
+/** A player who has been playing a while: an existing save keeps the 9x9 rooms it always opened on. */
+const PLAYED: SaveV2 = { ...defaultSave(), unlocked: 12 };
+
 describe('the room size picker', () => {
-  it('offers 6x6 to 9x9 with 9x9 chosen, and creates the room with the chosen size', async () => {
-    await mount(() => <H2hScreen />);
+  it('offers 6x6 to 9x9 with 9x9 chosen (an existing save), and creates the room with the chosen size', async () => {
+    await mount(() => <H2hScreen />, PLAYED);
     const radios = [...document.querySelectorAll('[role=radio]')] as HTMLElement[];
     expect(radios.map((r) => r.textContent)).toEqual(['6×6', '7×7', '8×8', '9×9']);
     expect(radios.find((r) => r.getAttribute('aria-checked') === 'true')?.textContent).toBe('9×9');
@@ -55,8 +58,8 @@ describe('the room size picker', () => {
     await press('Create a room');
     expect(svc.h2h.create).toHaveBeenCalledWith(7);
   });
-  it('creates a 9x9 room when the size was left alone', async () => {
-    await mount(() => <H2hScreen />);
+  it('creates a 9x9 room when the size was left alone (an existing save)', async () => {
+    await mount(() => <H2hScreen />, PLAYED);
     await press('Create a room');
     expect(svc.h2h.create).toHaveBeenCalledWith(9);
   });
