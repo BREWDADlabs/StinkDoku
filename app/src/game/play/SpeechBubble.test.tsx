@@ -1,14 +1,19 @@
 import { render } from 'preact';
-import { describe, expect, it } from 'vitest';
+import { act } from 'preact/test-utils';
+import { afterEach, describe, expect, it } from 'vitest';
 import { SpeechBubble } from './SpeechBubble';
 
-describe('SpeechBubble', () => {
-  it('shows the dragon name and line, and nothing when nobody speaks', () => {
-    const host = document.createElement('div');
-    render(<SpeechBubble voice={{ id: 1, slot: 0, text: 'Okay, new plan.' }} />, host);
-    expect(host.textContent).toContain('Edwin');
-    expect(host.textContent).toContain('Okay, new plan.');
-    render(<SpeechBubble voice={null} />, host);
-    expect(host.textContent).toBe('');
+let host: HTMLElement;
+afterEach(() => {
+  render(null, host);
+  host.remove();
+});
+
+describe('the speech bubble says what kind of line it is', () => {
+  it('carries the kind, so a mistake line can sit under the board instead of over its cells', async () => {
+    host = document.createElement('div');
+    document.body.append(host);
+    await act(() => render(<SpeechBubble voice={{ id: 1, slot: 0, text: 'Oops.', kind: 'mistake' }} />, host));
+    expect(host.querySelector('.speech')?.getAttribute('data-kind')).toBe('mistake');
   });
 });

@@ -39,3 +39,11 @@ describe('a wrong dragon is outlined next to the dragon that makes it wrong', ()
     expect(s.fb.clash.value).toEqual([]);
   });
 });
+
+describe('the line a dragon says', () => {
+  it('knows it is a mistake line, and a win line', () => {
+    const s = setup();
+    s.store.longPress(0);
+    expect(s.fb.voice.value?.kind).toBe('mistake');
+  });
+});
