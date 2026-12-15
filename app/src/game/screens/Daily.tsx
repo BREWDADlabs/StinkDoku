@@ -8,6 +8,7 @@ import { formatTime } from '../../core/time';
 import { practicePuzzle } from '../../core/practice';
 import { todayUTC } from '../../core/puzzle';
 import { useGame } from '../context';
+import { useOnline } from '../useOnline';
 import { RaceCard } from '../race/RaceCard';
 import { TopBack } from '../TopBack';
 
@@ -63,6 +64,7 @@ function Extras({ streak, yesterday }: { streak: number; yesterday: { done?: boo
 export function DailyScreen({ now = () => Date.now() }: { now?: () => number }) {
   const { store, nav } = useGame();
   const [offset, setOffset] = useState(0);
+  const net = useOnline();
   const save = store.save.value;
   const today = todayUTC();
   const month = calendarMonth(today, playedDays(save), offset);
@@ -100,7 +102,7 @@ export function DailyScreen({ now = () => Date.now() }: { now?: () => number }) 
       </div>
       <Calendar cells={month.cells} title={month.title} />
       <RaceCard />
-      <Button variant="secondary" full onClick={practice}>
+      <Button variant={net.online ? 'secondary' : 'primary'} full onClick={practice}>
         {t('daily.practiceToday')}
       </Button>
       <p class="note">{t('daily.practiceNote')}</p>

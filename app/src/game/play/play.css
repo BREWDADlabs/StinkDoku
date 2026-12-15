@@ -365,3 +365,6 @@ body:has([data-screen='play']) .toast-host { bottom: calc(max(env(safe-area-inse
 
 /* The results sheet is up (a win): a toast (the badge) goes at the top, over the dimmed numbers, so it never lies on the sheet's buttons. */
 body:has(.results) .toast-host { top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + var(--s2)); bottom: auto; }
+
+/* A hint sentence that scrolls inside its panel fades at the bottom while there is more (HintPanel sets data-more). */
+.hint-text[data-more] { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 1.5em), transparent); }

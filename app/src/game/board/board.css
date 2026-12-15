@@ -103,8 +103,9 @@
 /* Notches and home bars are cleared once, by padding on #app (brand/tokens.css), so no screen has to repeat it. */
 .tile.swipe { box-shadow: inset 0 0 0 2px rgba(23, 59, 55, 0.2); }
 .tile.pulse { animation: linepulse 240ms ease-out; }
-/* The dragon that makes a wrong dragon wrong: a two-tone ring (readable on every color and without color vision), still when motion is reduced. */
-.tile.clash { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 6px var(--bg); }
+/* The dragon that makes a wrong dragon wrong: a thick red ring with a light edge inside it (readable on every color and not by color
+   alone: it is a double ring), still when motion is reduced. */
+.tile.clash { box-shadow: inset 0 0 0 5px var(--badge), inset 0 0 0 8px #fff3dc; }
 @keyframes linepulse { 40% { filter: brightness(1.22); } }
 .puff-fx { position: absolute; inset: 0; z-index: 5; pointer-events: none; transform: scale(1.2); transform-origin: 50% 97%; }
 .puff-fx .anim { position: absolute; inset: 0; background-repeat: no-repeat; }

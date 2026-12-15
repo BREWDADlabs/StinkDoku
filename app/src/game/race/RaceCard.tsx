@@ -58,7 +58,7 @@ export function RaceCard() {
           {t('race.offlineNote')}
         </p>
       )}
-      <Button variant="primary" full onClick={() => (result ? setLb(true) : void (racing ? resume() : prepare()))}>
+      <Button variant={net.online || result ? 'primary' : 'secondary'} full onClick={() => (result ? setLb(true) : void (racing ? resume() : prepare()))}>
         <Icon name={result ? 'trophy' : 'race'} inline /> {t(result ? 'race.board' : racing ? 'race.resume' : 'race.start')}
       </Button>
       <ReadySheet open={board !== null} size={board ? Math.round(Math.sqrt(board.regions.length)) : 6} onGo={() => void go()} onClose={() => setBoard(null)} />

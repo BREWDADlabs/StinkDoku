@@ -25,6 +25,13 @@ export function HintPanel({ hint, onMark, onDismiss, speaker }: HintPanelProps) 
   const text = hintText(hint);
   const ref = useRef<HTMLElement>(null);
   useLayoutEffect(() => fitUnderBoard(ref.current), [text]);
+  const more = useRef<HTMLParagraphElement>(null);
+  // A sentence that scrolls inside the panel fades at its bottom while there is more of it, so a half line is not taken for the end.
+  const markMore = (): void => {
+    const el = more.current;
+    if (el) el.toggleAttribute('data-more', el.scrollHeight - el.scrollTop > el.clientHeight + 1);
+  };
+  useLayoutEffect(markMore, [text]);
   return (
     <section class="hint-panel" aria-label={t('game.hint')} ref={ref}>
       {v && speaker !== undefined && (
@@ -35,7 +42,7 @@ export function HintPanel({ hint, onMark, onDismiss, speaker }: HintPanelProps) 
           </span>
         </p>
       )}
-      <p class="hint-text" role="status" aria-live="polite">
+      <p class="hint-text" role="status" aria-live="polite" ref={more} onScroll={markMore}>
         {text}
       </p>
       <div class="hint-actions">
