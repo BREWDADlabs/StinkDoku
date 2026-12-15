@@ -35,6 +35,8 @@ export interface Voiced {
   text: string;
   /** The move the dragon makes while it speaks (a library clip name), if any. */
   clip?: string;
+  /** What the line is about: a mistake line sits under the board, a win line over it. */
+  kind?: 'win' | 'mistake' | 'hint';
 }
 
 export interface FeedbackDeps {
@@ -87,7 +89,7 @@ function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint', why = ''): 
   const s = dragonSlot(slot);
   const id = c.nextId();
   const line = (VOICES[s] as (typeof VOICES)[number])[kind];
-  c.voice.value = { id, slot: s, text: why ? `${line} ${why}` : line, clip: SAYS_WITH[kind] };
+  c.voice.value = { id, slot: s, text: why ? `${line} ${why}` : line, clip: SAYS_WITH[kind], kind };
   c.after(why ? MISTAKE_MS : VOICE_MS, () => {
     if (c.voice.value?.id === id) c.voice.value = null;
   });
