@@ -76,16 +76,17 @@ describe('what a dragon shows', () => {
     expect(t.a.view(2, 'placed', 1000, 0)?.clip).toBe('idle');
   });
 
-  it('a library move (clip:wave, clip:think) plays from its start, and a once-only move ends on idle', async () => {
+  it('a library move (clip:wave, clip:think, a loop like clip:walk) plays from its start, and a once-only move ends on idle', async () => {
     const t = await loaded();
     expect(t.a.view(2, 'clip:wave', 1000, 0)?.clip).toBe('idle'); // not loaded yet: the dragon idles
     await t.a.want(2, 'wave');
     await t.a.want(2, 'think');
+    await t.a.want(2, 'walk');
     expect(t.a.view(2, 'clip:wave', 1000, 0)?.clip).toBe('wave');
-    expect(t.a.view(2, 'clip:think', 1000, 0)?.clip).toBe('think'); // a loop keeps going
+    expect(t.a.view(2, 'clip:think', 1000, 0)?.clip).toBe('think'); // think is a once-only move too (12 frames)
+    expect(t.a.view(2, 'clip:walk', 1000, 0)?.clip).toBe('walk');
     t.clock.t = 1000 + 60_000;
-    expect(t.a.view(2, 'clip:wave', 1000, 0)?.clip).toBe('idle');
-    expect(t.a.view(2, 'clip:think', 1000, 0)?.clip).toBe('think');
+    expect(['wave', 'think', 'walk'].map((n) => t.a.view(2, `clip:${n}`, 1000, 0)?.clip)).toEqual(['idle', 'idle', 'walk']); // a loop keeps going
   });
 
   it('a wrong move shows the puff with its cloud layer', async () => {
@@ -239,12 +240,12 @@ describe('a move blends over the resting dragon', () => {
 
   it('a looping move fades in from its start and stays; cheer (no start time) is simply on', async () => {
     const t = await loaded();
-    await t.a.want(2, 'think');
+    await t.a.want(2, 'walk');
     await t.a.want(2, 'cheer');
     t.clock.t = 1045;
-    expect(t.a.view(2, 'clip:think', 1000, 0)?.mix).toBeCloseTo(0.5);
+    expect(t.a.view(2, 'clip:walk', 1000, 0)?.mix).toBeCloseTo(0.5);
     t.clock.t = 9000;
-    expect(t.a.view(2, 'clip:think', 1000, 0)).toMatchObject({ clip: 'think', live: true, mix: 1 });
+    expect(t.a.view(2, 'clip:walk', 1000, 0)).toMatchObject({ clip: 'walk', live: true, mix: 1 });
     expect(t.a.view(2, 'cheer', null, 0)).toMatchObject({ clip: 'cheer', live: true, mix: 1 });
   });
 });

@@ -79,9 +79,9 @@ describe('which dragon a colored area shows', () => {
 
   it('reads the available clips from the animation data (all nine dragons have the core clips)', () => {
     expect(availableClips(anim, 2)).toContain('cheer');
-    // every dragon has the board clips and the win set, and all five library moves (green keeps the shared kick effect)
+    // every dragon has the board clips and the win set, and all six library moves (green keeps the shared kick effect)
     const core = ['blink', 'cheer', 'fly-in', 'idle', 'placed', 'sit-down', 'sleep', 'stink-puff', 'stink-puff-cloud'];
-    const moves = ['bow', 'dance', 'sad', 'surprised', 'wave'];
+    const moves = ['bow', 'dance', 'sad', 'surprised', 'think', 'wave'];
     expect([...availableClips(anim, 0)].sort()).toEqual([...core, ...moves].sort()); // art slot 01
     expect([...availableClips(anim, 1)].sort()).toEqual([...core, ...moves].sort()); // 02
     expect([...availableClips(anim, 4)].sort()).toEqual([...core, ...moves].sort()); // 05
