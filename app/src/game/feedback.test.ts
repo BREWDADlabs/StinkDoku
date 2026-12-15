@@ -64,10 +64,10 @@ describe('a wrong dragon', () => {
     expect(s.fb.fx.value).toEqual([]);
   });
 
-  it('with nothing to point at the dragon says only its own line; on a tutorial level it points at the tip', () => {
+  it('with nothing to point at the dragon says its own line and nudges toward a hint; on a tutorial level it points at the tip', () => {
     const s = setup();
     s.store.longPress(5);
-    expect(s.fb.voice.value?.text).toBe(VOICES[dragonSlot(PUZZLE.regions[5] ?? 0)]?.mistake);
+    expect(s.fb.voice.value?.text).toBe(`${VOICES[dragonSlot(PUZZLE.regions[5] ?? 0)]?.mistake} Not here. A hint can show where to look.`);
     const tutorial = setup({ level: 1 });
     tutorial.store.longPress(5);
     expect(tutorial.fb.voice.value?.text).toMatch(/ No puff lost while you learn\. Try the outlined square!$/);

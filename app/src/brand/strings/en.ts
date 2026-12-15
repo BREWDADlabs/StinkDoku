@@ -115,6 +115,7 @@ export const en = {
   'game.wrong.row': 'This row already has its dragon.',
   'game.wrong.col': 'This column already has its dragon.',
   'game.wrong.color': 'This color already has its dragon.',
+  'game.wrong.nudge': 'Not here. A hint can show where to look.',
   'game.wrong.tutorial': 'No puff lost while you learn. Try the outlined square!',
 
   // win and lose sheets

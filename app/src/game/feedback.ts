@@ -10,6 +10,7 @@ import { dragonSlot } from '../brand/dragons';
 import { VOICES } from '../brand/voices';
 import type { GameAudio } from '../brand/audio';
 import { clashCells, type FeedbackEvent, type WrongReason } from '../core/feedback';
+import { hintsLeft } from '../core/hints';
 import { isTutorialLevel } from '../core/levels';
 import type { GameStore } from './store/types';
 
@@ -67,10 +68,12 @@ const REASONS: Record<WrongReason, Parameters<typeof t>[0]> = {
   color: 'game.wrong.color',
 };
 
-/** Why a dragon was wrong, when there is something to say: the visible reason, or on a tutorial level the pointer to the tip. */
-export function wrongText(reason: WrongReason | null, tutorial: boolean): string {
+/** Why a dragon was wrong, when there is something to say: the visible reason, on a tutorial level the pointer to the tip, or
+ * (with nothing to point at) a nudge toward a hint while one is left. */
+export function wrongText(reason: WrongReason | null, tutorial: boolean, hintsLeft = 0): string {
   if (reason) return t(REASONS[reason]);
-  return tutorial ? t('game.wrong.tutorial') : '';
+  if (tutorial) return t('game.wrong.tutorial');
+  return hintsLeft > 0 ? t('game.wrong.nudge') : '';
 }
 
 interface Ctx extends Feedback {
@@ -113,7 +116,7 @@ function onWrong(c: Ctx, e: Extract<FeedbackEvent, { type: 'wrong' }>): void {
   audio.play('puff');
   void haptic('error');
   const level = store.level.value;
-  say(c, e.slot, 'mistake', wrongText(e.reason, store.mode.value === 'campaign' && level !== null && isTutorialLevel(level)));
+  say(c, e.slot, 'mistake', wrongText(e.reason, store.mode.value === 'campaign' && level !== null && isTutorialLevel(level), hintsLeft(store.play.value?.hintsUsed ?? 3)));
   showClash(c, e);
   if (reducedMotion()) return;
   const id = c.nextId();
