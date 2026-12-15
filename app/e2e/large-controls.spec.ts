@@ -70,23 +70,30 @@ for (const shape of SHAPES) {
       expect(await trouble(page, p, before, [], ['.toolbar']), 'the tools after Got it').toEqual([]);
     });
 
-    test('Tutorial 1: Skip the tips, Played before? Link a device and the tools all show, with a short and the longest tip', async ({ page }) => {
+    test('Tutorial 1: Played before? Link a device (first tip), then Skip the tips (second tip), and the tools all show, with a short and the longest tip', async ({ page }) => {
       await open(page, p, null);
       await page.getByRole('button', { name: /Play tutorial 1/ }).click();
       await expect(page.locator('.coach-text')).toContainText('Every row and every column');
       await page.waitForTimeout(800);
       const before = await boardBox(page);
-      const names = ['Skip the tips', 'Played before? Link a device'];
       const things = ['.coach-bubble', '.toolbar'];
-      const found = (await trouble(page, p, before, names, things)).map((w) => `coach.rows: ${w}`);
+      // The first tip has no Skip the tips (the header skips the tutorial); Played before? Link a device is there.
+      await expect(page.getByRole('button', { name: 'Skip the tips' })).toHaveCount(0);
+      const first = ['Played before? Link a device'];
+      const found = (await trouble(page, p, before, first, things)).map((w) => `coach.rows: ${w}`);
       await page.locator('.coach-text .typewriter').evaluate((el, text) => {
         el.innerHTML = '<span class="sr-only"></span><span aria-hidden="true"></span><span aria-hidden="true" class="typewriter-rest"></span>';
         (el.children[0] as HTMLElement).textContent = text;
         (el.children[1] as HTMLElement).textContent = text;
       }, LONGEST_COACH.text);
       await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
-      found.push(...(await trouble(page, p, before, names, things)).map((w) => `${LONGEST_COACH.key} (${LONGEST_COACH.text.length} characters): ${w}`));
-      expect(found, 'the coach at Large Text').toEqual([]);
+      found.push(...(await trouble(page, p, before, first, things)).map((w) => `${LONGEST_COACH.key} (${LONGEST_COACH.text.length} characters): ${w}`));
+      expect(found, 'the first tip at Large Text').toEqual([]);
+      // From the second tip on, Skip the tips shows next to it and both fit.
+      await page.getByRole('gridcell').nth(levelPuzzle(1).solution[0] as number).dblclick();
+      await expect(page.getByRole('button', { name: 'Skip the tips' })).toHaveCount(1);
+      await page.waitForTimeout(800);
+      expect((await trouble(page, p, before, ['Skip the tips', 'Played before? Link a device'], things)).map((w) => `second tip: ${w}`), 'the second tip at Large Text').toEqual([]);
     });
 
     test('a head-to-head match on a 9x9 board: Forfeit shows', async ({ page }) => {

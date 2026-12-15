@@ -81,7 +81,7 @@
    on a short phone that would push the tools off the screen until the first tap. */
 .coach-links { display: flex; align-items: center; column-gap: var(--s3); }
 .coach-links .btn { min-width: 0; min-height: 2.75rem; padding: 0; font-size: var(--fs-sm); line-height: 1.2; text-align: left; }
-.coach-links .btn:first-child { flex: none; }
+.coach-links .btn:first-child:not(:only-child) { flex: none; }
 /* On the smallest phones there is no width for both links side by side, so there the long one goes under the other. */
 @media (max-width: 340px) { :root:not([data-text='large']) .coach-links { flex-wrap: wrap; } :root:not([data-text='large']) .coach-links .btn { min-width: auto; } }
 /* A coached tutorial board on a short phone (375 x 667): the board gives up a little height so the coach and the tools
