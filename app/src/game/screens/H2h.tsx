@@ -11,8 +11,10 @@ import { h2hDefaultSize } from '../../core/h2hSize';
 import { H2H_SIZES, h2hState, type H2hState } from '../h2h/session';
 import { ChallengeWait } from '../live/ChallengeWait';
 import { TopBack } from '../TopBack';
+import { isOnline, useOnline } from '../useOnline';
+import { startCampaign } from '../levelFlow';
 
-const online = (): boolean => typeof navigator === 'undefined' || navigator.onLine !== false;
+const online = isOnline;
 
 /** Shares the room code with the system share sheet, or copies it; with neither, the text is shown in a toast. */
 function copyOrShare(code: string): void {
@@ -107,7 +109,7 @@ function Lobby({ st, onReady, onLeave }: { st: H2hState; onReady: () => boolean;
 
 /** Play a friend: menu, then waiting, lobby and countdown; the match itself is on the play screen. */
 export function H2hScreen() {
-  const { nav } = useGame();
+  const { nav, store } = useGame();
   const session = accountServices().h2h;
   const st = h2hState.value;
   // The classic Friends screen (Friends Live off) hands over its challenge's room: host it, or join the one that was sent.
@@ -127,6 +129,7 @@ export function H2hScreen() {
     },
     [],
   );
+  const net = useOnline();
   const leave = (): void => session.leave(true);
   // A friend challenge has no code to share and, when both apps start by themselves, no Ready button.
   const friendWait = st.challenge !== null && (st.phase === 'waiting' || (st.phase === 'lobby' && st.auto));
@@ -136,10 +139,18 @@ export function H2hScreen() {
       <TopBack />
       <h1>{t('h2h.title')}</h1>
       {st.phase === 'idle' &&
-        (online() ? (
+        (net.online ? (
           <Menu onCreate={(n) => void session.create(n)} onJoin={(c) => void session.join(c)} onQuick={needNet(() => void session.quick())} friends={() => nav.push('friends')} />
         ) : (
-          <p class="note">{t('h2h.offline')}</p>
+          <>
+            <p class="note">{t('h2h.offline')}</p>
+            <Button variant="secondary" onClick={net.recheck}>
+              {t('h2h.retry')}
+            </Button>
+            <Button variant="primary" onClick={() => void startCampaign(store, store.save.peek().unlocked).then(() => nav.push('play'))}>
+              {t('h2h.playLevel')}
+            </Button>
+          </>
         ))}
       {friendWait && <ChallengeWait st={st} onLeave={leave} />}
       {!friendWait && (st.phase === 'searching' || st.phase === 'waiting') && <Waiting st={st} onCancel={leave} />}

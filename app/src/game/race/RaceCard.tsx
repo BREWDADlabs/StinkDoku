@@ -6,6 +6,7 @@ import { Button, showToast } from '../../brand/ui';
 import { todayUTC } from '../../core/puzzle';
 import { accountServices } from '../accountServices';
 import { useGame } from '../context';
+import { useOnline } from '../useOnline';
 import { beginRace, prepareRace, raceErrorMessage, raceWaiting, resumeRace, type RaceBoard, type RaceResultView } from './controller';
 import { LeaderboardSheet } from './LeaderboardSheet';
 import { ReadySheet, ResultStats } from './RaceSheets';
@@ -19,6 +20,7 @@ export function RaceCard() {
   const deps = accountServices().race;
   const [board, setBoard] = useState<RaceBoard | null>(null);
   const [lb, setLb] = useState(false);
+  const net = useOnline();
   const save = store.save.value;
   const today = todayUTC();
   const result = save.raceResult && save.raceResult.date === today ? (save.raceResult as unknown as RaceResultView) : null;
@@ -51,6 +53,11 @@ export function RaceCard() {
   return (
     <section class="settings-group" aria-label={t('race.resultCard')}>
       {result && <ResultStats result={result} />}
+      {!net.online && !result && (
+        <p class="note offline-note" role="status">
+          {t('race.offlineNote')}
+        </p>
+      )}
       <Button variant="primary" full onClick={() => (result ? setLb(true) : void (racing ? resume() : prepare()))}>
         <Icon name={result ? 'trophy' : 'race'} inline /> {t(result ? 'race.board' : racing ? 'race.resume' : 'race.start')}
       </Button>

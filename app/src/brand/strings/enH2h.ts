@@ -17,6 +17,8 @@ export const enH2h = {
   'h2h.waitFor': 'Waiting for {name}…',
   'h2h.waitNote': 'They will see your challenge in their Friends list.',
   'h2h.cancel': 'Cancel',
+  'h2h.retry': 'Try again',
+  'h2h.playLevel': 'Play a level',
   'h2h.shareCode': 'Share code',
   'h2h.shareText': 'Race me on StinkDoku! Room code: {code}',
   'h2h.copied': 'Code copied!',

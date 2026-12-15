@@ -1,6 +1,7 @@
 // Strings for the daily race, its result and the leaderboard.
 export const enRace = {
   'race.start': 'Start Daily Race',
+  'race.offlineNote': 'You’re offline. The Daily Race needs internet. Practice puzzle works anywhere.',
   'race.resume': 'Resume today’s race',
   'race.board': 'View leaderboard',
   'race.readyTitle': 'Ready to race?',
