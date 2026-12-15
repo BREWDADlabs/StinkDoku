@@ -62,7 +62,16 @@ describe('responses are the ones the old queries gave', () => {
     const board = await seedBoard(env, { date, R: 150, tag: 'eq', bannedShare: 0.04 });
     // Rows that tie on the ranked time, then also on the raw time, then on everything but the submit moment.
     const extra = [];
-    for (let i = 0; i < 8; i++) extra.push(await createDevice(env, `eq tie ${i}`));
+    // A stranger sees a typed nickname as a name hashed from the player id (34 x 34 x 100 names), so a random device can by
+    // chance share its public name with a legitimate player on the board and the "name is absent" checks below would blame
+    // the Worker for it. Draw each twin's device again until its public name is its own.
+    const taken = new Set((await env.DB.prepare('select id, nickname from players').all()).results.map((row) => publicNickname(row.id, row.nickname)));
+    for (let i = 0; i < 8; i++) {
+      let device = await createDevice(env, `eq tie ${i}`);
+      while (taken.has(publicNickname(device.playerId, `eq tie ${i}`))) device = await createDevice(env, `eq tie ${i}`);
+      taken.add(publicNickname(device.playerId, `eq tie ${i}`));
+      extra.push(device);
+    }
     await insertResult(extra[0].playerId, date, 30_000, 1, 0, 50); // ranked 40 s
     await insertResult(extra[1].playerId, date, 35_000, 0, 1, 40); // ranked 40 s, slower raw time
     await insertResult(extra[2].playerId, date, 40_000, 0, 0, 30); // ranked 40 s, slowest raw time
