@@ -20,6 +20,8 @@ const EAGER = [
   // art/ui (the win frame, its peeking dragons and the illustrations) is cached the first time it is shown, so it
   // costs nothing at install.
   /^art\/ui\/(wordmark\.svg|home\/hero-(green|purple)\.webp)$/,
+  // The dozing dragon shown when the phone is offline (too late to fetch it then) and the Scrapbook's padlock page.
+  /^art\/ui\/(offline|scrapbook-locked)\.webp$/,
   // The painted skins Home and Play wear (amber and cream button, token, panel, shelf; light and dark). The other skins are cached when first shown.
   /^art\/ui\/skins\/(btn-amber|(btn-cream|token|panel|shelf)-(light|dark))\.webp$/,
   /^sounds\/(manifest\.json|puff\.mp3|music\.m4a)$/, // the wrong-dragon sound and the Home music, so both work from the first launch, offline too
