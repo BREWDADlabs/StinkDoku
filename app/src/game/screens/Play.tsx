@@ -227,7 +227,7 @@ export function PlayScreen() {
   const coachStep = held ? null : activeCoach(store.level.value, play, mode);
   const coach = store.hint.value ? null : coachStep;
   return (
-    <main class="screen-play screen-safe" data-screen="play" data-coached={coachStep ? '' : undefined} data-revealing={flow.bar ? '' : undefined} data-hinted={store.hint.value && !held ? '' : undefined}>
+    <main class="screen-play screen-safe" data-screen="play" data-coached={coachStep ? '' : undefined} data-revealing={flow.bar ? '' : undefined} data-hinted={store.hint.value && !held && !covered ? '' : undefined}>
       <Hud title={titleOf(store)} puffs={play.puffs} elapsedMs={store.elapsedMs} paused={paused} dragons={{ placed: play.marks.filter((m) => m === DRAGON).length, size: play.puzzle.n }} onHome={() => goHome(store, nav)} onSettings={() => openSettings(store, nav)} onSkipTutorial={tutorialSkip(store)} />
       <PlayBoard store={store} play={play} input={input} feedback={feedback} flow={flow} covered={covered} coach={coach} />
       {flow.bar}
@@ -238,7 +238,7 @@ export function PlayScreen() {
             <PlayedBefore onLinked={() => void startCampaign(store, store.save.peek().unlocked)} />
           </div>
         )}
-        {store.hint.value && !held && <HintPanel hint={store.hint.value} speaker={hintSpeaker(play, store.hint.value)} onMark={() => void store.markHint()} onDismiss={() => store.dismissHint()} />}
+        {store.hint.value && !held && !covered && <HintPanel hint={store.hint.value} speaker={hintSpeaker(play, store.hint.value)} onMark={() => void store.markHint()} onDismiss={() => store.dismissHint()} />}
       </div>
       <Toolbar
         canUndo={play.undo.length > 0}

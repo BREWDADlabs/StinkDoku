@@ -1,7 +1,6 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { en } from '../../brand/strings/en';
 import { createAnimator, setSharedAnimator } from '../../brand/anim';
 import { levelPuzzle } from '../../core/levels';
 import type { Puzzle } from '../../core/puzzle';
@@ -11,11 +10,10 @@ import { createNav } from '../nav';
 import { setGameAudio } from '../services';
 import { createGameStore } from '../store/store';
 import type { GameStore } from '../store/types';
-import { PlayScreen, titleOf } from './Play';
+import { PlayScreen } from './Play';
 
 // Golden level 1 (4x4): solution [2, 0, 3, 1].
 const PUZZLE: Puzzle = { n: 4, regions: [1, 1, 0, 2, 1, 0, 0, 2, 1, 3, 0, 2, 3, 3, 2, 2], solution: [2, 0, 3, 1] };
-const WRONG = (row: number): number => row * 4 + (((PUZZLE.solution[row] ?? 0) + 1) % 4);
 
 let host: HTMLElement;
 beforeEach(() => {
