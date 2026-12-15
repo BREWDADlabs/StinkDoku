@@ -14,6 +14,7 @@ import { share } from '../../platform/native';
 import type { LibraryScene } from '../../platform/scenes';
 import { useSceneMusic } from './sceneMusic';
 import { winFrameDragon } from '../art';
+import { resultsShown } from '../badgeWatch';
 import type { Nav } from '../nav';
 import { nextScene, reducedMotion as defaultReduced, sceneLibrary } from '../services';
 import type { GameStore } from '../store/types';
@@ -164,6 +165,12 @@ export function useWinFlow(input: WinFlowDeps): WinFlow {
   const refs: Refs = { ctrl: useRef<RevealController | null>(null), pic: useRef<Picture | null>(null), slot: useRef<number>(WIN_SLOT) };
   const [card, setCard] = useState<TierEndCard | null>(null);
   const { goNext, afterResults, makeReveal } = actions(deps, win, refs, setCard);
+  useEffect(() => {
+    resultsShown.value = phase === 'results';
+    return () => {
+      resultsShown.value = false;
+    };
+  }, [phase]);
   useSequence(deps, win, refs, { phase: setPhase, party: setParty, card: setCard }, makeReveal);
   const play = store.play.value;
   const ctrl = refs.ctrl.current;
