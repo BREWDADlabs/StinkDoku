@@ -3,6 +3,8 @@
 import { STAGE_STEP, artKey, slotsOfKeys } from './artSlots';
 
 export const ANIM_BASE = 'art/anim/';
+/** With no play for this long a dragon yawns once (a line under the board); at SLEEP_AFTER_MS the dragons fall asleep. */
+export const YAWN_AFTER_MS = 45000;
 export const SLEEP_AFTER_MS = 120000; // 2 minutes without board play (the game's clock counts it: store/runtime.ts)
 export const WIN_SLOT = 2; // palette slot (0-based) = dragon 03, the green main character
 export const WIN_CLIPS = ['cheer', 'sit-down', 'fly-in'] as const; // a dragon's own win clips; kick-impact-fx is shared

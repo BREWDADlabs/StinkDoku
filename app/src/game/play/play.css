@@ -145,12 +145,12 @@
 /* On a screen on its side (the same screens as the side layout above) the board has its panel beside it: a mistake line goes in
    the panel, level with the board's bottom edge, so it covers no cell in any posture. */
 @media (min-width: 640px) and (min-height: 420px) and (min-aspect-ratio: 9 / 10) {
-  .speech:is([data-kind='mistake'], [data-kind='marked'], [data-kind='win']) { left: calc(100% + var(--s4)); bottom: 0; top: auto; transform: none; max-width: min(22rem, calc(100vw - 100% - var(--s4) * 3)); animation-name: speech-in-side; }
+  .speech:is([data-kind='mistake'], [data-kind='marked'], [data-kind='yawn'], [data-kind='win']) { left: calc(100% + var(--s4)); bottom: 0; top: auto; transform: none; max-width: min(22rem, calc(100vw - 100% - var(--s4) * 3)); animation-name: speech-in-side; }
 }
 @keyframes speech-in-side { from { opacity: 0; transform: translateY(0.5rem); } }
 /* Only where the board is in a column with room under it (a phone or tablet held upright); beside the panel, on a screen on its side, the line stays over the board's bottom edge as before. */
 @media (max-width: 639.98px) and (orientation: portrait), (min-width: 640px) and (min-height: 820px) and (max-aspect-ratio: 9 / 10) {
-  .speech:is([data-kind='mistake'], [data-kind='marked']) { bottom: auto; top: calc(100% - var(--s2)); }
+  .speech:is([data-kind='mistake'], [data-kind='marked'], [data-kind='yawn']) { bottom: auto; top: calc(100% - var(--s2)); }
   /* The win cheer goes under the Skip / Replay / Continue row, which sits right under the board. */
   .speech[data-kind='win'] { bottom: auto; top: calc(100% + var(--s3) + 3.25rem); }
   [data-text='large'] .speech[data-kind='win'] { top: calc(100% + var(--s3) + 4.75rem); }

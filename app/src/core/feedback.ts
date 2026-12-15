@@ -17,6 +17,8 @@ export type FeedbackEvent =
   | { type: 'redo' }
   | { type: 'hint' }
   | { type: 'win' }
+  /** 45 seconds with no play: a dragon yawns (a campaign or daily board, no hint open). */
+  | { type: 'yawn' }
   | { type: 'lost' };
 
 function dragons(play: Play): number[] {

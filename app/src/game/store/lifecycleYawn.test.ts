@@ -60,7 +60,7 @@ describe('the dragons yawn when you have been thinking a while', () => {
   });
   it('not with a hint open (the player is reading it), and not while paused', () => {
     const hinted = open('campaign');
-    hinted.store.useHint();
+    expect(hinted.store.showHint(), 'a hint is open').not.toBeNull();
     advance(50_000);
     expect(hinted.yawns).toEqual([]);
     const paused = open('campaign');

@@ -37,7 +37,7 @@ export interface Voiced {
   /** The move the dragon makes while it speaks (a library clip name), if any. */
   clip?: string;
   /** What the line is about: a mistake line sits under the board, a win line over it. */
-  kind?: 'win' | 'mistake' | 'hint' | 'marked';
+  kind?: 'win' | 'mistake' | 'hint' | 'marked' | 'yawn';
 }
 
 export interface FeedbackDeps {
@@ -88,9 +88,9 @@ interface Ctx extends Feedback {
   clashId: number;
 }
 
-const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint' | 'marked', string>> = { mistake: 'surprised', marked: 'nod' };
+const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint' | 'marked' | 'yawn', string>> = { mistake: 'surprised', marked: 'nod', yawn: 'yawn' };
 
-function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint' | 'marked', why = ''): void {
+function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint' | 'marked' | 'yawn', why = ''): void {
   const s = dragonSlot(slot);
   const id = c.nextId();
   const line = (VOICES[s] as (typeof VOICES)[number])[kind];
@@ -154,6 +154,7 @@ function handle(c: Ctx, e: FeedbackEvent): void {
   if (e.type === 'placed') onPlaced(c, e.index);
   else if (e.type === 'lineDone') onLine(c, e.cells);
   else if (e.type === 'wrong') onWrong(c, e);
+  else if (e.type === 'yawn') say(c, c.lastSlot, 'yawn');
   else if (e.type === 'claw' || e.type === 'erase') {
     audio.play(e.type);
     if (!e.swipe) void haptic('selection'); // a swipe ticked square by square while the finger moved

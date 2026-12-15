@@ -4,7 +4,7 @@ import type { Play } from '../../core/board';
 import type { FeedbackEvent } from '../../core/feedback';
 import type { Hint } from '../../core/hints';
 import { IDLE_PAUSE_MS, type Mode } from '../../core/pause';
-import { SLEEP_AFTER_MS } from '../../brand/animMath';
+import { SLEEP_AFTER_MS, YAWN_AFTER_MS } from '../../brand/animMath';
 import { createClock, type Clock } from './clock';
 import { createPersister, type Persister } from './persist';
 import { keyOf, withProgress } from './progress';
@@ -110,6 +110,18 @@ function saveClock(s: Runtime['s'], p: Persistence, persister: Persister): void 
   if (next) p.writeSave(next);
 }
 
+/** A long think: no play for YAWN_AFTER_MS on a campaign or daily board, and no hint open (the player is reading it). */
+function yawnDue(s: Runtime['s'], idleMs: number): boolean {
+  const mode = s.mode.value;
+  return idleMs > YAWN_AFTER_MS && (mode === 'campaign' || mode === 'daily') && !s.hint.value;
+}
+
+/** Tells the screen to yawn; returns true (the yawn is spent until the next play). */
+function yawn(s: Runtime['s']): true {
+  s.events.value = { seq: s.events.value.seq + 1, items: [{ type: 'yawn' }] };
+  return true;
+}
+
 /** The clock moves by what passed; a race instead follows the server's clock, wherever the app has been. */
 function advance(s: Runtime['s'], nowMs: number, delta: number): void {
   const race = s.race.value;
@@ -122,6 +134,7 @@ export function createRuntime(o: { persistence: Persistence; now?: () => number 
   const s = createSignals(p);
   let visible = true;
   let lastTouch = now();
+  let yawned = false; // a yawn once per idle stretch
   let ranSinceTouch = 0; // clock time since the last touch: time the app was hidden or paused is not in it
   const idle: Runtime['idle'] = { fn: null };
   const over = (): boolean => Boolean(s.play.value?.done || s.play.value?.lost);
@@ -134,6 +147,7 @@ export function createRuntime(o: { persistence: Persistence; now?: () => number 
       advance(s, now(), delta);
       ranSinceTouch += delta;
       if (now() - lastTouch > SLEEP_AFTER_MS) s.asleep.value = true;
+      if (!yawned && yawnDue(s, now() - lastTouch)) yawned = yawn(s);
       if (ranSinceTouch >= IDLE_PAUSE_MS) idle.fn?.(ranSinceTouch);
       if (Math.floor(s.elapsedMs.value / (CLOCK_SAVE_SECONDS * 1000)) !== slot) saveClock(s, p, persister);
     },
@@ -164,6 +178,7 @@ export function createRuntime(o: { persistence: Persistence; now?: () => number 
     touch() {
       lastTouch = now();
       ranSinceTouch = 0;
+      yawned = false;
       s.asleep.value = false;
     },
     emit(items) {
