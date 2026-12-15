@@ -9,6 +9,7 @@ import { t } from '../brand/strings';
 import { dragonSlot } from '../brand/dragons';
 import { VOICES } from '../brand/voices';
 import type { GameAudio } from '../brand/audio';
+import { START_PUFFS } from '../core/board';
 import { clashCells, type FeedbackEvent, type WrongReason } from '../core/feedback';
 import { hintsLeft } from '../core/hints';
 import { isTutorialLevel } from '../core/levels';
@@ -90,14 +91,20 @@ interface Ctx extends Feedback {
 
 const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint' | 'marked' | 'yawn', string>> = { mistake: 'surprised', marked: 'nod', yawn: 'yawn' };
 
-function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint' | 'marked' | 'yawn', why = ''): void {
+function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint' | 'marked' | 'yawn', why = '', clip = SAYS_WITH[kind]): void {
   const s = dragonSlot(slot);
   const id = c.nextId();
   const line = (VOICES[s] as (typeof VOICES)[number])[kind];
-  c.voice.value = { id, slot: s, text: why ? `${line} ${why}` : line, clip: SAYS_WITH[kind], kind };
+  c.voice.value = { id, slot: s, text: why ? `${line} ${why}` : line, clip, kind };
   c.after(why ? MISTAKE_MS : VOICE_MS, () => {
     if (c.voice.value?.id === id) c.voice.value = null;
   });
+}
+
+/** A board won with no wrong dragon and no puff lost (the count is not saved, so a resumed board is judged by its puffs too). */
+function flawless(c: Ctx): boolean {
+  const play = c.deps.store.play.value;
+  return play !== null && (play.wrongs ?? 0) === 0 && play.puffs >= START_PUFFS;
 }
 
 /** Outlines the dragons that make a wrong dragon wrong, for as long as the reason is on screen. */
@@ -161,7 +168,7 @@ function handle(c: Ctx, e: FeedbackEvent): void {
   } else if (e.type === 'win') {
     audio.play('win');
     void haptic('success');
-    say(c, c.lastSlot, 'win');
+    say(c, c.lastSlot, 'win', '', flawless(c) ? 'laugh' : undefined);
   } else if (e.type === 'undo' || e.type === 'redo') audio.play('tap');
   else if (e.type === 'hint') {
     audio.play('hint');

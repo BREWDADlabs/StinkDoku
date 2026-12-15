@@ -116,9 +116,18 @@ const CHANGED: Record<string, string> = {
   'anim/dragon-07-butter-periwinkle_yawn.webp': '7daec0e9f198df5fe2e5bab20801857d519d628183030bd5b6ead89d42aa8e21',
   'anim/dragon-08-mint-gold_yawn.webp': 'c34380da272a3207c89be34073a04d234383de2041d6d09c2dab03410d2934db',
   'anim/dragon-09-apricot-lime_yawn.webp': '090ce88272e866b9f41ba1a5a1458a23bf39ad26b2d07ffd6fa9516b035a191c',
+  'anim/dragon-01-peach-blue_laugh.webp': 'e7e39e08284bc0866ca3c00cd68596a7bba97b6efb63306f7a9aac48d854a18a',
+  'anim/dragon-02-lime-purple_laugh.webp': '50b6566094913e4871ef6b790d6ee51c7850f00b37c4c816ead7a26c7b013d3b',
+  'anim/dragon-03-lavender-green_laugh.webp': 'c1aeccefa15590ff17006f742d8f20dc963bd072f01974b26d6298cf7da1f2bc',
+  'anim/dragon-04-aqua-red-orange_laugh.webp': '01368e2879cf6354a1b5d6ea21801f9a078c7942994d8806f6a6dc38901eccb6',
+  'anim/dragon-05-rose-cyan_laugh.webp': '71ae12ff5ea20ab9963d138b9f9ad7a64bb56d2e3487f0df9d70ee9cce28734a',
+  'anim/dragon-06-sky-orange-peach_laugh.webp': 'b8a649706639406a2d57119a351d37a80282976b4f776521969d2538223356fa',
+  'anim/dragon-07-butter-periwinkle_laugh.webp': '49abfaaefe1d4e02bc28e9161da2e39b9228dba7c71c215703004eaaa722ed98',
+  'anim/dragon-08-mint-gold_laugh.webp': '4647fff5d35d218a2e30427a1b2d168236b5f701dd8e8577b7e91b4d5f26d79e',
+  'anim/dragon-09-apricot-lime_laugh.webp': '8bbc5fba0f41d75334edb572e3f9ada65901604bb90701b1a77140d573667cd4',
 };
-const REST_FILES = 91;
-const REST_DIGEST = '2a81e085558ff7aa119baf0676178ee572f8bd604fbb57161bbe1cd5253079d1';
+const REST_FILES = 90;
+const REST_DIGEST = 'ea436e3f8f291a403aefcee3df8717d5e75944de6c3a5b2832114a6a2c55cd66';
 
 const listing = (): string[] => ['anim', 'dragons'].flatMap((dir) => readdirSync(resolve(ROOT, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => `${dir}/${resolve(e.parentPath, e.name).slice(resolve(ROOT, dir).length + 1)}`)).sort();
 
