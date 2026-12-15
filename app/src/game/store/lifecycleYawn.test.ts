@@ -48,6 +48,12 @@ describe('the dragons yawn when you have been thinking a while', () => {
     advance(46_000);
     expect(yawns).toHaveLength(2);
   });
+  it('never once the dragons are asleep (a long gap between ticks, such as a backgrounded app, goes straight to sleep)', () => {
+    const { yawns } = open('campaign');
+    clock += 130_000;
+    vi.advanceTimersByTime(1000);
+    expect(yawns).toEqual([]);
+  });
   it('a practice or daily board yawns too; a race and a match never do', () => {
     const daily = open('daily');
     advance(50_000);

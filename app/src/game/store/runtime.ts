@@ -110,10 +110,10 @@ function saveClock(s: Runtime['s'], p: Persistence, persister: Persister): void 
   if (next) p.writeSave(next);
 }
 
-/** A long think: no play for YAWN_AFTER_MS on a campaign or daily board, and no hint open (the player is reading it). */
+/** A long think: no play for YAWN_AFTER_MS (but not yet asleep) on a campaign or daily board, and no hint open (the player is reading it). */
 function yawnDue(s: Runtime['s'], idleMs: number): boolean {
   const mode = s.mode.value;
-  return idleMs > YAWN_AFTER_MS && (mode === 'campaign' || mode === 'daily') && !s.hint.value;
+  return idleMs > YAWN_AFTER_MS && idleMs <= SLEEP_AFTER_MS && (mode === 'campaign' || mode === 'daily') && !s.hint.value;
 }
 
 /** Tells the screen to yawn; returns true (the yawn is spent until the next play). */
