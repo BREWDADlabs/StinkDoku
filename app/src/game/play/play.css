@@ -142,7 +142,8 @@
 /* A dragon's speech bubble: a win line floats over the bottom edge of the board; a mistake line sits just under it (the player
    is looking at the board, and a tap still reaches the tip, hint or tools beneath because the bubble catches none). It never catches a tap, and fades in unless motion is reduced. */
 .speech { position: absolute; left: 50%; bottom: var(--s2); transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: var(--s2); width: max-content; max-width: min(94%, 26rem); box-sizing: border-box; padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--sheet); color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; animation: speech-in 0.18s ease-out; }
-.speech[data-kind='mistake'] { bottom: auto; top: calc(100% - var(--s2)); }
+/* Only where the board is in a column with room under it (a phone or tablet held upright); beside the panel, on a screen on its side, the line stays over the board's bottom edge as before. */
+@media (max-width: 639.98px) and (orientation: portrait), (min-width: 640px) and (min-height: 820px) and (max-aspect-ratio: 9 / 10) { .speech[data-kind='mistake'] { bottom: auto; top: calc(100% - var(--s2)); } }
 .speech p { margin: 0; font-size: var(--fs-sm); line-height: 1.3; }
 .speech strong { display: block; }
 @keyframes speech-in { from { opacity: 0; transform: translateX(-50%) translateY(0.5rem); } }
