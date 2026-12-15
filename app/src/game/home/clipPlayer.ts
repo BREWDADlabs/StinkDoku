@@ -102,6 +102,13 @@ export class HeroPlayer {
     this.schedulePuff();
   }
 
+  /** A tap on the dragons: the green one greets again. Ignored while any clip is playing, while nothing may move, and while the
+   * longear dragon sleeps; it adds no timer and no idle work. */
+  poke(): void {
+    if (this.stopped || this.busy || this.asleep || this.host.paused()) return;
+    this.run(GREET, 'once', () => undefined);
+  }
+
   /** The time of day changed: the longear dragon falls asleep at night and wakes when it ends. */
   setBand(band: Band): void {
     this.band = band;

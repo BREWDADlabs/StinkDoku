@@ -95,7 +95,7 @@ function useFit(stage: { current: HTMLDivElement | null }, dep: unknown): void {
 }
 
 /** Starts the player once Home has been shown and the page is idle; stops it when Home goes away. */
-function usePlayer(on: boolean, refs: { current: Refs }, band: Band): void {
+function usePlayer(on: boolean, refs: { current: Refs }, band: Band): () => void {
   const player = useRef<HeroPlayer | null>(null);
   const bandNow = useRef(band);
   bandNow.current = band;
@@ -121,6 +121,7 @@ function usePlayer(on: boolean, refs: { current: Refs }, band: Band): void {
     };
   }, [on, refs]);
   useEffect(() => player.current?.setBand(band), [band]);
+  return () => player.current?.poke();
 }
 
 /**
@@ -139,7 +140,7 @@ export function HomeHero({ band = 'day' }: { band?: Band }) {
   const stage = useRef<HTMLDivElement>(null);
   const refs = useRef<Refs>({ clip: { green: null, purple: null }, char: { green: null, purple: null } });
   useFit(stage, failed);
-  usePlayer(HERO_FRAMES_ON && tier !== null && !still && !failed, refs, band);
+  const poke = usePlayer(HERO_FRAMES_ON && tier !== null && !still && !failed, refs, band);
   if (failed) return <img class="home-hero" src={ONE_PIECE_STILL.src} alt="" width={ONE_PIECE_STILL.w} height={ONE_PIECE_STILL.h} decoding="async" />;
   const char = (who: Who) => (
     <div class={`hero-char hero-${who}`} ref={(el) => void (refs.current.char[who] = el)}>
@@ -148,7 +149,7 @@ export function HomeHero({ band = 'day' }: { band?: Band }) {
     </div>
   );
   return (
-    <div class="home-hero hero-stage" ref={stage} data-still={still ? '' : undefined} data-tier={tier ?? undefined} data-band={band}>
+    <div class="home-hero hero-stage" ref={stage} onClick={poke} data-still={still ? '' : undefined} data-tier={tier ?? undefined} data-band={band}>
       <div class="hero-fit">
         {char('green')}
         {char('purple')}
