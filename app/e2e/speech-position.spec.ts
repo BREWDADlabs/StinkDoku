@@ -66,3 +66,34 @@ for (const size of SIZES) {
     });
   }
 }
+
+// The win cheer: it sits under the board in the Skip row's neighbourhood (beside the board on a screen on its side), never on a
+// square, and never over the Skip button while the picture shows.
+const WIN_SIZES = [...SIZES, ...SIDE];
+for (const size of WIN_SIZES) {
+  test(`${size.name}: the win cheer covers no square and not the Skip button`, async ({ page }) => {
+    await page.setViewportSize({ width: size.w, height: size.h });
+    await page.addInitScript((save) => {
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+      localStorage.setItem('stinky-seen-how', '1');
+      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
+    }, SAVE);
+    await page.goto('/');
+    await page.getByRole('button', { name: /Play level 2/ }).click();
+    const cells = page.getByRole('gridcell');
+    const puzzle = levelPuzzle(12);
+    for (const [row, col] of puzzle.solution.entries()) await cells.nth(row * puzzle.n + col).dblclick();
+    const bubble = page.locator('.speech');
+    await expect(bubble).toBeVisible();
+    await page.waitForTimeout(900);
+    const frame = (await page.locator('.board-wrap').boundingBox()) as { x: number; y: number; width: number; height: number };
+    const line = (await bubble.boundingBox()) as { x: number; y: number; width: number; height: number };
+    const skipButton = page.getByRole('button', { name: 'Skip' });
+    const skip = (await skipButton.count()) > 0 ? await skipButton.boundingBox() : null; // there when the picture reveal is on screen
+    const hit = (a: typeof line, b: typeof line, slack: number): boolean => !(a.y >= b.y + b.height - slack || a.y + a.height <= b.y + slack || a.x >= b.x + b.width - slack || a.x + a.width <= b.x + slack);
+    expect(hit(line, frame, 12), 'the cheer is not over the board').toBe(false);
+    if (skip) expect(hit(line, skip, 2), 'the cheer is not over Skip').toBe(false);
+    expect(line.y + line.height, 'on the screen').toBeLessThanOrEqual(size.h + 1);
+    expect(line.x + line.width).toBeLessThanOrEqual(size.w + 1);
+  });
+}
