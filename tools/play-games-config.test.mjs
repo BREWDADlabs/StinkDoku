@@ -34,6 +34,14 @@ describe('two Android flavors', () => {
     expect(read('android/app/src/main/AndroidManifest.xml')).not.toContain('com.google.android.gms');
     expect(existsSync('android/app/src/github/AndroidManifest.xml') ? read('android/app/src/github/AndroidManifest.xml') : '').not.toContain('com.google.android.gms');
   });
+  it('keep the Play Games library from starting by itself at launch: its start-up provider is removed, and the SDK starts only when the player signs in', () => {
+    const manifest = read('android/app/src/play/AndroidManifest.xml');
+    expect(manifest).toContain('xmlns:tools="http://schemas.android.com/tools"');
+    expect(manifest).toMatch(/<provider[^>]*com\.google\.android\.gms\.games\.provider\.PlayGamesInitProvider[^>]*tools:node="remove"/);
+    const bridge = read('android/app/src/play/java/com/brewdadlabs/stinkdoku/PlayGamesBridges.java');
+    expect(bridge).toContain('PlayGamesSdk.initialize');
+    expect(bridge.indexOf('PlayGamesSdk.initialize')).toBeGreaterThan(bridge.indexOf('public void signIn'));
+  });
   it('keep the release-signing guard for flavored release tasks', () => {
     expect(gradle).toMatch(/\(bundle\|assemble\|package\)\\w\*Release/);
   });
