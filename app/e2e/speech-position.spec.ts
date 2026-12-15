@@ -97,3 +97,29 @@ for (const size of WIN_SIZES) {
     expect(line.x + line.width).toBeLessThanOrEqual(size.w + 1);
   });
 }
+
+// The badge toast comes with the results (never over the picture reveal); it must not lie on the results' buttons either.
+for (const size of WIN_SIZES) {
+  test(`${size.name}: the badge toast covers no results button`, async ({ page }) => {
+    await page.setViewportSize({ width: size.w, height: size.h });
+    await page.addInitScript((save) => {
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+      localStorage.setItem('stinky-seen-how', '1');
+      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
+    }, SAVE);
+    await page.goto('/');
+    await page.getByRole('button', { name: /Play level 2/ }).click();
+    const cells = page.getByRole('gridcell');
+    const puzzle = levelPuzzle(12);
+    for (const [row, col] of puzzle.solution.entries()) await cells.nth(row * puzzle.n + col).dblclick();
+    const toast = page.locator('.toast-host').getByText('Badge earned', { exact: false });
+    await expect(toast).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(400);
+    const box = (await toast.boundingBox()) as { x: number; y: number; width: number; height: number };
+    for (const button of await page.locator('.results button').all()) {
+      const b = (await button.boundingBox()) as { x: number; y: number; width: number; height: number };
+      const overlap = !(box.y >= b.y + b.height - 2 || box.y + box.height <= b.y + 2 || box.x >= b.x + b.width - 2 || box.x + box.width <= b.x + 2);
+      expect(overlap, `the toast is not over "${(await button.textContent()) ?? ''}"`).toBe(false);
+    }
+  });
+}
