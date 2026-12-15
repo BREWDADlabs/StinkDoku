@@ -142,6 +142,12 @@
 /* A dragon's speech bubble: a win line floats over the bottom edge of the board; a mistake line sits just under it (the player
    is looking at the board, and a tap still reaches the tip, hint or tools beneath because the bubble catches none). It never catches a tap, and fades in unless motion is reduced. */
 .speech { position: absolute; left: 50%; bottom: var(--s2); transform: translateX(-50%); z-index: 9; display: flex; align-items: center; gap: var(--s2); width: max-content; max-width: min(94%, 26rem); box-sizing: border-box; padding: var(--s2) var(--s3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--sheet); color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); pointer-events: none; animation: speech-in 0.18s ease-out; }
+/* On a screen on its side (the same screens as the side layout above) the board has its panel beside it: a mistake line goes in
+   the panel, level with the board's bottom edge, so it covers no cell in any posture. */
+@media (min-width: 640px) and (min-height: 420px) and (min-aspect-ratio: 9 / 10) {
+  .speech[data-kind='mistake'] { left: calc(100% + var(--s4)); bottom: 0; top: auto; transform: none; max-width: min(22rem, calc(100vw - 100% - var(--s4) * 3)); animation-name: speech-in-side; }
+}
+@keyframes speech-in-side { from { opacity: 0; transform: translateY(0.5rem); } }
 /* Only where the board is in a column with room under it (a phone or tablet held upright); beside the panel, on a screen on its side, the line stays over the board's bottom edge as before. */
 @media (max-width: 639.98px) and (orientation: portrait), (min-width: 640px) and (min-height: 820px) and (max-aspect-ratio: 9 / 10) { .speech[data-kind='mistake'] { bottom: auto; top: calc(100% - var(--s2)); } }
 .speech p { margin: 0; font-size: var(--fs-sm); line-height: 1.3; }
