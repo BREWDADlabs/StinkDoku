@@ -3,7 +3,8 @@ import { Icon } from '../../brand/Icon';
 import { t } from '../../brand/strings';
 import { Button } from '../../brand/ui';
 import { calendarMonth, untilNextDaily, type MonthCell } from '../../core/calendar';
-import { dailyLabel, playedDays } from '../../core/daily';
+import { dailyLabel, liveStreak, playedDays } from '../../core/daily';
+import { formatTime } from '../../core/time';
 import { practicePuzzle } from '../../core/practice';
 import { todayUTC } from '../../core/puzzle';
 import { useGame } from '../context';
@@ -38,6 +39,23 @@ function Calendar({ cells, title }: { cells: MonthCell[]; title: string }) {
         ),
       )}
     </div>
+  );
+}
+
+const dayBefore = (date: string): string => new Date(Date.parse(date) - 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * Extra lines for a tall screen (play.css shows them only where there is empty room): the live streak, how yesterday went
+ * and what counts. Only a finished Daily Race counts for the streak and the calendar; a practice puzzle records nothing.
+ */
+function Extras({ streak, yesterday }: { streak: number; yesterday: { done?: boolean; seconds?: number | null } | undefined }) {
+  const finished = yesterday?.done && typeof yesterday.seconds === 'number';
+  return (
+    <section class="daily-extras" aria-label={t('daily.extrasTitle')}>
+      <p class="daily-streak">{streak > 0 ? (streak === 1 ? t('home.streakOne') : t('home.streak', { n: streak })) : t('home.noStreak')}</p>
+      <p>{finished ? t('daily.yesterdayDone', { time: formatTime(yesterday.seconds as number) }) : t('daily.yesterdayNone')}</p>
+      <p class="note">{t('daily.counts')}</p>
+    </section>
   );
 }
 
@@ -86,6 +104,7 @@ export function DailyScreen({ now = () => Date.now() }: { now?: () => number }) 
         {t('daily.practiceToday')}
       </Button>
       <p class="note">{t('daily.practiceNote')}</p>
+      <Extras streak={liveStreak(save, today)} yesterday={save.daily[dayBefore(today)]} />
     </main>
   );
 }

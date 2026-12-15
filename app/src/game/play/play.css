@@ -15,7 +15,7 @@
 @media (max-width: 639.98px) { [data-text='large'] .hud-skip { position: static; grid-column: 1 / -1; justify-self: start; min-height: 2.25rem; padding: 0; align-items: center; } }
 @media (max-width: 340px) { .coach-links .btn { min-height: 2.25rem; } .coach-text { font-size: var(--fs-sm); } }
 .time { font-variant-numeric: tabular-nums; }
-.time.paused { color: var(--pause-red); animation: pauseblink 1s steps(2, start) infinite; }
+.time.paused { color: var(--sub); animation: pauseblink 1s steps(2, start) infinite; }
 @keyframes pauseblink { 50% { opacity: 0.35; } }
 /* The paused clock stops blinking a few seconds after the last touch (html[data-still], brand/breath.ts) and while the app is in the background. */
 :root[data-still] .time.paused { animation-play-state: paused; }

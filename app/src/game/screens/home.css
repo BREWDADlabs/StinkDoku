@@ -254,3 +254,11 @@
   :root:not([data-text='large']) .home-small .list-row { flex-direction: column; justify-content: center; gap: var(--s1); padding: var(--s2); text-align: center; }
   :root:not([data-text='large']) .home-small .list-row-text { text-align: center; }
 }
+
+/* The extra lines under the Daily screen: only where there is empty room (a tall screen at the normal text size). A short
+   screen and Large Text show nothing extra, and nothing above them ever moves. */
+.daily-extras { display: none; }
+@media (min-height: 880px) {
+  :root:not([data-text='large']) .daily-extras { display: grid; gap: var(--s1); margin-top: var(--s3); }
+  .daily-extras p { margin: 0; }
+}
