@@ -206,3 +206,44 @@ for (const size of PANELS) {
     });
   }
 }
+
+// A hint opened while a mistake line is still up (the line itself suggests a hint) must not be read through that line.
+for (const size of [...SIZES, ...SIDE]) {
+  test(`${size.name}: the mistake line gives way to an open hint`, async ({ page }) => {
+    await page.setViewportSize({ width: size.w, height: size.h });
+    await page.addInitScript((save) => {
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+      localStorage.setItem('stinky-seen-how', '1');
+      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
+    }, SAVE);
+    await page.goto('/');
+    await page.getByRole('button', { name: /Play level 2/ }).click();
+    const puzzle = levelPuzzle(12);
+    await page.getByRole('gridcell').nth(puzzle.solution[0] === 0 ? 1 : 0).dblclick();
+    await expect(page.locator('.speech[data-kind="mistake"]')).toBeVisible();
+    await page.getByRole('button', { name: /^Hint/ }).click();
+    await expect(page.locator('.hint-panel')).toBeVisible();
+    expect(await page.locator('.speech').isVisible(), 'at once, not when the line times out').toBe(false);
+  });
+}
+
+// The idle pause stops the flames' flicker, never their arrival: results can come up after the last touch is long past.
+test('the result flames arrive even when the page has gone still', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.addInitScript((save) => {
+    localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+    localStorage.setItem('stinky-seen-how', '1');
+    localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
+  }, SAVE);
+  await page.goto('/');
+  await page.getByRole('button', { name: /Play level 2/ }).click();
+  const cells = page.getByRole('gridcell');
+  const puzzle = levelPuzzle(12);
+  for (const [row, col] of puzzle.solution.entries()) await cells.nth(row * puzzle.n + col).dblclick();
+  await page.evaluate(() => document.documentElement.setAttribute('data-still', '1'));
+  const flames = page.locator('.results-flames .flame.on');
+  await expect(flames.first()).toBeVisible({ timeout: 15_000 });
+  await page.evaluate(() => document.documentElement.setAttribute('data-still', '1'));
+  await page.waitForTimeout(1500);
+  expect(await flames.evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))).toEqual(['1', '1', '1']);
+});

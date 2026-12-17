@@ -164,6 +164,8 @@
   .speech[data-kind='win'], [data-text='large'] .speech[data-kind='win'] { top: auto; bottom: calc(100% + var(--s2)); }
   .screen-play:has(.speech[data-kind='win']) .hud .stat { visibility: hidden; }
 }
+/* An open hint has the room under the board (or the side panel) to itself: a mistake line still up would lie on its sentence. */
+.screen-play[data-hinted] .speech { display: none; }
 .speech p { margin: 0; font-size: var(--fs-sm); line-height: 1.3; }
 .speech strong { display: block; }
 @keyframes speech-in { from { opacity: 0; transform: translateX(-50%) translateY(0.5rem); } }
