@@ -7,7 +7,7 @@
 import { effect, signal, untracked, type Signal } from '@preact/signals';
 import { t } from '../brand/strings';
 import { dragonSlot } from '../brand/dragons';
-import { VOICES } from '../brand/voices';
+import { lineFor } from '../brand/voiceLines';
 import type { GameAudio } from '../brand/audio';
 import { START_PUFFS } from '../core/board';
 import { clashCells, type FeedbackEvent, type WrongReason } from '../core/feedback';
@@ -85,6 +85,8 @@ interface Ctx extends Feedback {
   nextId(): number;
   /** Slot of the dragon placed last (it speaks when the board is won). */
   lastSlot: number;
+  /** How often each dragon has spoken at each moment, so their lines take turns. */
+  said: Map<string, number>;
   /** Which mistake the outline belongs to, so an older timer never clears a newer outline. */
   clashId: number;
 }
@@ -94,7 +96,9 @@ const SAYS_WITH: Partial<Record<'win' | 'mistake' | 'hint' | 'marked' | 'yawn', 
 function say(c: Ctx, slot: number, kind: 'win' | 'mistake' | 'hint' | 'marked' | 'yawn', why = '', clip = SAYS_WITH[kind]): void {
   const s = dragonSlot(slot);
   const id = c.nextId();
-  const line = (VOICES[s] as (typeof VOICES)[number])[kind];
+  const nth = c.said.get(`${s} ${kind}`) ?? 0;
+  c.said.set(`${s} ${kind}`, nth + 1);
+  const line = lineFor(s, kind, nth);
   c.voice.value = { id, slot: s, text: why ? `${line} ${why}` : line, clip, kind };
   c.after(why ? MISTAKE_MS : VOICE_MS, () => {
     if (c.voice.value?.id === id) c.voice.value = null;
@@ -190,6 +194,7 @@ export function createFeedback(deps: FeedbackDeps): Feedback {
     voice: signal<Voiced | null>(null),
     marked: (slot) => say(c, slot, 'marked'),
     lastSlot: 0,
+    said: new Map(),
     dispose: () => undefined,
     nextId: () => ++fxId,
     after(ms, fn) {

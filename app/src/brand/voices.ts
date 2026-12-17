@@ -19,7 +19,7 @@ export const VOICES: readonly Voice[] = [
   { name: 'Gus', win: 'Again!', mistake: 'I can do it faster. No, better.', hint: 'A hint? Okay, then I’ll beat my best.', marked: 'Got it. Now watch me.', yawn: 'I can wait. I’m very fast at waiting.' },
   { name: 'Stanley', win: 'Victory dance, everybody!', mistake: 'Oops. Okay, really, oops.', hint: 'A hint! I was just about to say that.', marked: 'There! I helped, right?', yawn: 'That wasn’t a yawn. That was a stretch.' },
   { name: 'Beatrice', win: 'You did it! Everyone gets a snack.', mistake: 'Oh, I should have double-checked. It’s fine.', hint: 'Let me help with that one.', marked: 'All set. There you go.', yawn: 'Is it snack time? No? Okay.' },
-  { name: 'Walter', win: 'Phew. That was right.', mistake: 'Okay. Good to know.', hint: 'Good, let’s check that together.', marked: 'Good. That checks out.', yawn: 'Take your time. Checking twice is good.' },
+  { name: 'Walter', win: 'Phew. That was right.', mistake: 'Okay. Good to know.', hint: 'Good, let’s check that together.', marked: 'Good. That checks out.', yawn: 'No hurry. Checking twice is good.' },
   { name: 'Loretta', win: 'And for the grand finale!', mistake: 'Gasp! Ha. Again, again!', hint: 'A hint! Drumroll, please.', marked: 'And... ta-da!', yawn: 'Is this the intermission?' },
   { name: 'Silas', win: 'Not bad. I did that.', mistake: 'I’ll fix it myself.', hint: 'Fine. One hint.', marked: 'Fine. Done.', yawn: 'Fine. I’ll wait. A little.' },
 ];
