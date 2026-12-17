@@ -72,6 +72,14 @@ export async function libraryScenes(): Promise<LibraryScene[]> {
   return lib.all();
 }
 
+/** The same after asking for the online list (offline, the last copy of it stands), so the number of pictures is final. */
+export async function listedScenes(): Promise<LibraryScene[]> {
+  const lib = sceneLibrary();
+  await lib.loadBundled();
+  await lib.syncRemote();
+  return lib.all();
+}
+
 /** For tests: replace or clear the library. */
 export function setSceneLibrary(l: SceneLibrary | null): void {
   library = l;

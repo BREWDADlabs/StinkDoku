@@ -62,6 +62,18 @@ async function mount(ui: () => preact.JSX.Element, extras: Extras = defaultExtra
 }
 
 describe('Scrapbook', () => {
+  it('gives no total until the online list has been asked for, so the goal does not move later', async () => {
+    let listed!: () => void;
+    const more = [...SCENES, scene('e'), scene('f')];
+    let online = false;
+    setSceneLibrary({ ...fakeLibrary(), all: () => (online ? more : SCENES), syncRemote: () => new Promise((done) => (listed = () => ((online = true), done([])))) });
+    await mount(() => <ScrapbookScreen />);
+    expect(host.querySelectorAll('.pic')).toHaveLength(4); // the pictures inside the app show at once
+    expect(host.textContent).not.toContain('of 4 found');
+    await act(async () => { listed(); await new Promise((r) => setTimeout(r, 0)); });
+    expect(host.textContent).toContain('0 of 6 found');
+    expect(host.querySelectorAll('.pic')).toHaveLength(6);
+  });
   it('shows N of M found, filled slots with caption and outlines for the rest', async () => {
     const extras = { ...defaultExtras(), scenes: { b: { first: '2026-11-10', level: 7 }, d: { first: '2026-11-12', level: null } } };
     await mount(() => <ScrapbookScreen />, extras);

@@ -7,7 +7,7 @@ import { dailyLabel } from '../../core/daily';
 import { levelNameLower } from '../../core/numbering';
 import { UiArt } from '../art';
 import { useGame } from '../context';
-import { libraryScenes, sceneLibrary } from '../services';
+import { libraryScenes, listedScenes, sceneLibrary } from '../services';
 import { TopBack } from '../TopBack';
 
 function Picture({ scene }: { scene: LibraryScene }) {
@@ -78,9 +78,11 @@ function Slot({ slot }: { slot: ScrapbookSlot<LibraryScene> }) {
 export function ScrapbookScreen() {
   const { store } = useGame();
   const [scenes, setScenes] = useState<LibraryScene[] | null>(null);
+  const [listed, setListed] = useState(false);
   useEffect(() => {
     let live = true;
-    void libraryScenes().then((all) => live && setScenes(all));
+    void libraryScenes().then((all) => live && setScenes((now) => now ?? all));
+    void listedScenes().then((all) => live && (setScenes(all), setListed(true)));
     return () => {
       live = false;
     };
@@ -91,7 +93,7 @@ export function ScrapbookScreen() {
     <main class="screen screen-scrapbook screen-safe" data-screen="scrapbook">
       <TopBack />
       <h1>{t('screen.scrapbook')}</h1>
-      <p class="note">{scenes === null ? t('scrapbook.loading') : t('scrapbook.count', { n: found, m: slots.length })}</p>
+      <p class="note">{listed ? t('scrapbook.count', { n: found, m: slots.length }) : t('scrapbook.loading')}</p>
       <p>{found === 0 && scenes !== null ? t('scrapbook.none') : t('scrapbook.intro')}</p>
       {found === 0 && scenes !== null && <UiArt name="scrapbook-empty" />}
       <ul class="pic-grid">
