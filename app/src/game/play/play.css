@@ -134,7 +134,7 @@
   .screen-play[data-coached] .board-frame { --col: 100%; }
   /* A narrow side panel (a folding phone's inner screen beside the camera) wraps the tools onto two rows instead of
      breaking their names mid-word; a wide panel still shows all five in one row. */
-  .screen-play > .toolbar { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr)); }
+  .screen-play > .toolbar { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(max(3.25rem, 17%), 1fr)); gap: var(--s1); }
 }
 
 .hud-count { grid-column: 1 / -1; margin: 0; font-size: var(--fs-sm); color: var(--sub); }
@@ -333,7 +333,7 @@ body:has([data-screen='play']) .toast-host { bottom: calc(max(env(safe-area-inse
     height: calc(var(--vh-full) - max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)));
   }
   [data-text='large'] .screen-play:not([data-coached])[data-hinted] > .under-board { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
-  [data-text='large'] .screen-play:not([data-coached]) .hint-panel { position: static; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; overflow: hidden; margin: 2px 0 0; padding: 2px var(--s3); box-shadow: none; }
+  [data-text='large'] .screen-play:not([data-coached]) .hint-panel { position: static; display: flex; flex-direction: column; flex: 0 1 auto; min-height: 0; overflow: hidden; margin: 2px 0 0; padding: 4px var(--s3) 2px; box-shadow: none; }
   [data-text='large'] .screen-play:not([data-coached]) .hint-panel .hint-voice { display: none; }
   [data-text='large'] .screen-play:not([data-coached]) .hint-panel .hint-actions { flex: none; }
   /* Tighter buttons (still 44 px tall) and no gap under the sentence, so an ordinary two-line hint is whole above the tools on the outer screen. */

@@ -183,3 +183,20 @@ for (const size of [...SIZES.filter((x) => x.name !== 'Duo outer'), ...SIDE]) {
     else expect(line.y, 'under the board').toBeGreaterThanOrEqual(board.y + board.height - 12);
   });
 }
+
+// Beside the board the five tools stand in one row where the panel is wide enough: never one button left alone under four.
+for (const size of SIDE) {
+  test(`${size.name}: no tool sits alone on a row`, async ({ page }) => {
+    await page.setViewportSize({ width: size.w, height: size.h });
+    await page.addInitScript((save) => {
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+      localStorage.setItem('stinky-seen-how', '1');
+      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
+    }, SAVE);
+    await page.goto('/');
+    await page.getByRole('button', { name: /Play level 2/ }).click();
+    const tops = await page.locator('.toolbar > *').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().y)));
+    const rows = tops.map((y) => tops.filter((v) => Math.abs(v - y) < 4).length);
+    expect(Math.min(...rows), `tools per row ${rows.join(',')}`).toBeGreaterThan(1);
+  });
+}
