@@ -134,7 +134,9 @@
   .screen-play[data-coached] .board-frame { --col: 100%; }
   /* A narrow side panel (a folding phone's inner screen beside the camera) wraps the tools onto two rows instead of
      breaking their names mid-word; a wide panel still shows all five in one row. */
-  .screen-play > .toolbar { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(max(3.25rem, 17%), 1fr)); gap: var(--s1); }
+  .screen-play > .toolbar { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(max(2.75rem, 17%), 1fr)); gap: 2px; }
+  /* Large Text names do not fit five across a narrow panel: three, then two. */
+  [data-text='large'] .screen-play > .toolbar { grid-template-columns: repeat(auto-fit, minmax(max(3.75rem, 30%), 1fr)); gap: var(--s1); }
 }
 
 .hud-count { grid-column: 1 / -1; margin: 0; font-size: var(--fs-sm); color: var(--sub); }

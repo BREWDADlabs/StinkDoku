@@ -185,18 +185,24 @@ for (const size of [...SIZES.filter((x) => x.name !== 'Duo outer'), ...SIDE]) {
 }
 
 // Beside the board the five tools stand in one row where the panel is wide enough: never one button left alone under four.
-for (const size of SIDE) {
-  test(`${size.name}: no tool sits alone on a row`, async ({ page }) => {
-    await page.setViewportSize({ width: size.w, height: size.h });
-    await page.addInitScript((save) => {
-      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
-      localStorage.setItem('stinky-seen-how', '1');
-      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'] }));
-    }, SAVE);
-    await page.goto('/');
-    await page.getByRole('button', { name: /Play level 2/ }).click();
-    const tops = await page.locator('.toolbar > *').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().y)));
-    const rows = tops.map((y) => tops.filter((v) => Math.abs(v - y) < 4).length);
-    expect(Math.min(...rows), `tools per row ${rows.join(',')}`).toBeGreaterThan(1);
-  });
+// The Duo's inner screen on its side keeps a column for the camera, which leaves the panel 229 px (read in the iOS Simulator).
+const PANELS = [...SIDE.map((x) => ({ ...x, right: 0 })), { name: 'Duo on its side beside the camera', w: 951, h: 669, right: 84 }];
+for (const size of PANELS) {
+  for (const text of ['normal', 'large'] as const) {
+    test(`${size.name}, ${text} text: no tool sits alone on a row, and each is wide enough to tap with its name inside`, async ({ page }) => {
+      await page.setViewportSize({ width: size.w, height: size.h });
+      await page.addInitScript(([save, big]) => {
+        localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+        localStorage.setItem('stinky-seen-how', '1');
+        localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'], prefs: { tool: 'tap', leftHanded: false, textSize: big, motion: 'system', volume: 1, music: true, musicVolume: 1, relaxed: false } }));
+      }, [SAVE, text] as const);
+      await page.goto('/');
+      if (size.right > 0) await page.addStyleTag({ content: `:root { --safe-area-inset-right: ${size.right}px; }` });
+      await page.getByRole('button', { name: /Play level 2/ }).click();
+      const tools = await page.locator('.toolbar > *').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { y: Math.round(b.y), w: b.width, spill: e.scrollWidth - e.clientWidth }; }));
+      const rows = tools.map((t) => tools.filter((v) => Math.abs(v.y - t.y) < 4).length);
+      expect(Math.min(...rows), `tools per row ${rows.join(',')}`).toBeGreaterThan(1);
+      for (const t of tools) expect([Math.round(t.w) >= 44, t.spill <= 0], `a tool ${t.w} px wide, spilling ${t.spill}`).toEqual([true, true]);
+    });
+  }
 }
