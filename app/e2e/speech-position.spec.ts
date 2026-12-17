@@ -199,10 +199,10 @@ for (const size of PANELS) {
       await page.goto('/');
       if (size.right > 0) await page.addStyleTag({ content: `:root { --safe-area-inset-right: ${size.right}px; }` });
       await page.getByRole('button', { name: /Play level 2/ }).click();
-      const tools = await page.locator('.toolbar > *').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); return { y: Math.round(b.y), w: b.width, spill: e.scrollWidth - e.clientWidth }; }));
+      const tools = await page.locator('.toolbar > *').evaluateAll((els) => els.map((e) => { const b = e.getBoundingClientRect(); const label = e.querySelector('.label') as HTMLElement; return { y: Math.round(b.y), w: b.width, lines: Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight || '16')) }; }));
       const rows = tools.map((t) => tools.filter((v) => Math.abs(v.y - t.y) < 4).length);
       expect(Math.min(...rows), `tools per row ${rows.join(',')}`).toBeGreaterThan(1);
-      for (const t of tools) expect([Math.round(t.w) >= 44, t.spill <= 0], `a tool ${t.w} px wide, spilling ${t.spill}`).toEqual([true, true]);
+      for (const t of tools) expect([Math.round(t.w) >= 44, t.lines], `a tool ${t.w} px wide with its name on ${t.lines} lines`).toEqual([true, 1]);
     });
   }
 }
