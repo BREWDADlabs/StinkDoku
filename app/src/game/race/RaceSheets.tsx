@@ -68,17 +68,21 @@ export function RaceDoneSheet({ result, onBoard, onBack, onHome }: RaceDoneProps
 }
 
 /** Shown on the play screen when the finished race could not be sent. Retry waits while a send is under way. */
-export function RaceSendFailedSheet({ failure, sending, onRetry, onHome }: { failure: SendFailure; sending: boolean; onRetry: () => void; onHome: () => void }) {
+export function RaceSendFailedSheet({ failure, sending, onRetry, onPractice, onHome }: { failure: SendFailure; sending: boolean; onRetry: () => void; onPractice: () => void; onHome: () => void }) {
   return (
     <Sheet open title={t('race.sendFailed')} onClose={onHome}>
       <p>{failure.body}</p>
       <div class="btn-row">
-        {failure.canRetry && (
+        {failure.canRetry ? (
           <Button variant="primary" onClick={onRetry} disabled={sending}>
             {t('race.retry')}
           </Button>
+        ) : (
+          <Button variant="primary" onClick={onPractice}>
+            {t('daily.practiceToday')}
+          </Button>
         )}
-        <Button variant={failure.canRetry ? 'secondary' : 'primary'} onClick={onHome}>
+        <Button variant="secondary" onClick={onHome}>
           {t('race.doneHome')}
         </Button>
       </div>

@@ -68,7 +68,7 @@ function sendFailure(error: ErrorLike): SendFailure {
   const status = error.status ?? 0;
   if (isTransientError(error) || status < 400 || status === 401 || status === 408) return { body: `${raceErrorMessage(error).message} ${t('race.sendAgain')}`, canRetry: true };
   if (error.code === 'bad_token') return { body: t('race.sendFromDaily'), canRetry: false }; // a resume fetches a fresh token
-  return { body: error.code === 'too_fast' || error.code === 'already_submitted' ? raceErrorMessage(error).message : t('race.refused'), canRetry: false };
+  return { body: error.code === 'already_submitted' ? raceErrorMessage(error).message : t('race.refused'), canRetry: false };
 }
 
 /** The longest move log the server takes (MAX_LOG_ENTRIES in src/worker/daily.js). */

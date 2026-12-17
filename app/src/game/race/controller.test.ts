@@ -51,7 +51,7 @@ describe('starting a race', () => {
     const { deps } = setup(defaultSave(), { today: vi.fn(async () => Promise.reject({ code: 'network' })) });
     expect(await prepareRace(deps)).toEqual({ ok: false, message: 'Dragons need internet for the race.' });
     expect(raceErrorMessage({ code: 'network' }).offline).toBe(true);
-    expect(raceErrorMessage({ code: 'too_fast' }).message).toMatch(/too fast/);
+    expect(raceErrorMessage({ code: 'too_fast' }).message).toBe("That time couldn’t be counted.");
     expect(raceErrorMessage({ code: 'already_submitted' }).message).toBe('You already raced today!');
     expect(raceErrorMessage({ status: 500 }).message).toMatch(/tripped/);
   });

@@ -68,14 +68,24 @@ describe('a race result that could not be sent', () => {
     expect(text()).toContain('server tripped');
     expect(retry()).toBeDefined();
   });
-  it('a refusal: says it does not count, no Retry, no resend, the race is not marked done and no streak', async () => {
+  it('a refusal: says it couldn’t be counted, no Retry, no resend, the race is not marked done and no streak', async () => {
     const ctx = await failWith(new ApiError('wrong_solution', 'x', 400));
     expect(text()).not.toContain('back online');
-    expect(text()).toContain('does not count');
+    expect(text()).toContain('That time couldn’t be counted.');
     expect(retry()).toBeUndefined();
+    expect([...document.querySelectorAll('[role=dialog] button')].map((b) => b.textContent)).toEqual(['Practice puzzle', 'Home']);
     expect(resendWhenBackOnline(ctx)).toBe(0);
     expect(ctx.save().race[todayUTC()]?.done).toBeFalsy();
     expect(ctx.save().streak).toBe(0);
+  });
+  it('a time refused as too fast is not called too fast, and a practice puzzle is one tap away', async () => {
+    const ctx = await failWith(new ApiError('too_fast', 'x', 422));
+    expect(text()).toContain('That time couldn’t be counted.');
+    expect(text()).not.toMatch(/too fast/i);
+    const practice = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Practice puzzle') as HTMLButtonElement;
+    await act(() => practice.click());
+    expect([ctx.store.mode.value, ctx.store.race.value]).toEqual(['daily', null]);
+    expect(ctx.save().race[todayUTC()]?.done).toBeFalsy();
   });
   it('an old token: sends the player to Daily to resume, where a fresh one is made', async () => {
     await failWith(new ApiError('bad_token', 'x', 400));

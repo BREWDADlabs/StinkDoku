@@ -5,6 +5,8 @@ import { useGame } from '../context';
 import { raceResult, raceSending, raceSendFailed, raceSendFailure, submitRace } from './controller';
 import { LeaderboardSheet } from './LeaderboardSheet';
 import { RaceDoneSheet, RaceSendFailedSheet } from './RaceSheets';
+import { practicePuzzle } from '../../core/practice';
+import { todayUTC } from '../../core/puzzle';
 
 /** On the play screen of a race: nothing until the result arrives (or Retry when sending failed), then the result and a way to the board. */
 export function RaceDone() {
@@ -18,7 +20,13 @@ export function RaceDone() {
       store.setRace(null);
       nav.reset('home');
     };
-    return <RaceSendFailedSheet failure={raceSendFailure.value} sending={raceSending.value} onRetry={() => void submitRace(store, accountServices().race)} onHome={leave} />;
+    // Nothing to send again: a practice puzzle is offered, as on the Daily screen.
+    const practice = (): void => {
+      leave();
+      store.startPlay({ mode: 'daily', puzzle: practicePuzzle(), date: todayUTC() });
+      nav.push('play');
+    };
+    return <RaceSendFailedSheet onPractice={practice} failure={raceSendFailure.value} sending={raceSending.value} onRetry={() => void submitRace(store, accountServices().race)} onHome={leave} />;
   }
   const back = (): void => {
     store.setRace(null);

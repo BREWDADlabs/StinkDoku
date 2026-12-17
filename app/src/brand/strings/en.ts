@@ -87,7 +87,7 @@ export const en = {
   'msg.newFriendCode': 'New friend code: {code}',
   'msg.challengeSent': 'Challenge sent to {name}!',
   'msg.raceNeedInternet': 'Dragons need internet for the race.',
-  'msg.raceTooFast': 'Whoa, too fast to count. Try again.',
+  'msg.raceTooFast': 'That time couldn’t be counted.',
   'msg.raceAlready': 'You already raced today!',
   'msg.raceGo': 'Go! The race clock is running.',
 

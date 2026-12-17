@@ -4,4 +4,4 @@ Hint squares to rule out now look like scratches.
 Results say what cost a flame.
 The Daily shows your streak first.
 Large Text keeps the Home dragons big.
-Fixes for the race send message, the out of puff screen, the win message and tools on a sideways foldable.
+Fixes for race messages, the out of puff screen, the win message and the sideways foldable.

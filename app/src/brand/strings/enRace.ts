@@ -22,7 +22,7 @@ export const enRace = {
   'race.sendFailedBody': 'Your finished board is saved. It is sent again when you are back online.',
   'race.sendAgain': 'Your finished board is saved. Tap Retry to send it again.',
   'race.sendFromDaily': 'Your finished board is saved. Open Daily and resume the race to send it.',
-  'race.refused': 'The race server did not accept this result, so it does not count.',
+  'race.refused': 'That time couldn’t be counted.',
   'race.retry': 'Retry',
   'race.resultCard': 'Today’s race',
   'race.leaderTitle': 'Daily race board',
