@@ -14,7 +14,14 @@ export interface ResultsSheetProps {
   onSkipTutorial?: () => void;
 }
 
-/** The results after a win: flames, time, the par line and the best time, with Next. */
+/** Why this win earned fewer than three flames, in one line. */
+function missedLine({ hints, puffs, relaxed }: NonNullable<WinState['missed']>) {
+  if (relaxed) return 'win.missRelaxed' as const;
+  if (hints && puffs) return 'win.missBoth' as const;
+  return hints ? ('win.missHints' as const) : ('win.missPuffs' as const);
+}
+
+/** The results after a win: flames, why one was missed, time, the par line and (on a replay) the best time, with Next. */
 export function ResultsSheet({ open, win, onNext, onLevels, onShare, onSkipTutorial }: ResultsSheetProps) {
   const r = win.result;
   const campaign = win.mode === 'campaign';
@@ -22,16 +29,16 @@ export function ResultsSheet({ open, win, onNext, onLevels, onShare, onSkipTutor
     <Sheet open={open} title={flameHeadline(r.stars)} onClose={onNext}>
       <div class="results">
         <Flames count={r.stars} class="results-flames" />
-        <p>{t('win.cozy')} {t('win.time', { time: formatTime(r.seconds) })}</p>
+        <p>{t('win.cozy')}</p>
+        {r.stars < 3 && win.missed && <p class="note">{t(missedLine(win.missed))}</p>}
         {r.par !== null && (
           <p class="note">
             {t('win.parLine', { par: formatTime(r.par) })}. {r.underPar ? t('win.underPar') : t('win.overPar')}
           </p>
         )}
         <div class="results-stats">
-          <StatCard label={t('win.flames')}>{r.stars}</StatCard>
           <StatCard label={t('win.timeLabel')}>{formatTime(r.seconds)}</StatCard>
-          <StatCard label={r.newBestTime ? t('win.newBest') : t('win.bestTime')}>{formatTime(r.bestSeconds)}</StatCard>
+          {!r.firstTime && <StatCard label={r.newBestTime ? t('win.newBest') : t('win.bestTime')}>{formatTime(r.bestSeconds)}</StatCard>}
         </div>
         <Button variant="go" full onClick={onNext}>
           {campaign ? t('game.nextLevel') : t('win.done')}

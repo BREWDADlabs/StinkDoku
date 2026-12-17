@@ -35,6 +35,29 @@ function winState(over: Partial<WinState['result']> = {}, mode: 'campaign' | 'da
   return { result: { ...result, ...over }, mode, level: mode === 'campaign' ? 4 : null, date: null, milestone: false, n: 6 };
 }
 
+describe('what the results sheet says once', () => {
+  it('a replay shows the best time beside the time', async () => {
+    await mount(<ResultsSheet open win={winState({ firstTime: false, bestSeconds: 60 })} onNext={() => undefined} onLevels={() => undefined} onShare={() => undefined} />);
+    expect([...host.querySelectorAll('.stat-label')].map((l) => l.textContent)).toEqual(['Time', 'Best time']);
+  });
+
+  it('a missed flame says why', async () => {
+    const cases = [
+      [{ hints: true, puffs: false, relaxed: false }, 'For 3 flames: use no hints.'],
+      [{ hints: false, puffs: true, relaxed: false }, 'For 3 flames: lose no puffs.'],
+      [{ hints: true, puffs: true, relaxed: false }, 'For 3 flames: use no hints and lose no puffs.'],
+      [{ hints: false, puffs: false, relaxed: true }, 'Relaxed play earns one flame at most.'],
+    ] as const;
+    for (const [missed, line] of cases) {
+      await mount(<ResultsSheet open win={{ ...winState({ stars: 1 }), missed }} onNext={() => undefined} onLevels={() => undefined} onShare={() => undefined} />);
+      expect(host.textContent, line).toContain(line);
+      render(null, host);
+      host.remove();
+    }
+    await mount(<div />);
+  });
+});
+
 describe('the results sheet', () => {
   it('shows the headline, flames, time, par and best time, with Next, Levels and Share', async () => {
     const calls: string[] = [];
@@ -44,7 +67,13 @@ describe('the results sheet', () => {
     expect(dialog.querySelector('[role=img]')?.getAttribute('aria-label')).toBe('3 of 3 flames');
     expect(dialog.textContent).toContain('1:15');
     expect(dialog.textContent).toContain('Par is 1:15');
-    expect(dialog.textContent).toContain('Best time');
+    // Said once each: the time in its card (no sentence repeats it, no card repeats the flames above), and no best time
+    // on a first win, where it could only be the same number again.
+    expect(dialog.textContent?.match(/1:15/g)).toHaveLength(2); // the Time card and the par line, which is also 1:15 here
+    expect(dialog.textContent).not.toContain('You finished in');
+    expect(dialog.textContent).not.toContain('Best time');
+    expect([...dialog.querySelectorAll('.stat-label')].map((l) => l.textContent)).toEqual(['Time']);
+    expect(dialog.textContent).not.toContain('For 3 flames');
     const labels = [...dialog.querySelectorAll('button')].map((b) => b.textContent);
     expect(labels).toEqual(['Next level', 'See all levels', 'Share']);
     for (const b of dialog.querySelectorAll('button')) await act(() => b.click());
@@ -60,7 +89,7 @@ describe('the results sheet', () => {
   });
 
   it('a new best time says so; a daily has Done instead of Next and no level list', async () => {
-    await mount(<ResultsSheet open win={winState({ newBestTime: true })} onNext={() => undefined} onLevels={() => undefined} onShare={() => undefined} />);
+    await mount(<ResultsSheet open win={winState({ newBestTime: true, firstTime: false })} onNext={() => undefined} onLevels={() => undefined} onShare={() => undefined} />);
     expect(host.textContent).toContain('New best time!');
     render(null, host);
     host.remove();

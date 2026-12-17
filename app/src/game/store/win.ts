@@ -2,7 +2,7 @@
 // result for the results sheet, and counts the dragons placed. A practice game (mode 'daily') records nothing.
 import { isMilestoneLevel } from '../../core/milestones';
 import { recordWin, type WinResult } from '../../core/winning';
-import type { Play } from '../../core/board';
+import { START_PUFFS, type Play } from '../../core/board';
 import { dragonSlot } from '../../brand/dragons';
 import type { Runtime } from './runtime';
 
@@ -16,6 +16,8 @@ export interface WinState {
   milestone: boolean;
   /** Board size. */
   n: number;
+  /** What cost a flame on this board, for the results sheet. Not saved. */
+  missed?: { hints: boolean; puffs: boolean; relaxed: boolean };
 }
 
 /** Counts a correct dragon: stats.wins (shown as "Dragons placed") and the per-dragon count for the family page. Campaign only. */
@@ -66,5 +68,5 @@ export function finishWin(rt: Runtime): void {
     rt.s.save.value = save;
     rt.persistence.writeSave(save);
   } else if (mode === 'daily' && date) dropPractice(rt, date);
-  rt.s.win.value = { result, mode, level, date, milestone: mode === 'campaign' && level !== null && isMilestoneLevel(level), n: play.puzzle.n };
+  rt.s.win.value = { result, mode, level, date, milestone: mode === 'campaign' && level !== null && isMilestoneLevel(level), n: play.puzzle.n, missed: { hints: play.hintsUsed > 0, puffs: play.puffs < START_PUFFS || (play.wrongs ?? 0) > 0, relaxed: Boolean(play.relaxed) } };
 }
