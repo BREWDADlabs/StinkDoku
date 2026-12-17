@@ -4,6 +4,7 @@ import { Button, Sheet } from '../../brand/ui';
 import { formatTime } from '../../core/time';
 import { HINT_PENALTY_MS, MISTAKE_PENALTY_MS } from '../../core/scoring';
 import type { RaceResultView } from './controller';
+import type { SendFailure } from './controller';
 
 /** What the race is, and what a hint or a wrong dragon costs, before the clock starts. */
 export function ReadySheet({ open, size = 6, onGo, onClose }: { open: boolean; size?: number; onGo: () => void; onClose: () => void }) {
@@ -67,15 +68,17 @@ export function RaceDoneSheet({ result, onBoard, onBack, onHome }: RaceDoneProps
 }
 
 /** Shown on the play screen when the finished race could not be sent. Retry waits while a send is under way. */
-export function RaceSendFailedSheet({ sending, onRetry, onHome }: { sending: boolean; onRetry: () => void; onHome: () => void }) {
+export function RaceSendFailedSheet({ failure, sending, onRetry, onHome }: { failure: SendFailure; sending: boolean; onRetry: () => void; onHome: () => void }) {
   return (
     <Sheet open title={t('race.sendFailed')} onClose={onHome}>
-      <p>{t('race.sendFailedBody')}</p>
+      <p>{failure.body}</p>
       <div class="btn-row">
-        <Button variant="primary" onClick={onRetry} disabled={sending}>
-          {t('race.retry')}
-        </Button>
-        <Button variant="secondary" onClick={onHome}>
+        {failure.canRetry && (
+          <Button variant="primary" onClick={onRetry} disabled={sending}>
+            {t('race.retry')}
+          </Button>
+        )}
+        <Button variant={failure.canRetry ? 'secondary' : 'primary'} onClick={onHome}>
           {t('race.doneHome')}
         </Button>
       </div>

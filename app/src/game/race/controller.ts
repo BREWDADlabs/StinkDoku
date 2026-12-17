@@ -6,7 +6,7 @@ import { t } from '../../brand/strings';
 import { createPlay, DRAGON, isWon, START_PUFFS, type Mark, type Play } from '../../core/board';
 import { countSolutions, todayUTC, type Puzzle } from '../../core/puzzle';
 import { recordRaceDay } from '../../core/winning';
-import { apiErrorMessage, withRetry } from '../../platform/api';
+import { apiErrorMessage, withRetry, isTransientError } from '../../platform/api';
 import { routes } from '../../platform/apiRoutes';
 import type { DailyResult, DailyToday, Leaderboard } from '../../platform/apiTypes';
 import { friendsApi } from '../../platform/friends';
@@ -53,6 +53,23 @@ export const raceResult = signal<RaceResultView | null>(null);
 export const raceSending = signal(false);
 /** True when the last send of a finished race failed: the Play screen offers Retry, and it is sent again on its own. */
 export const raceSendFailed = signal(false);
+
+export interface SendFailure {
+  body: string;
+  /** Retry can help, and the send is tried again by itself when the connection or the app comes back. */
+  canRetry: boolean;
+}
+/** Why the last send failed, in the player's words. */
+export const raceSendFailure = signal<SendFailure>({ body: '', canRetry: true });
+
+/** Only the connection, a timeout, a server fault, a rate limit or a sign-in hiccup clear up by themselves; any other refusal comes back the same. */
+function sendFailure(error: ErrorLike): SendFailure {
+  if (error.code === 'network') return { body: t('race.sendFailedBody'), canRetry: true };
+  const status = error.status ?? 0;
+  if (isTransientError(error) || status < 400 || status === 401 || status === 408) return { body: `${raceErrorMessage(error).message} ${t('race.sendAgain')}`, canRetry: true };
+  if (error.code === 'bad_token') return { body: t('race.sendFromDaily'), canRetry: false }; // a resume fetches a fresh token
+  return { body: error.code === 'too_fast' || error.code === 'already_submitted' ? raceErrorMessage(error).message : t('race.refused'), canRetry: false };
+}
 
 /** The longest move log the server takes (MAX_LOG_ENTRIES in src/worker/daily.js). */
 const MAX_LOG_ENTRIES = 400;
@@ -188,6 +205,7 @@ export async function submitRace(store: GameStore, deps: RaceDeps): Promise<Outc
     // The finished board stays in the save (a reload offers the send again), and the Play screen offers Retry.
     if (same()) {
       store.flush();
+      raceSendFailure.value = sendFailure(e);
       raceSendFailed.value = true;
     }
     return fail(error);
@@ -251,7 +269,7 @@ export interface ResendTriggers {
 /** Sends a finish that failed again when the connection comes back or the app returns; one send at a time. Returns the stop function. */
 export function watchRaceResend(store: GameStore, deps: RaceDeps, on: ResendTriggers): () => void {
   const again = (): void => {
-    if (raceSendFailed.peek() && !raceSending.peek() && store.race.peek() && store.play.peek()?.done) void submitRace(store, deps);
+    if (raceSendFailed.peek() && raceSendFailure.peek().canRetry && !raceSending.peek() && store.race.peek() && store.play.peek()?.done) void submitRace(store, deps);
   };
   const offOnline = on.onOnline(again);
   const offResume = on.onResume(again);

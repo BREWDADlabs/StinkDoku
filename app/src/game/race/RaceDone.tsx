@@ -2,7 +2,7 @@
 import { useState } from 'preact/hooks';
 import { accountServices } from '../accountServices';
 import { useGame } from '../context';
-import { raceResult, raceSending, raceSendFailed, submitRace } from './controller';
+import { raceResult, raceSending, raceSendFailed, raceSendFailure, submitRace } from './controller';
 import { LeaderboardSheet } from './LeaderboardSheet';
 import { RaceDoneSheet, RaceSendFailedSheet } from './RaceSheets';
 
@@ -18,7 +18,7 @@ export function RaceDone() {
       store.setRace(null);
       nav.reset('home');
     };
-    return <RaceSendFailedSheet sending={raceSending.value} onRetry={() => void submitRace(store, accountServices().race)} onHome={leave} />;
+    return <RaceSendFailedSheet failure={raceSendFailure.value} sending={raceSending.value} onRetry={() => void submitRace(store, accountServices().race)} onHome={leave} />;
   }
   const back = (): void => {
     store.setRace(null);
