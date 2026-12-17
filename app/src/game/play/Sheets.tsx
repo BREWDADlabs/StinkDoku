@@ -1,7 +1,10 @@
 import { t } from '../../brand/strings';
 import { Button, Sheet } from '../../brand/ui';
-import { Performer } from '../../brand/Performer';
+import { VOICES } from '../../brand/voices';
 import { UiArt } from '../art';
+
+/** The palette slot (0-based) of the dragon in the loss picture. */
+const LOSS_SLOT = 3;
 
 export interface LostSheetProps {
   open: boolean;
@@ -19,7 +22,10 @@ export function LostSheet({ open, canSecondWind, canSkip, onSecondWind, onTryAga
   return (
     <Sheet open={open} title={t('lose.title')} onClose={() => undefined}>
       <UiArt name="loss" />
-      <Performer clip="sad" line="mistake" />
+      {/* The picture is dragon 04, so the line is theirs: one dragon on the sheet, not two. */}
+      <p>
+        <strong>{VOICES[LOSS_SLOT]?.name}</strong> {VOICES[LOSS_SLOT]?.mistake}
+      </p>
       <p>{t('lose.body')}</p>
       {canSecondWind && (
         <Button full onClick={onSecondWind}>

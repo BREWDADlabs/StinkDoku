@@ -13,6 +13,7 @@ import { Coach, activeCoach } from './play/Coach';
 import { LostSheet } from './play/Sheets';
 import { createRevealController } from './win/reveal';
 import { RevealLayer } from './win/RevealLayer';
+import { VOICES } from '../brand/voices';
 
 const root = (path: string): string => resolve(process.cwd(), path);
 /** The pixel size in a WebP file's header: the extended format (every file with transparency) or a plain lossy one (a picture with none). */
@@ -86,6 +87,9 @@ describe('an illustration', () => {
     await mount(<LostSheet open {...props} />);
     const dialog = page().querySelector('[role=dialog]') as HTMLElement;
     const img = dialog.querySelector('img.ui-art-loss') as HTMLImageElement;
+    // One dragon on the sheet: the pictured one (dragon 04, Gus) is the one that speaks.
+    expect(dialog.querySelector('.performer, .dragon')).toBeNull();
+    expect(dialog.textContent).toContain(`${VOICES[3]?.name} ${VOICES[3]?.mistake}`);
     expect(img.getAttribute('src')).toBe('art/ui/loss.webp');
     expect(img.getAttribute('alt')).toBe('');
     const firstButton = [...dialog.querySelectorAll('button')].find((b) => b.textContent === en['lose.secondWind']) as HTMLElement;
