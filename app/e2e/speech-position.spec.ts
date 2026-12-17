@@ -92,6 +92,13 @@ for (const size of WIN_SIZES) {
     const skip = (await skipButton.count()) > 0 ? await skipButton.boundingBox() : null; // there when the picture reveal is on screen
     const hit = (a: typeof line, b: typeof line, slack: number): boolean => !(a.y >= b.y + b.height - slack || a.y + a.height <= b.y + slack || a.x >= b.x + b.width - slack || a.x + a.width <= b.x + slack);
     expect(hit(line, frame, 12), 'the cheer is not over the board').toBe(false);
+    const title = (await page.locator('.hud-title').boundingBox()) as typeof line;
+    expect(hit(line, title, 2), 'the cheer is not over the title').toBe(false);
+    // A card the cheer lands on is put away for those seconds, so nothing is left half showing round its edges.
+    for (const card of await page.locator('.hud .stat').all()) {
+      const box = (await card.boundingBox()) as typeof line;
+      if (hit(line, box, 2)) await expect(card).toBeHidden();
+    }
     if (skip) expect(hit(line, skip, 2), 'the cheer is not over Skip').toBe(false);
     expect(line.y + line.height, 'on the screen').toBeLessThanOrEqual(size.h + 1);
     expect(line.x + line.width).toBeLessThanOrEqual(size.w + 1);
@@ -116,6 +123,10 @@ for (const size of WIN_SIZES) {
     await expect(toast).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(400);
     const box = (await toast.boundingBox()) as { x: number; y: number; width: number; height: number };
+    for (const head of await page.locator('.hud-title, .hud-home').all()) {
+      const h = (await head.boundingBox()) as { x: number; y: number; width: number; height: number };
+      expect(box.y >= h.y + h.height - 2 || box.x >= h.x + h.width - 2 || box.x + box.width <= h.x + 2, 'the toast is under the header, not on it').toBe(true);
+    }
     for (const button of await page.locator('.results button').all()) {
       const b = (await button.boundingBox()) as { x: number; y: number; width: number; height: number };
       const overlap = !(box.y >= b.y + b.height - 2 || box.y + box.height <= b.y + 2 || box.x >= b.x + b.width - 2 || box.x + box.width <= b.x + 2);
