@@ -42,3 +42,19 @@ test('a tall phone keeps two across', async ({ page }) => {
   await open(page, 393, 852, 'light');
   expect([...new Set((await tiles(page)).map((x) => x.x))]).toHaveLength(2);
 });
+
+// Large Text is chosen to read better, not to lose the picture: Home scrolls a little rather than shrink the dragons away.
+for (const size of SHORT) {
+  test(`${size.name}: the Home dragons stay big at Large Text`, async ({ page }) => {
+    await page.setViewportSize({ width: size.w, height: size.h });
+    await page.addInitScript((save) => {
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify(save));
+      localStorage.setItem('stinky-seen-how', '1');
+      localStorage.setItem('stinky-dragons-extra-v1', JSON.stringify({ v: 1, lessons: ['single', 'line', 'reach', 'set'], prefs: { tool: 'tap', leftHanded: false, textSize: 'large', motion: 'system', volume: 1, music: true, musicVolume: 1, relaxed: false } }));
+    }, SAVE);
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('data-text', 'large');
+    const hero = (await page.locator('.mascot.has-hero').boundingBox()) as { height: number };
+    expect(hero.height).toBeGreaterThanOrEqual(160);
+  });
+}
