@@ -72,8 +72,8 @@ describe('the coach, played through', () => {
       expect(p.done, `level ${level}`).toBe(true);
       expect(p.wrongs ?? 0, `level ${level}`).toBe(0);
     }
-    expect(said[1]).toEqual(['coach.rows', 'coach.rowsNext', 'coach.rowsNext', 'coach.rowsNext', 'coach.rowsNext']);
-    expect(said[2]).toEqual(['coach.colors', 'coach.colorsNext', 'coach.colorsNext', 'coach.colorsNext', 'coach.colorsNext']);
+    expect(said[1], 'no tip said twice, and the dots are explained').toEqual(['coach.rows', 'coach.rowsNext', 'coach.dots', 'coach.rowsMore', 'coach.rowsLast']);
+    expect(said[2]).toEqual(['coach.colors', 'coach.colorsNext', 'coach.dots', 'coach.colorsMore', 'coach.rowsLast']);
     expect(said[3]).toEqual(['coach.rows', 'coach.rowsNext', 'coach.touch', 'coach.scratched', 'coach.scratched', 'coach.scratched']);
   });
   it('a scratch on the square the next dragon belongs on is cleared first, on every coached level', () => {

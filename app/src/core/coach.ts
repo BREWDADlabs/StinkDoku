@@ -53,6 +53,11 @@ function touchingSquare(play: Play): number | null {
   return fallback;
 }
 
+/** The lines of levels 1 and 2, one per dragon, so none is said twice; the third explains the dots that have appeared by then. */
+const ROW_TIPS = ['coach.rows', 'coach.rowsNext', 'coach.dots', 'coach.rowsMore'];
+const COLOR_TIPS = ['coach.colors', 'coach.colorsNext', 'coach.dots', 'coach.colorsMore'];
+const turn = (tips: readonly string[], placed: number, play: Play): string => (placed >= play.puzzle.n - 1 ? 'coach.rowsLast' : (tips[Math.min(placed, tips.length - 1)] as string));
+
 /** The next solution square without a dragon, top row first. */
 function nextDragon(play: Play): number | null {
   const { n, solution } = play.puzzle;
@@ -80,6 +85,6 @@ export function coachStep(level: number | null, play: Play): CoachStep | null {
   if (markOf(play, cell) === CLAW) return { kind: 'clear', cell, textKey: 'coach.clear' };
   const scratched = play.marks.some((m) => m === CLAW);
   const text =
-    level === 1 ? (placed === 0 ? 'coach.rows' : 'coach.rowsNext') : level === 2 ? (placed === 0 ? 'coach.colors' : 'coach.colorsNext') : placed === 0 ? 'coach.rows' : scratched ? 'coach.scratched' : 'coach.rowsNext';
+    level === 1 ? turn(ROW_TIPS, placed, play) : level === 2 ? turn(COLOR_TIPS, placed, play) : placed === 0 ? 'coach.rows' : scratched ? 'coach.scratched' : 'coach.rowsNext';
   return { kind: 'place', cell, textKey: text };
 }
