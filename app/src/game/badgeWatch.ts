@@ -7,6 +7,7 @@ import { newlyEarned, recordBadges } from '../core/badges';
 import { todayUTC } from '../core/puzzle';
 import { badgeSrc } from './badgeArt';
 import type { GameStore } from './store/types';
+import { cueBadge } from './rewardCues';
 
 /** True while the results sheet of a win is on screen (set by the win flow). A badge toast waits for it. */
 export const resultsShown = signal(false);
@@ -22,6 +23,7 @@ const hold = (message: string, id: string): void => {
   waiting.push({ message, id });
 };
 const toast = (message: string, id: string): void => {
+  cueBadge();
   showToast(message, undefined, badgeSrc(id));
 };
 

@@ -13,6 +13,7 @@ import { ChallengeWait } from '../live/ChallengeWait';
 import { TopBack } from '../TopBack';
 import { isOnline, useOnline } from '../useOnline';
 import { startCampaign } from '../levelFlow';
+import { cueGo, cueTick } from '../rewardCues';
 
 const online = isOnline;
 
@@ -107,6 +108,15 @@ function Lobby({ st, onReady, onLeave }: { st: H2hState; onReady: () => boolean;
   );
 }
 
+/** A tick as the match countdown comes up, and the go when it ends in a board (not when it is called off). */
+function CountdownCue(): null {
+  useEffect(() => {
+    cueTick();
+    return () => void (h2hState.peek().phase === 'playing' && cueGo());
+  }, []);
+  return null;
+}
+
 /** Play a friend: menu, then waiting, lobby and countdown; the match itself is on the play screen. */
 export function H2hScreen() {
   const { nav, store } = useGame();
@@ -156,6 +166,7 @@ export function H2hScreen() {
       {friendWait && <ChallengeWait st={st} onLeave={leave} />}
       {!friendWait && (st.phase === 'searching' || st.phase === 'waiting') && <Waiting st={st} onCancel={leave} />}
       {!friendWait && st.phase === 'lobby' && <Lobby st={st} onReady={() => session.ready() !== false} onLeave={leave} />}
+      {st.phase === 'countdown' && <CountdownCue />}
       {st.phase === 'countdown' && (
         <>
           <h2>{t('h2h.countdownTitle')}</h2>

@@ -3,6 +3,9 @@ import { Button, Flames, Sheet, StatCard } from '../../brand/ui';
 import { flameHeadline } from '../../core/rating';
 import { formatTime } from '../../core/time';
 import type { WinState } from '../store/win';
+import { useEffect } from 'preact/hooks';
+import { cueFlames } from '../rewardCues';
+import { reducedMotion } from '../services';
 
 export interface ResultsSheetProps {
   open: boolean;
@@ -25,6 +28,7 @@ function missedLine({ hints, puffs, relaxed }: NonNullable<WinState['missed']>) 
 export function ResultsSheet({ open, win, onNext, onLevels, onShare, onSkipTutorial }: ResultsSheetProps) {
   const r = win.result;
   const campaign = win.mode === 'campaign';
+  useEffect(() => (open ? cueFlames(r.stars, reducedMotion()) : undefined), [open, r.stars]);
   return (
     <Sheet open={open} title={flameHeadline(r.stars)} onClose={onNext}>
       <div class="results">

@@ -2,6 +2,8 @@ import { t } from '../../brand/strings';
 import { Button, Sheet } from '../../brand/ui';
 import { VOICES } from '../../brand/voices';
 import { UiArt } from '../art';
+import { useEffect } from 'preact/hooks';
+import { cueOutOfPuff } from '../rewardCues';
 
 /** The palette slot (0-based) of the dragon in the loss picture. */
 const LOSS_SLOT = 3;
@@ -19,6 +21,7 @@ export interface LostSheetProps {
 
 /** "Out of puff": Second wind, Try again, Skip. There is no way to close it without choosing. */
 export function LostSheet({ open, canSecondWind, canSkip, onSecondWind, onTryAgain, onSkip }: LostSheetProps) {
+  useEffect(() => void (open && cueOutOfPuff()), [open]);
   return (
     <Sheet open={open} title={t('lose.title')} onClose={() => undefined}>
       <UiArt name="loss" />

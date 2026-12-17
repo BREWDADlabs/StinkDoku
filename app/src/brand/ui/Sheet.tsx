@@ -2,6 +2,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef } from 'preact/hooks';
 import { pushBack } from './back';
 import { focusables, inertOutside, trapTab } from './focus';
+import { sheetCue } from './sheetCue';
 
 export interface SheetProps {
   open: boolean;
@@ -29,7 +30,9 @@ export function Sheet({ open, title, onClose, children }: SheetProps) {
     const undoBack = pushBack(() => close.current());
     // Without scrolling: a tall sheet on a short screen must still open at its title.
     (focusables(panel.current)[0] ?? panel.current).focus({ preventScroll: true });
+    sheetCue('open');
     return () => {
+      sheetCue('close');
       undoInert();
       undoBack();
       opener?.focus?.();

@@ -10,6 +10,7 @@ import { UpdateBar } from './UpdateBar';
 import type { Nav } from './nav';
 import { SCREENS } from './screens';
 import type { GameStore } from './store/types';
+import { useCueSheets } from './rewardCues';
 
 export interface AppProps {
   store: GameStore;
@@ -33,6 +34,7 @@ export function App({ store, nav }: AppProps) {
   }, [store, nav]);
   const screen = nav.current.value;
   useAudioSettings(store);
+  useCueSheets();
   useMusic(store, screen);
   useEdgeSwipeBack(nav);
   // A screen always opens at its top: without this, one opened from the bottom of a scrolled Home starts part-way down.

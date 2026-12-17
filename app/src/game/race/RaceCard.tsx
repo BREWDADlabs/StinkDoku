@@ -10,6 +10,7 @@ import { useOnline } from '../useOnline';
 import { beginRace, prepareRace, raceErrorMessage, raceWaiting, resumeRace, type RaceBoard, type RaceResultView } from './controller';
 import { LeaderboardSheet } from './LeaderboardSheet';
 import { ReadySheet, ResultStats } from './RaceSheets';
+import { cueGo } from '../rewardCues';
 
 /** False only when the browser says it is offline; a missing navigator counts as online. */
 const online = (): boolean => typeof navigator === 'undefined' || navigator.onLine !== false;
@@ -41,7 +42,10 @@ export function RaceCard() {
     setBoard(null);
     const here = nav.current.value === from;
     if (!out.ok || here) showToast(out.message);
-    if (out.ok && here) nav.push('play');
+    if (out.ok && here) {
+      cueGo();
+      nav.push('play');
+    }
   };
   const resume = async (): Promise<void> => {
     if (!online()) return offline();
