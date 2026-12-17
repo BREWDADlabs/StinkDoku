@@ -34,6 +34,7 @@ import { inviteFlowOrNull } from '../live/liveBoot';
 import type { Nav } from '../nav';
 import type { GameStore } from '../store/types';
 import { dragonSlot } from '../../brand/dragons';
+import type { Hint } from '../../core/hints';
 
 /** The one-time "double-tap places a dragon" tip: whether it was shown is kept in storage. */
 const tip = {
@@ -177,7 +178,7 @@ function PlayBoard({ store, play, input, feedback, flow, covered, coach }: PlayB
           ceremony={flow.ceremony}
           hiddenDragon={flow.hiddenDragon}
           hintCells={store.hint.value?.cells ?? (coach && coach.cell >= 0 ? [coach.cell] : undefined)}
-          scratchCells={!store.hint.value && coach?.kind === 'scratch' ? [coach.cell] : undefined}
+          scratchCells={store.hint.value ? ruledOut(store.hint.value) : coach?.kind === 'scratch' ? [coach.cell] : undefined}
           highlight={store.hint.value?.highlight}
         />
       </div>
@@ -207,6 +208,9 @@ function hintSpeaker(play: NonNullable<GameStore['play']['value']>, hint: { cell
   const cell = hint.cells[0];
   return cell === undefined ? undefined : dragonSlot(play.puzzle.regions[cell] ?? 0);
 }
+
+/** The squares of a hint that are to be scratched out: a step that places no dragon. They never wear the "place here" ring. */
+const ruledOut = (hint: Hint): readonly number[] | undefined => (hint.kind === 'step' && !hint.placement ? hint.cells : undefined);
 
 /** The play screen: HUD, board, coach or hint, toolbar, and the sheets for losing, restarting and winning. */
 export function PlayScreen() {

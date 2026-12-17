@@ -42,6 +42,28 @@ async function mount(level = 20, save: SaveV2 = defaultSave()): Promise<GameStor
 
 const button = (label: string): HTMLButtonElement | undefined => [...host.querySelectorAll('button')].find((b) => b.textContent?.includes(label)) as HTMLButtonElement | undefined;
 
+// The tutorial teaches the orange ring as "double-tap here to place". A hint about squares to rule out wears the dashed
+// red claws instead, so nobody double-taps a square that cannot hold a dragon.
+describe('the squares a hint points at', () => {
+  const show = async (hint: object): Promise<void> => {
+    const store = await mount(30);
+    await act(() => void (store.hint.value = { textKey: 'hint.fallback', ...hint } as never));
+  };
+  const ringed = () => host.querySelectorAll('.tile.hinted').length;
+  const clawed = () => host.querySelectorAll('.tile.hinted.hint-scratch').length;
+  it('squares to rule out are drawn as scratches', async () => {
+    await show({ kind: 'step', placement: false, cells: [0, 1] });
+    expect([ringed(), clawed()]).toEqual([2, 2]);
+  });
+  it('a square to place a dragon on, and a scratch to clear, keep the ring', async () => {
+    await show({ kind: 'step', placement: true, cells: [2] });
+    expect([ringed(), clawed()]).toEqual([1, 0]);
+    render(null, host);
+    host.remove();
+    await show({ kind: 'fixMark', cells: [2] });
+    expect([ringed(), clawed()]).toEqual([1, 0]);
+  });
+});
 describe('a hint while the game is paused', () => {
   it('is hidden under the pause cover, not dismissed: it comes back on resume and costs nothing more', async () => {
     const store = await mount(30);
