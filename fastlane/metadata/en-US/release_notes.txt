@@ -1,8 +1,7 @@
-A clashing dragon is outlined, and mistake messages no longer cover the board on most screens.
-Hints hide while paused and come back free.
-The first tutorial tip is faster and simpler.
-Home fits small phones better, and the green dragon greets your tap.
-Offline, Daily and Play a friend tell you and offer something to play.
-Play a friend remembers your board size.
-On tall screens, Daily shows your streak and yesterday's result.
-Dragons now think, nod, yawn and laugh.
+The dragons have more to say, and the board has more to hear: soft sounds for flames, sheets and race starts.
+The tutorial has one Skip, fresh tips and explains the dots.
+Hint squares to rule out now look like scratches.
+Results say what cost a flame.
+The Daily shows your streak first.
+Large Text keeps the Home dragons big.
+Fixes for the race send message, the out of puff screen, the win message and tools on a sideways foldable.
