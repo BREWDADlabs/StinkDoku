@@ -34,25 +34,29 @@ async function mount(save: SaveV2): Promise<void> {
   await act(() => render(<GameCtx.Provider value={{ store, nav: createNav({ minimize: () => undefined }) }}><DailyScreen now={() => Date.parse(`${today}T20:00:00Z`)} /></GameCtx.Provider>, host));
 }
 const extras = (): string => host.querySelector('.daily-extras')?.textContent ?? '';
+const streakLine = (): string => host.querySelector('.daily-streak')?.textContent ?? '';
 
 describe('the Daily screen extras', () => {
-  it('say the live streak, and that there is none yet', async () => {
+  it('the live streak is one line above the calendar, on every screen, and says when there is none yet', async () => {
     const save = defaultSave();
     save.streak = 4;
     save.lastDaily = today;
     await mount(save);
-    expect(extras()).toContain('4-day streak');
+    expect(streakLine()).toContain('4-day streak');
+    expect(host.querySelectorAll('.daily-streak')).toHaveLength(1);
+    const all = [...host.querySelectorAll('.daily-streak, .cal-head')].map((e) => e.className);
+    expect(all).toEqual(['daily-streak', 'cal-head']);
     render(null, host);
     host.remove();
     await mount(defaultSave());
-    expect(extras()).toContain('Start a streak today');
+    expect(streakLine()).toContain('Start a streak today');
   });
   it('a streak that last counted before yesterday is over, so it is not shown as live', async () => {
     const save = defaultSave();
     save.streak = 6;
     save.lastDaily = '2020-01-01';
     await mount(save);
-    expect(extras()).not.toContain('6-day streak');
+    expect(streakLine()).not.toContain('6-day streak');
   });
   it('give yesterday\'s finished race time, or say it was not played', async () => {
     const save = defaultSave();

@@ -49,16 +49,18 @@ const dayBefore = (date: string): string => new Date(Date.parse(date) - 86_400_0
  * Extra lines for a tall screen (play.css shows them only where there is empty room): the live streak, how yesterday went
  * and what counts. Only a finished Daily Race counts for the streak and the calendar; a practice puzzle records nothing.
  */
-function Extras({ streak, yesterday }: { streak: number; yesterday: { done?: boolean; seconds?: number | null } | undefined }) {
+function Extras({ yesterday }: { yesterday: { done?: boolean; seconds?: number | null } | undefined }) {
   const finished = yesterday?.done && typeof yesterday.seconds === 'number';
   return (
     <section class="daily-extras" aria-label={t('daily.extrasTitle')}>
-      <p class="daily-streak">{streak > 0 ? (streak === 1 ? t('home.streakOne') : t('home.streak', { n: streak })) : t('home.noStreak')}</p>
       <p>{finished ? t('daily.yesterdayDone', { time: formatTime(yesterday.seconds as number) }) : t('daily.yesterdayNone')}</p>
       <p class="note">{t('daily.counts')}</p>
     </section>
   );
 }
+
+/** The streak as it stands, in the words Home uses. It sits above the calendar: it is the reason to come back. */
+const streakWords = (streak: number): string => (streak > 0 ? (streak === 1 ? t('home.streakOne') : t('home.streak', { n: streak })) : t('home.noStreak'));
 
 /** Daily: the countdown to the next puzzle, a month calendar, the race card and the practice puzzle (always the same board). */
 export function DailyScreen({ now = () => Date.now() }: { now?: () => number }) {
@@ -91,6 +93,7 @@ export function DailyScreen({ now = () => Date.now() }: { now?: () => number }) 
       <p class="note">
         <Icon name="hourglass" inline /> {t('daily.next', { time: next.label, at })}
       </p>
+      <p class="daily-streak">{streakWords(liveStreak(save, today))}</p>
       <div class="cal-head">
         <button type="button" class="cal-nav" aria-label={t('daily.prevMonth')} disabled={!month.canPrev} onClick={() => setOffset(month.offset - 1)}>
           <Icon name="prev" />
@@ -106,7 +109,7 @@ export function DailyScreen({ now = () => Date.now() }: { now?: () => number }) 
         {t('daily.practiceToday')}
       </Button>
       <p class="note">{t('daily.practiceNote')}</p>
-      <Extras streak={liveStreak(save, today)} yesterday={save.daily[dayBefore(today)]} />
+      <Extras yesterday={save.daily[dayBefore(today)]} />
     </main>
   );
 }

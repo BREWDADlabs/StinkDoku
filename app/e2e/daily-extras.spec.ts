@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-// The extra lines on the Daily screen (streak, yesterday, what counts) show only where there is empty room: a tall screen at
+// The extra lines on the Daily screen (yesterday, what counts) show only where there is empty room: a tall screen at
 // the normal text size. A short screen and Large Text show nothing extra, and nothing above them ever moves.
 const SAVE = { unlocked: 12, levels: {}, daily: {}, streak: 0, lastDaily: '', race: {}, raceResult: null, stats: { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 }, progressUpdatedAt: 0, syncedStats: { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 }, campaignVersion: 3 };
 async function open(page: import('@playwright/test').Page, w: number, h: number, large = false): Promise<void> {
@@ -28,6 +28,7 @@ for (const [name, w, h] of [['iPhone SE', 375, 667], ['Duo outer', 466, 678], ['
   test(`${name}: nothing extra on a short screen`, async ({ page }) => {
     await open(page, w, h);
     await expect(page.locator('.daily-extras')).toBeHidden();
+    await expect(page.locator('.daily-streak'), 'the streak is on the first screenful').toBeInViewport();
   });
 }
 test('Large Text keeps the room: nothing extra, even on a tall screen', async ({ page }) => {

@@ -16,7 +16,7 @@
 .home-hero { display: block; width: min(100%, 22rem); height: auto; }
 .daily-card { display: grid; gap: var(--s2); padding: calc(var(--s4) - 2px); border-radius: var(--r-lg); }
 .daily-card h2, .daily-card p { margin: 0; }
-.daily-streak { font-weight: var(--fw-bold); font-size: var(--fs-md); }
+.daily-streak { margin: 0; font-weight: var(--fw-bold); font-size: var(--fs-md); }
 .daily-next { color: var(--sub); font-size: var(--fs-sm); }
 .screen-home > .btn-primary { min-height: 3.5rem; font-size: var(--fs-lg); }
 .home-small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
