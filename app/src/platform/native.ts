@@ -125,6 +125,14 @@ const webStore = (): StorageLike | null => {
 };
 
 export const prefs = {
+  /** Like get, but a read that fails rejects instead of looking like an empty key. Without the plugin it is the same as get. */
+  async getChecked(key: string): Promise<string | null> {
+    const P = plugin<PreferencesPlugin>('Preferences');
+    if (!P) return prefs.get(key);
+    const r = (await P.get({ key })) as { value?: unknown } | undefined;
+    if (!r || typeof r !== 'object') throw new Error('Preferences read failed');
+    return typeof r.value === 'string' ? r.value : null;
+  },
   get(key: string): Promise<string | null> {
     const P = plugin<PreferencesPlugin>('Preferences');
     if (P) return call<{ value?: unknown }>(() => P.get({ key })).then((r) => (r && typeof r.value === 'string' ? r.value : null));

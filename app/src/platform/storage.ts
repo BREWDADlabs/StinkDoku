@@ -41,6 +41,7 @@ export const PARKED_STALE_KEY = 'stinky-dragons-parked-v1-stale';
 const MANAGED = new Set(KEYS);
 const cache = new Map<string, string>();
 let ready = false;
+let readFailed = false;
 
 // "Native" means the Preferences plugin is reachable. Checked per call so a late-injected bridge still works.
 const usePreferences = (): boolean => hasPlugin('Preferences');
@@ -83,16 +84,18 @@ export function get(key: string): string | null {
 export function set(key: string, value: unknown): void {
   const text = String(value);
   cache.set(key, text);
-  if (usePreferences()) void prefs.set(key, text).catch(() => undefined);
-  else lsSet(key, text);
-  if (isCopied(key)) scheduleCopy(() => cache.entries());
+  if (usePreferences()) {
+    if (!readFailed) void prefs.set(key, text).catch(() => undefined);
+  } else lsSet(key, text);
+  if (isCopied(key) && !readFailed) scheduleCopy(() => cache.entries());
 }
 
 export function remove(key: string): void {
   cache.delete(key);
-  if (usePreferences()) void prefs.remove(key).catch(() => undefined);
-  else lsRemove(key);
-  if (isCopied(key)) scheduleCopy(() => cache.entries());
+  if (usePreferences()) {
+    if (!readFailed) void prefs.remove(key).catch(() => undefined);
+  } else lsRemove(key);
+  if (isCopied(key) && !readFailed) scheduleCopy(() => cache.entries());
 }
 
 /**
@@ -155,11 +158,29 @@ export function clear(): void {
   writeCopyNow(() => cache.entries());
 }
 
+/** One Preferences read, tried twice; a failure after that stops all Preferences writes for this run. */
+async function readOnce(key: string): Promise<string | null> {
+  for (let i = 0; i < 2; i++) {
+    try {
+      return await prefs.getChecked(key);
+    } catch {
+      /* try again once */
+    }
+  }
+  readFailed = true;
+  return null;
+}
+
 async function loadNative(): Promise<void> {
   const stored = new Map<string, string>();
   for (const key of KEYS) {
-    const value = await prefs.get(key);
+    const value = await readOnce(key);
     if (typeof value === 'string') stored.set(key, value);
+  }
+  // A read that failed is not an empty phone: keep what was read, change nothing in Preferences this run.
+  if (readFailed) {
+    for (const [key, value] of stored) cache.set(key, value);
+    return;
   }
   if (stored.size === 0) {
     // Preferences is empty: copy the WebView's localStorage once (non-destructive).

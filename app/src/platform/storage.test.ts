@@ -185,3 +185,22 @@ describe('config: API base resolution', () => {
     expect(config.PUBLIC_URL).toBe('https://play.stinkdoku.com');
   });
 });
+
+describe('a Preferences read that fails at launch', () => {
+  it('is not taken for an empty phone: nothing is copied over, written or backed up this run', async () => {
+    vi.resetModules();
+    const writes: string[] = [];
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem() {}, removeItem() {}, length: 0, key: () => null, clear() {} });
+    const prefs = {
+      get: () => Promise.reject(new Error('keychain locked')),
+      set: ({ key }: { key: string }) => (writes.push(key), Promise.resolve()),
+      remove: ({ key }: { key: string }) => (writes.push(key), Promise.resolve()),
+    };
+    vi.stubGlobal('Capacitor', { isNativePlatform: () => true, Plugins: { Preferences: prefs } });
+    const { storage } = await import('./storage');
+    await storage.init();
+    storage.set(storage.KEYS[0] as string, 'fresh');
+    storage.remove(storage.KEYS[0] as string);
+    expect(writes).toEqual([]);
+  });
+});
