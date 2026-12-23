@@ -92,11 +92,14 @@ export async function joinLinkCode(deps: IdentityDeps, input: string): Promise<O
   if (!isLinkCode(code)) return fail(t('msg.linkCodeLength'));
   try {
     if (!deps.loadCreds()) await deps.ensureDevice(null);
+    // What this device played reaches the server under its own identity first: a long history joining an account that
+    // already has stats would otherwise be held to the growth limit of a single sync.
+    await deps.sync.now().catch(() => false);
     const res = await deps.link.join(code);
     const creds = deps.loadCreds();
     if (creds && res?.nickname) deps.saveCreds({ ...creds, nickname: res.nickname });
     deps.setSynced(true);
-    await deps.sync.now();
+    await deps.sync.now().catch(() => false); // joined: the merge arrives with the next sync if this one cannot run
     const nickname = res?.nickname || deps.loadCreds()?.nickname || 'a dragon';
     return { ok: true, message: t('msg.linked', { name: nickname }), nickname };
   } catch (error) {

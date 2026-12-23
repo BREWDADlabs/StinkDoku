@@ -82,6 +82,19 @@ describe('linking', () => {
     expect(deps.setSynced).toHaveBeenCalledWith(true);
     expect(deps.sync.now).toHaveBeenCalled();
   });
+  it('joining syncs this device first, so a long history reaches the server before it is merged into the other dragon', async () => {
+    const order: string[] = [];
+    const { deps } = setup();
+    deps.sync.now = vi.fn(async () => (order.push('sync'), true));
+    deps.link.join = vi.fn(async () => (order.push('join'), { linked: true as const, nickname: 'Joined Dragon', deviceCount: 2 }));
+    await joinLinkCode(deps, 'ABCDEFGH');
+    expect(order).toEqual(['sync', 'join', 'sync']);
+  });
+  it('a sync that cannot run (offline) does not stop the join', async () => {
+    const { deps } = setup();
+    deps.sync.now = vi.fn(async () => Promise.reject(new Error('offline')));
+    expect((await joinLinkCode(deps, 'ABCDEFGH')).ok).toBe(true);
+  });
   it('showing a code syncs first, so progress made before now is on the server when the code is used', async () => {
     const order: string[] = [];
     const { deps } = setup();
