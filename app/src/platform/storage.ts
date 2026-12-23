@@ -95,6 +95,15 @@ export function remove(key: string): void {
   if (isCopied(key)) scheduleCopy(() => cache.entries());
 }
 
+/**
+ * A synchronous read that sees what another tab has stored since this one last wrote. On the web that is localStorage
+ * itself; in the apps there is one process, so the cache is the truth.
+ */
+export function getFresh(key: string): string | null {
+  if (usePreferences()) return get(key);
+  return lsGet(key) ?? get(key);
+}
+
 /** Reads a key from the backing store itself, not the cache (another tab may have written it since boot). */
 export async function readBacking(key: string): Promise<string | null> {
   if (usePreferences()) return prefs.get(key).catch(() => null);
@@ -195,4 +204,4 @@ export async function init(): Promise<void> {
   ready = true;
 }
 
-export const storage = { init, get, set, remove, clear, isReady, KEYS, readBacking, setChecked, removeChecked };
+export const storage = { init, get, getFresh, set, remove, clear, isReady, KEYS, readBacking, setChecked, removeChecked };

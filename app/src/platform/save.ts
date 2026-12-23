@@ -23,6 +23,7 @@ import {
   type SaveV2,
   type Settings,
 } from './saveTypes';
+import { mergeStale } from './saveMerge';
 import { storage } from './storage';
 
 export * from './saveTypes';
@@ -53,9 +54,12 @@ function keepCorruptCopy(key: string, raw: string): void {
 }
 
 const canWrite = (): boolean => storage.isReady();
+/** The stored save text as this tab last read or wrote it: if the stored text differs, another tab has written. */
+let known: string | null = null;
 
 // ---- the campaign save ----------------------------------------------------------------------
 export function loadSave(): SaveV2 {
+  known = storage.get(SAVE_KEY);
   return { ...defaultSave(), ...(readObject(SAVE_KEY) ?? {}) } as SaveV2;
 }
 
@@ -84,7 +88,20 @@ function guarded(next: SaveV2): SaveV2 {
 export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean {
   if (!canWrite()) return false;
   backupOnce();
-  storage.set(SAVE_KEY, JSON.stringify(opts.reset ? save : guarded(save)));
+  let next = opts.reset ? save : guarded(save);
+  // Another tab on the same browser profile may have stored progress since this one last looked: never roll it back.
+  const fresh = opts.reset ? null : storage.getFresh(SAVE_KEY);
+  if (fresh && fresh !== known) {
+    try {
+      const other = JSON.parse(fresh) as unknown;
+      if (isRec(other)) next = mergeStale(next, other as Partial<SaveV2>);
+    } catch {
+      /* unreadable: the normal write goes on, the damaged text is kept by the load path */
+    }
+  }
+  const text = JSON.stringify(next);
+  storage.set(SAVE_KEY, text);
+  known = text;
   return true;
 }
 
