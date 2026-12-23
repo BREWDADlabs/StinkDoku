@@ -130,3 +130,24 @@ describe('registering again after a failure', () => {
     expect(reset).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('a reply whose body stalls after its headers arrive', () => {
+  it('is given up on by the same timeout as any dead request, so nothing waits for ever', async () => {
+    vi.useFakeTimers();
+    const { api } = await fresh();
+    vi.stubGlobal('fetch', (_url: string, init: RequestInit) => {
+      const body = new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode('{"rank":'));
+          init.signal?.addEventListener('abort', () => c.error(new DOMException('aborted', 'AbortError')));
+        },
+      });
+      return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    });
+    let settled = 'pending';
+    api.request('/daily/submit', { method: 'POST', body: {}, auth: false }).then(() => (settled = 'resolved'), (e: { code?: string }) => (settled = `rejected ${e.code}`));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(settled).toBe('rejected network');
+    vi.useRealTimers();
+  });
+});

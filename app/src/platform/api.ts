@@ -56,11 +56,13 @@ export function recoverIdentity(): Promise<DeviceCreds | null> {
   return recovering;
 }
 
-async function send(base: string, path: string, init: RequestInit, timeout: number): Promise<Response | null> {
+/** One request, answer and body both read under the same timer: a reply whose body stalls is a dead request too. */
+async function send(base: string, path: string, init: RequestInit, timeout: number): Promise<{ response: Response; text: string } | null> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeout);
   try {
-    return await fetch(base + path, { ...init, signal: controller.signal });
+    const response = await fetch(base + path, { ...init, signal: controller.signal });
+    return { response, text: await response.text() };
   } catch {
     return null;
   } finally {
@@ -68,8 +70,7 @@ async function send(base: string, path: string, init: RequestInit, timeout: numb
   }
 }
 
-async function readBody(response: Response): Promise<{ error?: string; message?: string } & Record<string, unknown> | null> {
-  const text = await response.text();
+function readBody(text: string): { error?: string; message?: string } & Record<string, unknown> | null {
   if (!text) return null;
   try {
     return JSON.parse(text) as Record<string, unknown>;
@@ -94,13 +95,14 @@ export async function request<T = unknown>(path: string, opts: RequestOptions = 
   // DELETE) are never replayed against a second host, and a debug override is never failed over.
   const bases = [API_BASE];
   if (method === 'GET' && API_BASE === PRIMARY_API_BASE) bases.push(FALLBACK_API_BASE);
-  let response: Response | null = null;
+  let answer: { response: Response; text: string } | null = null;
   for (const base of bases) {
-    response = await send(base, path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, timeout);
-    if (response) break;
+    answer = await send(base, path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }, timeout);
+    if (answer) break;
   }
-  if (!response) throw new ApiError('network', 'Dragons need internet to race — practice instead!', 0);
-  const data = await readBody(response);
+  if (!answer) throw new ApiError('network', 'Dragons need internet to race — practice instead!', 0);
+  const { response } = answer;
+  const data = readBody(answer.text);
   // One recovery per request, and never for DELETE: "Delete my data" on an identity that is already gone must
   // not create a new one just to delete it.
   if (response.status === 401 && data && data.error === 'bad_auth' && sentCreds && !recovered && method !== 'DELETE') {
