@@ -116,6 +116,15 @@ function moveFocus(c: Ctx, dr: number, dc: number): void {
   c.focused.value = r * n + col;
 }
 
+/** Activate (Enter, Space, a screen reader's click): once scratches a square out, again places a dragon. */
+function activateCell(c: Ctx, cell: number): void {
+  const play = c.deps.store.play.value;
+  if (!play) return;
+  const mark = markOf(play, cell);
+  if (mark === 0) tapAt(c, cell);
+  else if (mark === 1) c.deps.store.longPress(cell);
+}
+
 function onKey(c: Ctx, e: KeyLike): boolean {
   const { store, onHint } = c.deps;
   const mod = Boolean(e.ctrlKey || e.metaKey);
@@ -127,7 +136,7 @@ function onKey(c: Ctx, e: KeyLike): boolean {
   if (mod) return false;
   const arrow = ARROWS[e.key];
   if (arrow) moveFocus(c, arrow[0], arrow[1]);
-  else if (k === 'Enter' || k === ' ') tapAt(c, c.focused.value);
+  else if (k === 'Enter' || k === ' ') activateCell(c, c.focused.value);
   else if (k === 'd') store.longPress(c.focused.value);
   else if (k === 'x') store.tap(c.focused.value);
   else if (k === 'h') onHint?.();
@@ -152,12 +161,8 @@ export function createInputController(deps: InputDeps): InputController {
     previewMode: c.previewMode,
     pointer: (type, cell, t) => pointer(c, type, cell, t),
     activate(cell) {
-      const play = deps.store.play.value;
-      if (!play) return;
       c.focused.value = cell;
-      const mark = markOf(play, cell);
-      if (mark === 0) tapAt(c, cell);
-      else if (mark === 1) deps.store.longPress(cell);
+      activateCell(c, cell);
     },
     cancel() {
       // The claws drawn so far are kept: the player saw them go on, so they must not vanish.

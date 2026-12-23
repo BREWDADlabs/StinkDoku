@@ -53,6 +53,18 @@ describe('moving and acting', () => {
     expect(store.play.value?.wrongs).toBe(1);
   });
 
+  it('Enter or Space on a scratched square places a dragon, as the grid label says', () => {
+    const { input, store } = setup();
+    const right = (levelPuzzle(1).solution[0] as number); // the top row's dragon column
+    for (let i = 0; i < right; i++) input.key(k('ArrowRight'));
+    input.key(k('Enter'));
+    expect(store.play.value?.marks[right]).toBe(1);
+    input.key(k(' '));
+    expect(store.play.value?.marks[right]).toBe(2);
+    input.key(k('Enter')); // a placed dragon stays
+    expect(store.play.value?.marks[right]).toBe(2);
+  });
+
   it('keys with no use are left alone, and so are browser shortcuts with Ctrl or Cmd', () => {
     const { input } = setup();
     expect(input.key(k('q'))).toBe(false);

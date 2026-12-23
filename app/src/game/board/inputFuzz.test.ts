@@ -93,8 +93,9 @@ function swipe(h: Hand, start: number): void {
 function keyOrReader(h: Hand, cell: number, roll: number): void {
   h.input.focused.value = cell;
   if (roll < 0.3) {
-    h.input.key({ key: roll < 0.15 ? 'Enter' : ' ' });
-    rules.tap(h.model, cell, clock);
+    h.input.key({ key: roll < 0.15 ? 'Enter' : ' ' }); // like a screen reader: empty gets a scratch, a scratch a dragon
+    if (h.model.marks[cell] === 0) rules.tap(h.model, cell, clock);
+    else if (h.model.marks[cell] === 1) rules.place(h.model, cell);
   } else if (roll < 0.5) {
     h.input.key({ key: 'x' });
     rules.tap(h.model, cell, clock);
