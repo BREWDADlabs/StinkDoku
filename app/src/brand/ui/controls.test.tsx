@@ -128,6 +128,13 @@ describe('meters and effects', () => {
     expect(puffLabel(0)).toBe('0 puffs of puff power remain');
   });
 
+  it('Puffs says so when one is lost, and stays quiet until then', async () => {
+    await mount(<Puffs left={3} />);
+    expect(host.querySelector('[role=status]')?.textContent).toBe('');
+    await act(() => render(<Puffs left={2} />, host));
+    expect(host.querySelector('[role=status]')?.textContent).toBe('1 puff lost. 2 puffs of puff power remain');
+  });
+
   it('Confetti is decorative and the CSS hides it under reduced motion', async () => {
     await mount(<Confetti count={10} />);
     expect(host.querySelector('.confetti')?.getAttribute('aria-hidden')).toBe('true');

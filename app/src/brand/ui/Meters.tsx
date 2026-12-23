@@ -38,18 +38,23 @@ export function Puffs({ left, total = 3 }: { left: number; total?: number }) {
   const last = useRef({ filled, before: filled });
   if (last.current.filled !== filled) last.current = { filled, before: last.current.filled };
   const before = last.current.before;
+  // Only a change is announced (the count itself is the image's label): a puff lost with no sentence from a dragon is not silent.
+  const said = filled < before ? `${before - filled === 1 ? '1 puff lost' : `${before - filled} puffs lost`}. ${puffLabel(filled)}` : '';
   return (
-    <span class="puffs" role="img" aria-label={puffLabel(filled)}>
-      {Array.from({ length: total }, (_, i) => {
-        const cls = puffClass(i, filled, before);
-        return (
-          <svg key={i} class={cls} viewBox="0 3 24 18" aria-hidden="true">
-            <path d={PUFF_PATH} />
-            {cls.endsWith('burst') && <path class="pop" d={PUFF_PATH} />}
-            {cls.endsWith('burst') && <image class="pop pop-img" href="/art/ui/marks/puff-full.webp" x="0" y="3" width="24" height="18" />}
-          </svg>
-        );
-      })}
-    </span>
+    <>
+      <span class="puffs" role="img" aria-label={puffLabel(filled)}>
+        {Array.from({ length: total }, (_, i) => {
+          const cls = puffClass(i, filled, before);
+          return (
+            <svg key={i} class={cls} viewBox="0 3 24 18" aria-hidden="true">
+              <path d={PUFF_PATH} />
+              {cls.endsWith('burst') && <path class="pop" d={PUFF_PATH} />}
+              {cls.endsWith('burst') && <image class="pop pop-img" href="/art/ui/marks/puff-full.webp" x="0" y="3" width="24" height="18" />}
+            </svg>
+          );
+        })}
+      </span>
+      <span class="sr-only" role="status" aria-live="polite">{said}</span>
+    </>
   );
 }
