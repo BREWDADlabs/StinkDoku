@@ -41,7 +41,8 @@ export function inertOutside(host: HTMLElement): () => void {
     const parent: HTMLElement | null = node.parentElement;
     if (!parent) break;
     for (const sibling of [...parent.children]) {
-      if (sibling !== node && !sibling.hasAttribute('inert')) {
+      // The toast area is a live region the player needs while a sheet is open ("Copied", "Saved"): it stays reachable.
+      if (sibling !== node && !sibling.hasAttribute('inert') && !sibling.classList.contains('toast-host')) {
         sibling.setAttribute('inert', '');
         marked.push(sibling);
       }
