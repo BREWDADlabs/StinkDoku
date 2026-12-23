@@ -228,7 +228,7 @@ async function startMusic(st: AudioState, doFetch: Fetcher, base: string): Promi
   const buf = await bufferFor(st, doFetch, base + st.manifest.music);
   st.musicStarting = false;
   const { ctx, musicBus } = st;
-  if (!buf || !ctx || !musicBus || !st.musicEnabled || st.music) return false;
+  if (!buf || !ctx || !musicBus || !st.musicEnabled || st.music || (typeof document !== 'undefined' && document.hidden)) return false; // hidden while loading: starts when back
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0, ctx.currentTime);
   gain.gain.linearRampToValueAtTime(MUSIC_LEVEL, ctx.currentTime + FADE_IN_S);

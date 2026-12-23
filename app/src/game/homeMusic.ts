@@ -35,7 +35,7 @@ export function useMusic(store: GameStore, screen: string): void {
     const start = (): void => {
       if (!live || document.hidden) return;
       void Promise.resolve(audio.startMusic()).then(() => {
-        if (!live) audio.stopMusic();
+        if (!live || document.hidden) audio.stopMusic(); // the track loaded after the app went away
       });
     };
     const afterTap = (): void => {
