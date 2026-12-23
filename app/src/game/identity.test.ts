@@ -149,10 +149,16 @@ describe('Reset progress', () => {
     expect(out.message).toBe('Progress reset. Your settings are kept.');
     expect(store.save.value.resetPending).toBe(true);
   });
-  it('with no online identity there is nothing to tell the server', async () => {
+  it('with no online identity there is nothing to tell the server, and nothing left waiting to hit an account it joins later', async () => {
     const { store, deps } = setup(defaultSave(), {}, null);
     await resetProgress(store, deps);
     expect(deps.routes.deleteProgress).not.toHaveBeenCalled();
+    expect(store.save.value.resetPending).toBe(false);
+  });
+  it('keeps the campaign stamp, so what is won after it is not wiped at the next launch', async () => {
+    const { store, deps } = setup();
+    await resetProgress(store, deps);
+    expect(store.save.value.campaignVersion).toBe(3);
   });
 });
 
@@ -171,12 +177,24 @@ describe('Delete my data', () => {
     expect(store.extras.value).toEqual(defaultExtras());
     expect(store.settings.value.sound).toBe(true);
     expect(deps.restart).toHaveBeenCalled();
+    expect(store.save.value.campaignVersion).toBe(3);
+  });
+  it('a player with no online identity has nothing on the server: it still clears everything here', async () => {
+    const save = defaultSave();
+    save.unlocked = 12;
+    const { store, deps } = setup(save, {}, null);
+    expect(await deleteMyData(store, deps)).toEqual({ ok: true, message: 'Your data was deleted.' });
+    expect(deps.routes.deleteDevice).not.toHaveBeenCalled();
+    expect(deps.clearStorage).toHaveBeenCalled();
+    expect(store.save.value.unlocked).toBe(1);
   });
   it('keeps everything when the server cannot be reached, and says what happened', async () => {
     const { store, deps } = setup(defaultSave(), { routes: { ...setup().deps.routes, deleteDevice: vi.fn(async () => Promise.reject({ code: 'network' })) } });
     expect(await deleteMyData(store, deps)).toEqual({ ok: false, message: 'Could not delete right now.' });
     expect(deps.clearStorage).not.toHaveBeenCalled();
     const gone = setup(defaultSave(), { routes: { ...setup().deps.routes, deleteDevice: vi.fn(async () => Promise.reject({ code: 'bad_auth' })) } });
-    expect((await deleteMyData(gone.store, gone.deps)).message).toBe('Nothing to delete.');
+    // The server no longer knows this device (deleted from another linked device): the data here still goes.
+    expect(await deleteMyData(gone.store, gone.deps)).toEqual({ ok: true, message: 'Your data was deleted.' });
+    expect(gone.deps.clearStorage).toHaveBeenCalled();
   });
 });

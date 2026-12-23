@@ -1,6 +1,7 @@
 // Identity and account actions: nickname, link codes and devices, Reset progress, Delete my data.
 // Every action takes its helpers as `deps` so tests run without a network; `realIdentityDeps` is the app's own.
 import { t } from '../brand/strings';
+import { CAMPAIGN_VERSION } from '../core/progress';
 import { defaultExtras, defaultSave, defaultSettings } from '../platform/saveTypes';
 import { ensureDevice, loadCreds, recoverIdentity, saveCreds } from '../platform/api';
 import { routes } from '../platform/apiRoutes';
@@ -127,7 +128,9 @@ const emptyExtrasKeepingPrefs = (store: GameStore): ReturnType<typeof defaultExt
 
 /** Clears levels, flames, streak and stats here, and on every linked device when online. Settings are kept. */
 export async function resetProgress(store: GameStore, deps: IdentityDeps): Promise<Outcome> {
-  store.updateSave(() => ({ ...defaultSave(), progressReset: store.save.peek().progressReset, resetPending: true }), { reset: true });
+  // A reset waits for the server only when this device has an online identity to tell: one made with none would later
+  // fire on whatever account the device joins. The stamp keeps the next launch from taking the blank save for an old campaign.
+  store.updateSave(() => ({ ...defaultSave(), campaignVersion: CAMPAIGN_VERSION, progressReset: store.save.peek().progressReset, resetPending: Boolean(deps.loadCreds()) }), { reset: true });
   store.updateExtras(() => emptyExtrasKeepingPrefs(store));
   deps.restart();
   // A sync that is waiting or running would put the old progress back on the server after the delete.
@@ -147,16 +150,20 @@ export async function resetProgress(store: GameStore, deps: IdentityDeps): Promi
 
 /** Removes the online dragon, everything on this device, and the downloaded pictures. */
 export async function deleteMyData(store: GameStore, deps: IdentityDeps): Promise<Outcome> {
-  try {
-    await deps.routes.deleteDevice();
-  } catch (error) {
-    return fail((error as ErrorLike)?.code === 'bad_auth' ? 'Nothing to delete.' : 'Could not delete right now.');
+  // With no online identity, or one the server no longer knows (deleted from another linked device), there is
+  // nothing to remove there: the data on this device still goes.
+  if (deps.loadCreds()) {
+    try {
+      await deps.routes.deleteDevice();
+    } catch (error) {
+      if ((error as ErrorLike)?.code !== 'bad_auth') return fail('Could not delete right now.');
+    }
   }
   await deps.cancelReminder();
   deps.sync.cancel();
   deps.clearStorage();
   await deps.clearScenes();
-  store.updateSave(() => defaultSave());
+  store.updateSave(() => ({ ...defaultSave(), campaignVersion: CAMPAIGN_VERSION }), { reset: true });
   store.updateExtras(() => defaultExtras());
   store.setSettings(defaultSettings());
   deps.restart();
