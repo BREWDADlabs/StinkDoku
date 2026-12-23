@@ -120,3 +120,24 @@ describe('a finished Daily Race counts the streak', () => {
     expect(next.levels).toEqual({});
   });
 });
+
+describe('the streak a Daily Race result brings back from the server', () => {
+  const fresh = { ...defaultSave(), streak: 0, lastDaily: '' };
+  it('a device that missed days played on another linked device shows the real streak, and the best streak follows', () => {
+    const phone = recordRaceDay({ ...fresh, streak: 1, lastDaily: '2026-12-10' }, '2026-12-17', 7);
+    expect([phone.streak, phone.lastDaily, phone.stats.bestStreak]).toEqual([7, '2026-12-17', 7]);
+  });
+  it('without a server number it counts as before', () => {
+    expect(recordRaceDay({ ...fresh, streak: 4, lastDaily: '2026-12-16' }, '2026-12-17').streak).toBe(5);
+    expect(recordRaceDay(fresh, '2026-12-17').streak).toBe(1);
+  });
+  it('never lowers a streak (the server counts only races it took)', () => {
+    expect(recordRaceDay({ ...fresh, streak: 9, lastDaily: '2026-12-16' }, '2026-12-17', 2).streak).toBe(10);
+  });
+  it('a result for the day already counted can still raise the streak, never lower it, and a result for an earlier day changes nothing', () => {
+    expect(recordRaceDay({ ...fresh, streak: 1, lastDaily: '2026-12-17' }, '2026-12-17', 7).streak).toBe(7);
+    expect(recordRaceDay({ ...fresh, streak: 8, lastDaily: '2026-12-17' }, '2026-12-17', 3).streak).toBe(8);
+    const old = { ...fresh, streak: 8, lastDaily: '2026-12-17' };
+    expect(recordRaceDay(old, '2026-12-10', 20)).toBe(old);
+  });
+});

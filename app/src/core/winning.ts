@@ -95,10 +95,13 @@ export function recordWin<S extends WinSave>(save: S, w: WinInput): { save: S; r
 /**
  * The save after a Daily Race result for `date` (the race's UTC day) was accepted. Counts once per day: a day already
  * counted, or a day older than the last counted one (a result sent late), returns the same save. The day after the
- * last counted day adds one, a gap starts again at 1. A streak an older app built on practice days carries on the same way.
+ * last counted day adds one, a gap starts again at 1; the server's own streak, when it is higher, is the count (it knows races on other devices). A streak an older app built on practice days carries on the same way.
  */
-export function recordRaceDay<S extends WinSave>(save: S, date: string): S {
-  if (save.lastDaily && date <= save.lastDaily) return save;
-  const streak = save.lastDaily === dayBefore(date) ? (save.streak || 0) + 1 : 1;
+export function recordRaceDay<S extends WinSave>(save: S, date: string, serverStreak = 0): S {
+  if (save.lastDaily && date < save.lastDaily) return save;
+  // The same day again: only the server's count can add (a day raced on another linked device).
+  if (save.lastDaily === date) return serverStreak > (save.streak || 0) ? { ...save, streak: serverStreak, stats: { ...save.stats, bestStreak: Math.max(save.stats.bestStreak || 0, serverStreak) } } : save;
+  // The server counts the days this player raced on every device; this device may have missed some. Never lower a count.
+  const streak = Math.max(save.lastDaily === dayBefore(date) ? (save.streak || 0) + 1 : 1, serverStreak);
   return { ...save, streak, lastDaily: date, stats: { ...save.stats, bestStreak: Math.max(save.stats.bestStreak || 0, streak) } };
 }

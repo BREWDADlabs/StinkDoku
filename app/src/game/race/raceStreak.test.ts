@@ -51,11 +51,12 @@ async function finishRace(save: SaveV2, submit: RaceDeps['submit'] = vi.fn(async
 describe('a finished race counts the daily streak', () => {
   it('a sent race counts once for its UTC day; a second result for the same day does not', async () => {
     const { store, deps } = await finishRace(defaultSave());
-    expect(store.save.value).toMatchObject({ streak: 1, lastDaily: todayUTC() });
-    expect(store.save.value.stats.bestStreak).toBe(1);
+    // The server's answer says 2 (yesterday was raced on another device): that is the count shown here too.
+    expect(store.save.value).toMatchObject({ streak: 2, lastDaily: todayUTC() });
+    expect(store.save.value.stats.bestStreak).toBe(2);
     // The same day's result again (a repeated submit returns the saved result).
     expect((await submitRace(store, deps)).ok).toBe(true);
-    expect(store.save.value).toMatchObject({ streak: 1, lastDaily: todayUTC() });
+    expect(store.save.value).toMatchObject({ streak: 2, lastDaily: todayUTC() });
     store.dispose();
   });
 

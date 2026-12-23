@@ -223,7 +223,7 @@ function keep(store: GameStore, date: string, result: DailyResult): Outcome {
   raceResult.value = { date, elapsedMs: result.elapsedMs, penaltyMs: result.penaltyMs || 0, adjustedMs: result.adjustedMs || result.elapsedMs, rank: result.rank, total: result.total, streak: result.streak, flagged: Boolean(result.flagged) };
   raceSendFailed.value = false;
   afterRace(result, date);
-  store.updateSave((s) => recordRaceDay({ ...s, raceResult: { ...raceResult.value }, race: { ...s.race, [date]: { done: true } } }, date));
+  store.updateSave((s) => recordRaceDay({ ...s, raceResult: { ...raceResult.value }, race: { ...s.race, [date]: { done: true } } }, date, Number(result.streak) || 0));
   return { ok: true, message: '' };
 }
 
