@@ -41,6 +41,23 @@ describe('a device the server no longer knows', () => {
     expect(reset).toHaveBeenCalledTimes(1);
   });
 
+  it('when registering again failed at first, the reset still happens at the later registration (the sync baseline restarts from zero)', async () => {
+    const { api } = await fresh();
+    api.saveCreds(OLD);
+    let up = false;
+    vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit & { headers: Record<string, string> }) => {
+      if (url.endsWith('/device') && init.method === 'POST') return up ? reply(200, NEW) : Promise.reject(new TypeError('network down'));
+      return reply(401, { error: 'bad_auth' });
+    }));
+    const reset = vi.fn();
+    api.onIdentityReset(reset);
+    await expect(api.api.get('/progress')).rejects.toBeDefined(); // the server forgot us; registering failed
+    expect(reset).not.toHaveBeenCalled();
+    up = true;
+    await api.ensureDevice(null, 'web'); // later: the player picks a name, or opens the Daily Race
+    expect(reset).toHaveBeenCalledTimes(1);
+  });
+
   it('registers once when several requests fail together', async () => {
     const { api } = await fresh();
     api.saveCreds(OLD);

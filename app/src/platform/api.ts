@@ -45,15 +45,7 @@ export function recoverIdentity(): Promise<DeviceCreds | null> {
     recovering = (async () => {
       clearStoredCreds('bad_auth');
       try {
-        const creds = await ensureDevice(null, platform);
-        if (identityResetHandler) {
-          try {
-            identityResetHandler(creds);
-          } catch {
-            /* the handler must not block recovery */
-          }
-        }
-        return creds;
+        return await ensureDevice(null, platform); // a new identity also tells the sync to start from zero
       } catch {
         return null;
       }
@@ -140,6 +132,13 @@ export async function ensureDevice(nickname?: string | null, hint?: string | nul
   const created = await request<{ deviceId: string; deviceKey: string; nickname: string }>('/device', { method: 'POST', auth: false, body });
   const creds: DeviceCreds = { deviceId: created.deviceId, deviceKey: created.deviceKey, nickname: created.nickname };
   saveStoredCreds(creds);
+  // A new identity starts empty on the server: the sync baseline restarts from zero, however the registration came about
+  // (an earlier try after the server forgot this device may have failed, and a later one is the one that works).
+  try {
+    identityResetHandler?.(creds);
+  } catch {
+    /* the handler must not block registering */
+  }
   return creds;
 }
 
