@@ -105,10 +105,23 @@ export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean
   return true;
 }
 
+const isUnstamped = (save: SaveV2): boolean => save.campaignVersion === undefined || save.campaignVersion === null;
+
+/** True when the extras file exists: only this app writes it (the old web client never did), so this app has run here before. */
+function thisAppRanHere(): boolean {
+  const extras = readObject(EXTRAS_KEY);
+  return extras !== undefined && Object.keys(extras).length > 0;
+}
+
 /** Loads the save and applies the one-time campaign-version reset (the same rule as the old client). */
 export function openSave(): SaveV2 {
   const save = loadSave();
-  if (resetOldCampaign(save)) writeSave(save);
+  if (isUnstamped(save) && thisAppRanHere()) {
+    // Reset progress and Delete my data in builds up to 1.0.3 wrote a save with no stamp. This app has run on this
+    // device (the old web client never writes the extras), so it is such a save, not an old-campaign one: keep it.
+    save.campaignVersion = CAMPAIGN_VERSION;
+    writeSave(save);
+  } else if (resetOldCampaign(save)) writeSave(save);
   return save;
 }
 
