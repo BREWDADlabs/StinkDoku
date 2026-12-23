@@ -209,6 +209,8 @@ function lifecycleActions(rt: Runtime): Pick<Actions, 'go' | 'startPlay' | 'paus
       const key = keyOf(mode, level ?? null, date ?? null);
       const table = tableOf(mode);
       const play = restorePlay(puzzle, table && key !== null ? s.save.value[table][key] : undefined);
+      // An unfinished race stays in the save (Resume finds it there); it is not the game on screen once another starts.
+      if (mode !== 'race') s.race.value = null;
       s.mode.value = mode;
       s.level.value = level ?? null;
       s.date.value = date ?? null;
