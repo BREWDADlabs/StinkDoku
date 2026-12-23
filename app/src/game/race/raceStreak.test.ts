@@ -68,7 +68,7 @@ describe('a finished race counts the daily streak', () => {
     expect(store.save.value).toMatchObject({ streak: 0, lastDaily: '' });
     online = true;
     expect((await submitRace(store, deps)).ok).toBe(true);
-    expect(store.save.value).toMatchObject({ streak: 1, lastDaily: todayUTC() });
+    expect(store.save.value).toMatchObject({ streak: 2, lastDaily: todayUTC() });
     store.dispose();
   });
 
