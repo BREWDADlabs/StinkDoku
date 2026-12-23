@@ -72,3 +72,13 @@ describe('the hint panel', () => {
     expect(canMarkHint({ kind: 'fixMark', cells: [1], highlight: none, textKey: 'hint.fixMark' })).toBe(true);
   });
 });
+
+describe('the hint panel for a screen reader', () => {
+  it('adds where the hint points, hidden from the eye, only when it knows the board size', async () => {
+    host = document.createElement('div');
+    document.body.append(host);
+    await act(() => render(<HintPanel hint={step('single')} size={6} onMark={vi.fn()} onDismiss={vi.fn()} />, host));
+    const hidden = host.querySelector('[role=status] .sr-only');
+    expect(hidden?.textContent?.trim()).toBe('Squares: row 1, column 4; row 1, column 5.');
+  });
+});

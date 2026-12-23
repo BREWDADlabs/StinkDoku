@@ -5,7 +5,7 @@ import { Button } from '../../brand/ui';
 import { lineFor } from '../../brand/voiceLines';
 import { VOICES } from '../../brand/voices';
 import type { Hint } from '../../core/hints';
-import { hintText } from './hintText';
+import { hintText, hintWhere } from './hintText';
 
 export interface HintPanelProps {
   hint: Hint;
@@ -15,6 +15,8 @@ export interface HintPanelProps {
   speaker?: number;
   /** Which hint of this board it is (from 0), so the dragon's line changes from one to the next. */
   nth?: number;
+  /** The board's size, so a screen reader is told which squares the hint points at. */
+  size?: number;
 }
 
 /** True when "Mark it for me" has something to do: scratch the crossed-out squares, or clear a bad scratch. A placement hint has nothing to mark. */
@@ -23,7 +25,7 @@ export function canMarkHint(hint: Hint): boolean {
 }
 
 /** The hint sentence under the board, with Mark it for me and Got it. A hint never places a dragon. */
-export function HintPanel({ hint, onMark, onDismiss, speaker, nth = 0 }: HintPanelProps) {
+export function HintPanel({ hint, onMark, onDismiss, speaker, nth = 0, size }: HintPanelProps) {
   const v = speaker === undefined ? undefined : VOICES[speaker];
   const text = hintText(hint);
   const ref = useRef<HTMLElement>(null);
@@ -62,6 +64,7 @@ export function HintPanel({ hint, onMark, onDismiss, speaker, nth = 0 }: HintPan
       )}
       <p class="hint-text" role="status" aria-live="polite" ref={more} onScroll={markMore}>
         {text}
+        {size !== undefined && <span class="sr-only"> {hintWhere(hint, size)}</span>}
       </p>
       <div class="hint-actions">
         {canMarkHint(hint) && (

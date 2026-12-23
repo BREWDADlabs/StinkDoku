@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Hint } from '../../core/hints';
-import { deadEndWords, hintText } from './hintText';
+import { deadEndWords, hintText, hintWhere } from './hintText';
 
 type End = { kind: 'row' | 'col' | 'region'; index: number };
 const chain = (forcedShown: number, forcedTotal: number, deadEnd: End): Hint => ({
@@ -49,5 +49,22 @@ describe('the chain hint sentence', () => {
   it('a chain hint kept from before the numbers (no count) still reads whole', () => {
     const old = { ...chain(0, 6, { kind: 'row', index: 2 }), why: { forcedRegions: [4, 8], forcedTotal: 6, deadEnd: { kind: 'row', index: 2 } } } as unknown as Hint;
     expect(hintText(old)).toBe('A dragon here would force dragons at 1 to 4 first. Then row 3 has no place left, so this square is out.');
+  });
+});
+
+describe('where a hint points, for a screen reader', () => {
+  const base = { kind: 'step' as const, highlight: { rows: [] as number[], cols: [] as number[], regions: [] as number[], cells: [] as number[] }, textKey: 'hint.single' };
+  it('names the squares by row and column, and the imagined dragons by their numbers', () => {
+    expect(hintWhere({ ...base, cells: [7] }, 6)).toBe('Square: row 2, column 2.');
+    expect(hintWhere({ ...base, cells: [0, 13] }, 6)).toBe('Squares: row 1, column 1; row 3, column 2.');
+    const ghosts = [{ cell: 7, order: 0 }, { cell: 14, order: 1 }, { cell: 21, order: 2 }];
+    expect(hintWhere({ ...base, cells: [7], highlight: { ...base.highlight, ghosts } }, 6)).toBe(
+      'Square: row 2, column 2. Imagined dragons: 1 at row 3, column 3; 2 at row 4, column 4.',
+    );
+  });
+  it('lists at most six squares, then says how many more', () => {
+    expect(hintWhere({ ...base, cells: [0, 1, 2, 3, 4, 5, 6, 7] }, 6)).toBe(
+      'Squares: row 1, column 1; row 1, column 2; row 1, column 3; row 1, column 4; row 1, column 5; row 1, column 6; and 2 more.',
+    );
   });
 });
