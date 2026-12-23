@@ -34,6 +34,8 @@ export interface PuzzleSource {
 }
 
 const KEEP = 4;
+/** A worker that has not answered after this long (a stalled download, a frozen thread) is given up on. */
+const STALL_MS = 5000;
 
 function defaultWorker(): WorkerLike | null {
   if (typeof Worker === 'undefined') return null;
@@ -99,6 +101,9 @@ function puzzle(c: Ctx, level: number): Promise<Puzzle> {
     if (!c.worker) return resolve(onSameThread(c, level));
     const id = c.nextId++;
     c.waiting.set(id, { level, resolve });
+    setTimeout(() => {
+      if (c.waiting.has(id)) giveUp(c);
+    }, STALL_MS);
     c.worker.postMessage({ id, level, attempt: c.o.knownAttempt?.(level) });
   }).then((p) => {
     remember(c, level, p);

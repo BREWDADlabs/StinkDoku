@@ -121,3 +121,28 @@ describe('falling back to the same thread', () => {
     expect(w.terminated).toBe(true);
   });
 });
+
+describe('a worker that never answers', () => {
+  it('falls back to this thread after a few seconds instead of waiting forever', async () => {
+    vi.useFakeTimers();
+    try {
+      const stuck: WorkerLike & { terminated: boolean } = {
+        terminated: false,
+        onmessage: null,
+        onerror: null,
+        postMessage() {},
+        terminate() {
+          stuck.terminated = true;
+        },
+      };
+      const source = createPuzzleSource({ makeWorker: () => stuck });
+      const asked = source.puzzle(40);
+      await vi.advanceTimersByTimeAsync(6000);
+      expect(await asked).toEqual(levelPuzzle(40));
+      expect(stuck.terminated).toBe(true);
+      expect(source.threaded).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
