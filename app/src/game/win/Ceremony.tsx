@@ -105,6 +105,7 @@ function step(rig: Rig, t: number): void {
   const fe = e - tl.flyStart;
   const ff = frameAt(fly, fe);
   if (ff === null) {
+    if (!rig.fired) impact(rig, t); // a stall stepped over the landing: it still happens, late
     draw(rig.body, sit, frameAt(sit, t - rig.t0 - tl.flyEnd) ?? (sit.seq[sit.seq.length - 1]?.[0] ?? 0));
     moveTo(rig, lay.end.left, lay.end.top);
   } else {
