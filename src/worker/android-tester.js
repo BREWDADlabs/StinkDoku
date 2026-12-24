@@ -20,7 +20,7 @@
 // This endpoint never sends email. It stores only the address and a timestamp.
 // The client IP is used only as a rate-limit key (same as device registration); it is not stored.
 import { json, jsonError, readJson, nowMs } from './util.js';
-import { allow } from './ratelimit.js';
+import { allow, ipKey } from './ratelimit.js';
 
 export const PLAY_OPT_IN_URL = 'https://play.google.com/apps/testing/com.brewdadlabs.stinkdoku';
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.brewdadlabs.stinkdoku';
@@ -87,7 +87,7 @@ export function androidTesterConfigRoute(request, env) {
 export async function androidTesterSignupRoute(request, env) {
   if (!emailEnabled(env)) return jsonError('email_disabled', 404, request);
   if (!env.TESTERS) return jsonError('unavailable', 503, request);
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const ip = ipKey(request.headers.get('cf-connecting-ip'));
   if (!(await allow(env.RL_TESTER, ip))) return jsonError('rate_limited', 429, request);
 
   const parsed = await readJson(request, 1024);

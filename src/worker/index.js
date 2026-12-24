@@ -4,7 +4,7 @@ import { generateNickname, nicknameOptions, validateNickname } from './nickname.
 import { dailyTodayRoute, dailyStartRoute, dailySubmitRoute } from './daily.js';
 import { liveStreak } from './streak.js';
 import { leaderboardRoute } from './leaderboard.js';
-import { allow, registerKey } from './ratelimit.js';
+import { allow, ipKey, registerKey } from './ratelimit.js';
 import { ROOM_CODE_RE, createRoom } from './rooms.js';
 import { h2hRecord, h2hStatsRoute } from './h2h.js';
 import { acceptRequestRoute, addFriendRoute, declineRequestRoute, friendsListRoute, removeFriendRoute, rotateFriendCodeRoute } from './friends.js';
@@ -187,7 +187,7 @@ function allowCustom(env) {
 
 async function createDeviceRoute(request, env) {
   // Registering is the only unauthenticated write, so it is limited per client IP.
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const ip = ipKey(request.headers.get('cf-connecting-ip'));
   if (!(await allow(env.RL_REGISTER, registerKey(env, ip)))) return jsonError('rate_limited', 429, request);
   const parsed = await readJson(request);
   if (parsed.error) return parsed.error;
@@ -292,7 +292,7 @@ async function createRoomRoute(request, env) {
   // Creating a room needs no sign-in, and each one is a Durable Object that lives for
   // at least ten minutes, so creation is limited per client IP (10 a minute).
   const ip = request.headers.get('cf-connecting-ip');
-  if (ip && !(await allow(env.RL_CHALLENGE, `room:${ip}`))) return jsonError('rate_limited', 429, request);
+  if (ip && !(await allow(env.RL_CHALLENGE, `room:${ipKey(ip)}`))) return jsonError('rate_limited', 429, request);
   const parsed = await readJson(request);
   if (parsed.error) return parsed.error;
   const requested = parsed.body ? parsed.body.n : undefined;

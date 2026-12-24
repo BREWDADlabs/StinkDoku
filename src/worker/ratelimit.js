@@ -40,7 +40,35 @@ export async function allow(binding, key) {
  * or a request that did not come through Cloudflare) every such request shares one key, so the limit still applies.
  */
 export function clientKey(request) {
-  return request.headers.get('cf-connecting-ip') || 'unknown';
+  return ipKey(request.headers.get('cf-connecting-ip'));
+}
+
+// The first four groups of an IPv6 address (its /64 prefix), or null when the text is not an IPv6 address.
+function ipv6Prefix(ip) {
+  const text = ip.split('%')[0].toLowerCase();
+  if (!/^[0-9a-f:.]+$/.test(text) || (text.match(/::/g) || []).length > 1) return null;
+  const [head, tail] = text.split('::');
+  const take = (part) => (part ? part.split(':') : []);
+  const front = take(head);
+  const back = take(tail);
+  if (front.length + back.length > 8 || (tail === undefined && front.length !== 8)) return null;
+  const groups = [...front, ...Array(8 - front.length - back.length).fill('0'), ...back];
+  if (groups.some((g) => !/^[0-9a-f]{1,4}$/.test(g))) return null;
+  return groups.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, ''));
+}
+
+/**
+ * The key a per-address limit counts on. An IPv4 address is its own key. A home or mobile connection owns a whole /64 of
+ * IPv6 addresses, so counting each full address would give one connection endless fresh allowances; an IPv6 address is
+ * therefore keyed on its /64 prefix. An IPv4-mapped address (::ffff:a.b.c.d) is the IPv4 address. No address gives `unknown`.
+ */
+export function ipKey(ip) {
+  if (!ip) return 'unknown';
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(ip);
+  if (mapped) return mapped[1];
+  if (!ip.includes(':')) return ip;
+  const prefix = ipv6Prefix(ip);
+  return prefix ? `${prefix.join(':')}::/64` : ip;
 }
 
 const REGISTER_PER_MINUTE = 5; // the limit of RL_REGISTER in wrangler.toml
@@ -52,6 +80,7 @@ let registerTurn = 0;
 // dealt in turn over several keys of five each. Anything but a whole number from 6 to 500 is ignored.
 export function registerKey(env, ip) {
   const raw = env ? env.TEST_REGISTER_PER_MINUTE : undefined;
+  ip = ipKey(ip);
   const wanted = raw == null || raw === '' ? NaN : Number(raw);
   if (!Number.isInteger(wanted) || wanted <= REGISTER_PER_MINUTE || wanted > 500) return ip;
   const keys = Math.ceil(wanted / REGISTER_PER_MINUTE);

@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { verifyDeviceCredentials } from './auth.js';
 import { QUICK_MATCH_SIZE, createRoom } from './rooms.js';
+import { ipKey } from './ratelimit.js';
 
 const QUEUE_TIMEOUT_MS = 60_000;
 const HELLO_TIMEOUT_MS = 10_000;
@@ -50,7 +51,8 @@ export class Matchmaker extends DurableObject {
     const client = pair[0];
     const server = pair[1];
     // Cloudflare always sends the client address; without it (a local server) the per-address limit is not applied.
-    const ip = request.headers.get('cf-connecting-ip') || null;
+    const rawIp = request.headers.get('cf-connecting-ip');
+    const ip = rawIp ? ipKey(rawIp) : null;
     const waiting = ip ? this.ctx.getWebSockets().filter((socket) => this.waitingFrom(socket, ip)).length : 0;
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ deviceId: null, playerId: null, nickname: null, queuedAt: null, ip });
