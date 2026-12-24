@@ -34,22 +34,25 @@ export const realSyncDeps = (onRemoteReset: () => void): SyncDeps => ({
 export interface ProgressSync extends Syncer {
   /** The server no longer knew this device: forget what it had, and send everything again. */
   identityReset(): void;
+  /** The next reply is a link join's merged copy: take its reset mark without clearing this device. */
+  adoptReset(): void;
 }
 
 const zeroStats = { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 };
 const seqOf = (save: SaveV2): number => Number(save.syncSeq) || 0;
 
 /** The save after folding a server reply in (the reply also moves the stats baseline, so it is always kept). */
-function foldReply(save: SaveV2, settings: Settings, reply: ProgressBlob, sent: SaveV2['stats']): { save: SaveV2; settings: Settings; changed: boolean } {
+function foldReply(save: SaveV2, settings: Settings, reply: ProgressBlob, sent: SaveV2['stats'], adopt = false): { save: SaveV2; settings: Settings; changed: boolean } {
   const data = structuredClone(save) as unknown as LocalData & SaveV2;
   const next: Settings = { ...settings };
-  const changed = applyServerProgress(data, next as unknown as LocalSettings, reply, sent);
+  const changed = applyServerProgress(data, next as unknown as LocalSettings, reply, sent, null, adopt);
   data.syncSeq = seqOf(save) + 1;
   return { save: data as unknown as SaveV2, settings: next, changed };
 }
 
 export function createProgressSync(store: GameStore, deps: SyncDeps): ProgressSync {
   let serverLevels: ProgressBlob['levels'] | null = null;
+  let adoptNext = false;
 
   async function syncOnce(): Promise<void> {
     // A reset made while offline is told to the server first, so the sync below cannot bring the old progress back.
@@ -66,10 +69,12 @@ export function createProgressSync(store: GameStore, deps: SyncDeps): ProgressSy
     const res = await deps.putProgress(payload, seqOf(before));
     if (!res?.progress) return;
     serverLevels = res.progress.levels || null;
-    const folded = foldReply(store.save.peek(), store.settings.peek(), res.progress, sentStats);
+    const adopt = adoptNext;
+    adoptNext = false;
+    const folded = foldReply(store.save.peek(), store.settings.peek(), res.progress, sentStats, adopt);
     store.updateSave(() => folded.save);
     if (folded.changed) store.setSettings(folded.settings);
-    if ((folded.save.progressReset || 0) !== resetBefore) deps.onRemoteReset();
+    if (!adopt && (folded.save.progressReset || 0) !== resetBefore) deps.onRemoteReset();
   }
 
   const syncer = createSyncer({ run: syncOnce, canRun: () => deps.hasIdentity() && deps.online(), ...deps.syncerOptions });
@@ -83,6 +88,9 @@ export function createProgressSync(store: GameStore, deps: SyncDeps): ProgressSy
     },
     get running() {
       return syncer.running;
+    },
+    adoptReset() {
+      adoptNext = true;
     },
     identityReset() {
       serverLevels = null;
