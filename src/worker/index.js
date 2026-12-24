@@ -1,7 +1,8 @@
 import { json, jsonError, handleOptions, readJson } from './util.js';
 import { createDevice, requireDevice } from './auth.js';
 import { generateNickname, nicknameOptions, validateNickname } from './nickname.js';
-import { dailyTodayRoute, dailyStartRoute, dailySubmitRoute } from './daily.js';
+import { dailySubmitRoute } from './daily.js';
+import { dailyStartWithResume, dailyTodayWithDate } from './daily-resume.js';
 import { liveStreak } from './streak.js';
 import { leaderboardRoute } from './leaderboard.js';
 import { allow, ipKey, registerKey } from './ratelimit.js';
@@ -121,8 +122,8 @@ async function route(request, env, ctx) {
   if (path === '/api/v1/device/nickname' && method === 'PUT') return putNicknameRoute(request, env);
   if (path === '/api/v1/device/privacy' && method === 'PUT') return putPrivacyRoute(request, env, ctx);
 
-  if (path === '/api/v1/daily/today' && method === 'GET') return dailyTodayRoute(request, env);
-  if (path === '/api/v1/daily/start' && method === 'POST') return dailyStartRoute(request, env);
+  if (path === '/api/v1/daily/today' && method === 'GET') return dailyTodayWithDate(request, env);
+  if (path === '/api/v1/daily/start' && method === 'POST') return dailyStartWithResume(request, env);
   if (path === '/api/v1/daily/submit' && method === 'POST') return dailySubmitRoute(request, env);
   if (path === '/api/v1/daily/leaderboard' && method === 'GET') return leaderboardRoute(request, env);
 
