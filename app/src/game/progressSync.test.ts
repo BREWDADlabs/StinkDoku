@@ -94,6 +94,21 @@ describe('progress sync after a link join', () => {
   });
 });
 
+describe('adopting a reset mark when the join sync cannot run', () => {
+  it('a join whose sync could not run does not leave it armed: a later reset from another device still clears', async () => {
+    const save = defaultSave();
+    save.unlocked = 7;
+    let online = false;
+    const { store, deps, sync } = setup(save, null, { online: () => online, putProgress: vi.fn(async () => ({ progress: blob({ r: 7, unlocked: 1 }) })) });
+    sync.adoptReset();
+    await sync.now(); // offline: nothing runs
+    online = true;
+    await sync.now(); // another linked device did Reset progress
+    expect(store.save.value.unlocked).toBe(1);
+    expect(deps.onRemoteReset).toHaveBeenCalledOnce();
+  });
+});
+
 describe('progress sync resets and identity', () => {
   it('tells the server about an offline reset first, and clears the pending mark', async () => {
     const save = defaultSave();

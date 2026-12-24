@@ -66,13 +66,19 @@ async function shareFriends(deps: PlatformDeps, platform: string, playerId: unkn
 /** Game Center only: Apple's signed identity lets the server merge by account. Null when it could not confirm. */
 async function claimGameCenter(deps: PlatformDeps): Promise<{ result: { merged?: boolean; nickname?: string } | null; message?: string }> {
   try {
+    // What this device played reaches the server under its own identity first, as when joining by link code: a long
+    // history merging into an account that already has stats would otherwise be held to the growth limit of one sync.
+    await deps.sync.now().catch(() => false);
     const id = (await deps.services.getIdentity()) as Obj;
     if (!id || id.ok !== true) return { result: null, message: t('msg.gcUnconfirmed') };
     const res = await deps.claim(id as unknown as GameCenterIdentity);
     const creds = deps.loadCreds();
     if (creds && res?.nickname) deps.saveCreds({ ...creds, nickname: res.nickname });
     deps.setSynced(true);
-    if (res?.merged) await deps.sync.now();
+    if (res?.merged) {
+      deps.sync.adoptReset(); // the merge holds this device's history: a newer reset mark in it must not wipe it
+      await deps.sync.now().catch(() => false);
+    }
     return { result: res ?? {} };
   } catch (error) {
     return { result: null, message: linkErrorMessage(error as { code?: string; message?: string }) };
