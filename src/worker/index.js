@@ -7,14 +7,14 @@ import { leaderboardRoute } from './leaderboard.js';
 import { allow, ipKey, registerKey } from './ratelimit.js';
 import { ROOM_CODE_RE, createRoom } from './rooms.js';
 import { h2hRecord, h2hStatsRoute } from './h2h.js';
-import { acceptRequestRoute, addFriendRoute, declineRequestRoute, friendsListRoute, removeFriendRoute, rotateFriendCodeRoute } from './friends.js';
+import { acceptRequestRoute, addFriendRoute, declineRequestRoute, friendsListRoute, purgeOldDeclines, removeFriendRoute, rotateFriendCodeRoute } from './friends.js';
 import { syncPlatformRoute } from './platforms.js';
 import { purgeStaleInvites } from './invites.js';
 import { purgeOldClaims } from './gamecenter.js';
 import { cancelChallengeRoute, challengesRoute, createChallengeRoute, dismissChallengeRoute, inviteActionRoute } from './challenges.js';
 import { adminNicknameResetRoute } from './admin.js';
 import { claimPlatformRoute } from './identity.js';
-import { createLinkCodeRoute, joinLinkCodeRoute, linkDevicesRoute, unlinkDeviceRoute } from './link.js';
+import { createLinkCodeRoute, joinLinkCodeRoute, linkDevicesRoute, purgeStaleLinkCodes, unlinkDeviceRoute } from './link.js';
 import { deleteProgressRoute, getProgressRoute, putProgressRoute } from './progress.js';
 import { handleSceneRequest } from './scene-upload.js';
 import { androidTesterConfigRoute, androidTesterSignupRoute, testerPageRedirect } from './android-tester.js';
@@ -59,10 +59,13 @@ export default {
 
   // Cron Trigger (wrangler.toml): old invitation rows are deleted on a timer, not only when the
   // next challenge is stored. The same statement as the delete-on-write, so retention is one rule.
-  // Game Center signatures whose window is over are forgotten in the same run.
+  // Game Center signatures whose window is over, declines past their memory window and used or expired link codes are
+  // forgotten in the same run.
   async scheduled(controller, env) {
     await purgeStaleInvites(env);
     await purgeOldClaims(env);
+    await purgeOldDeclines(env);
+    await purgeStaleLinkCodes(env, Date.now());
   },
 };
 

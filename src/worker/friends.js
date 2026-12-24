@@ -50,6 +50,11 @@ export async function incomingCount(env, playerId) {
   return row ? row.c : 0;
 }
 
+// Declines older than the memory window are ignored by every reader, so the cron removes them.
+export async function purgeOldDeclines(env, now = Date.now()) {
+  await env.DB.prepare('delete from friend_declines where declined_at <= ?').bind(now - DECLINE_MEMORY_MS).run();
+}
+
 // Whether `toId` declined a request from `fromId` inside the window.
 export async function declinedRecently(env, fromId, toId, now) {
   const row = await env.DB.prepare('select 1 as x from friend_declines where from_id = ? and to_id = ? and declined_at > ?')
