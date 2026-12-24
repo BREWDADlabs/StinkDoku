@@ -7,7 +7,7 @@ import { todayUTC } from '../../core/puzzle';
 import { accountServices } from '../accountServices';
 import { useGame } from '../context';
 import { useOnline } from '../useOnline';
-import { beginRace, prepareRace, raceErrorMessage, raceWaiting, resumeRace, type RaceBoard, type RaceResultView } from './controller';
+import { beginRace, prepareRace, raceErrorMessage, resumeRace, waitingRaceDate, type RaceBoard, type RaceResultView } from './controller';
 import { LeaderboardSheet } from './LeaderboardSheet';
 import { ReadySheet, ResultStats } from './RaceSheets';
 import { cueGo } from '../rewardCues';
@@ -25,7 +25,7 @@ export function RaceCard() {
   const save = store.save.value;
   const today = todayUTC();
   const result = save.raceResult && save.raceResult.date === today ? (save.raceResult as unknown as RaceResultView) : null;
-  const racing = raceWaiting(save, today);
+  const racing = waitingRaceDate(save) !== null;
   const offline = (): void => showToast(raceErrorMessage({ code: 'network' }).message);
   const prepare = async (): Promise<void> => {
     if (!online()) return offline();

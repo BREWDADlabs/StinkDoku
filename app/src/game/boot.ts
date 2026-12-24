@@ -20,7 +20,7 @@ import { createGameStore } from './store/store';
 import { effect } from '@preact/signals';
 import { accountServices, createAccountServices, setAccountServices } from './accountServices';
 import { watchLeaderboards } from './leaderboardWatch';
-import { raceWaiting, resumeRace, watchRaceLog, watchRaceResend, watchRaceWin } from './race/controller';
+import { resumeRace, waitingRaceDate, watchRaceLog, watchRaceResend, watchRaceWin } from './race/controller';
 import { watchAppearance } from './appearance';
 import { createProgressSync, realSyncDeps, watchProgressSync } from './progressSync';
 import { watchBadges } from './badgeWatch';
@@ -59,7 +59,7 @@ export async function applyLaunch(launch: Launch, store: GameStore, nav: Nav): P
  * the usual launch decision then resumes the newer game.
  */
 export async function launchGame(store: GameStore, nav: Nav, parked: Parking): Promise<Launch> {
-  const racing = raceWaiting(store.save.value, todayUTC());
+  const racing = waitingRaceDate(store.save.value) !== null;
   if (!racing && (await parked.restore()).status === 'restored') return { kind: 'parked' };
   const launch = decideLaunch(store.save.value, storage.get, todayUTC());
   await applyLaunch(launch, store, nav);
@@ -114,7 +114,7 @@ export async function bootGame(): Promise<{ store: GameStore; nav: Nav; launch: 
   grantVeteranLessons(store);
   const parked = createParking({ store, nav });
   setParking(parked);
-  const raceWasWaiting = raceWaiting(store.save.value, todayUTC()); // read before launch: launch may change the save
+  const raceWasWaiting = waitingRaceDate(store.save.value) !== null; // read before launch: launch may change the save
   const launch = await launchGame(store, nav, parked);
   watchReminder(store);
   watchOnline(store);

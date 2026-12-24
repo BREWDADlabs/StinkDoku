@@ -10,12 +10,16 @@ import { apiErrorMessage, withRetry, isTransientError } from '../../platform/api
 import { routes } from '../../platform/apiRoutes';
 import type { DailyResult, DailyToday, Leaderboard } from '../../platform/apiTypes';
 import { friendsApi } from '../../platform/friends';
-import type { SavedRace, SaveV2 } from '../../platform/saveTypes';
+import type { SavedRace } from '../../platform/saveTypes';
 import { afterRace } from '../leaderboardWatch';
+import { waitingRaceDate } from './resumeDay';
+
+export { raceWaiting, waitingRaceDate } from './resumeDay';
 import type { GameStore } from '../store/types';
 
 export interface RaceDeps {
-  today: () => Promise<DailyToday>;
+  /** Today's board, or the board of `date` (yesterday, for a race resumed after midnight UTC). */
+  today: (date?: string) => Promise<DailyToday>;
   start: (date: string) => Promise<{ date: string; startToken: string; startedAt: number }>;
   submit: (body: Record<string, unknown>) => Promise<DailyResult>;
   /** The leaderboard for a day, for everyone or for friends. */
@@ -28,7 +32,7 @@ export interface RaceDeps {
 }
 
 export const realRaceDeps = (ensureIdentity: () => Promise<unknown>): RaceDeps => ({
-  today: () => routes.dailyToday(),
+  today: (date) => routes.dailyToday(date),
   start: (date) => routes.dailyStart(date),
   submit: (body) => routes.dailySubmit(body as never),
   ensureIdentity,
@@ -114,8 +118,8 @@ export interface RaceBoard {
 }
 
 /** Asks for today's board. `serverOffset` is how far the server's clock is ahead of this device's. */
-async function fetchBoard(deps: RaceDeps): Promise<RaceBoard> {
-  const today = await deps.today();
+async function fetchBoard(deps: RaceDeps, date?: string): Promise<RaceBoard> {
+  const today = await deps.today(date);
   return { date: today.date, regions: today.regions, serverOffset: today.serverNow - deps.now() };
 }
 
@@ -227,19 +231,14 @@ function keep(store: GameStore, date: string, result: DailyResult): Outcome {
   return { ok: true, message: '' };
 }
 
-/** True when the save holds a race for that day that was started and not finished. */
-export function raceWaiting(save: SaveV2, date: string): boolean {
-  const stored = save.race[date];
-  return Boolean(stored && !stored.done);
-}
-
-/** Today's race, started earlier and not finished: carry on where it was. Returns whether it was resumed. */
+/** The race left to carry on (today's, or one from before midnight UTC): carry on where it was. Returns whether it was resumed. */
 export async function resumeRace(store: GameStore, deps: RaceDeps): Promise<boolean> {
-  const date = todayUTC();
-  const stored = store.save.peek().race[date];
-  if (!stored || !raceWaiting(store.save.peek(), date)) return false;
+  const date = waitingRaceDate(store.save.peek(), deps.now());
+  const stored = date === null ? undefined : store.save.peek().race[date];
+  if (date === null || !stored) return false;
   try {
-    const board = await fetchBoard(deps);
+    // An older server answers a date it does not know with today's board; the date check below then declines the resume.
+    const board = await fetchBoard(deps, date === todayUTC() ? undefined : date);
     if (board.date !== date) return false;
     // The same start time comes back with a fresh token, so a resumed race can still be submitted.
     const start = await deps.start(date);
