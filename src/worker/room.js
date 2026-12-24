@@ -7,6 +7,7 @@ import {
   rekeyChallenge, seatRow, seated, setPlaying, shouldStart,
 } from './challenge-room.js';
 import { pickBoard } from './rooms.js';
+import { mayRecordWin, rematchBlock, scrubPlayer } from './room-limits.js';
 
 const MESSAGE_LIMIT_BYTES = 4096;
 const RATE_WINDOW_MS = 2000;
@@ -197,13 +198,15 @@ export class MatchRoom extends DurableObject {
     if (!state || !state.players) return { ok: false };
     const slot = ['p1', 'p2'].find((s) => state.players[s] && state.players[s].playerId === playerId);
     if (!slot) return { ok: false };
-    if (state.phase === 'finished') return { ok: true, alreadyFinished: true };
     if (state.phase === 'lobby') {
       await this.closeLobby(state);
       return { ok: true };
     }
-    await this.finish(state, otherSlot(slot), 'abandoned');
-    return { ok: true };
+    const alreadyFinished = state.phase === 'finished';
+    if (!alreadyFinished) await this.finish(state, otherSlot(slot), 'abandoned');
+    scrubPlayer(state, playerId); // after finish, which records the match; the caller then scrubs the database rows
+    await this.ctx.storage.put('state', state);
+    return alreadyFinished ? { ok: true, alreadyFinished } : { ok: true };
   }
 
   async fetch(request) {
@@ -443,6 +446,11 @@ export class MatchRoom extends DurableObject {
       this.send(ws, { type: 'error', code: 'bad_message' });
       return;
     }
+    const blocked = rematchBlock(state);
+    if (blocked) {
+      this.send(ws, { type: 'error', code: blocked });
+      return;
+    }
     state.rematchVotes = state.rematchVotes || {};
     state.rematchVotes[attachment.slot] = true;
     if (state.rematchVotes.p1 && state.rematchVotes.p2) {
@@ -487,6 +495,11 @@ export class MatchRoom extends DurableObject {
     if (isAuto(state) && (state.phase === 'countdown' || state.phase === 'playing')) return;
     if (state.phase !== 'lobby' && state.phase !== 'finished') {
       this.send(ws, { type: 'error', code: 'bad_message' });
+      return;
+    }
+    const blocked = state.phase === 'finished' ? rematchBlock(state) : null;
+    if (blocked) {
+      this.send(ws, { type: 'error', code: blocked });
       return;
     }
     state.players[attachment.slot].ready = true;
@@ -634,19 +647,22 @@ export class MatchRoom extends DurableObject {
   async finish(state, winnerSlot, reason) {
     state.phase = 'finished';
     state.endedAt = Date.now();
+    state.finishedCount = (state.finishedCount || 0) + 1;
     state.deadlines = { cleanup: state.endedAt + CLEANUP_MS };
     await this.ctx.storage.put('state', state);
     await this.scheduleAlarm(state);
     const elapsed = state.startedAt ? state.endedAt - state.startedAt : null;
+    const winnerId = winnerSlot ? state.players[winnerSlot].playerId : null;
+    const record = await mayRecordWin(this.env, winnerId, state.endedAt).catch(() => true);
     this.broadcast(state, { type: 'game_over', reason, winner: winnerSlot });
     try {
       const p1 = state.players.p1 ? state.players.p1.playerId : 'unknown';
       const p2 = state.players.p2 ? state.players.p2.playerId : 'unknown';
-      await this.env.DB.prepare(
+      if (record) await this.env.DB.prepare(
         'insert into h2h_matches (id, room_code, n, seed, p1, p2, winner, reason, p1_ms, p2_ms, started_at, ended_at) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
       ).bind(
         crypto.randomUUID(), state.code, state.n, state.seed, p1, p2,
-        winnerSlot ? state.players[winnerSlot].playerId : null, reason,
+        winnerId, reason,
         winnerSlot === 'p1' ? elapsed : null, winnerSlot === 'p2' ? elapsed : null,
         state.startedAt || state.endedAt, state.endedAt
       ).run();

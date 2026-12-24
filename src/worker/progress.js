@@ -12,6 +12,7 @@
 
 import { json, jsonError, nowMs, readJson } from './util.js';
 import { requireDevice } from './auth.js';
+import { alignLinkedMark } from './progressMarks.js';
 import { clearedExtras, COUNT_LEN, mergeProgress, normalizeProgress, STAT_SUM_KEYS } from '../shared/progress.js';
 
 // A synced campaign carries one small entry per completed level (about 30 bytes each),
@@ -20,10 +21,16 @@ import { clearedExtras, COUNT_LEN, mergeProgress, normalizeProgress, STAT_SUM_KE
 // range of levels the server stores; entries above MAX_SYNC_LEVEL are dropped.
 export const MAX_SYNC_LEVEL = 10000;
 const PROGRESS_BODY_LIMIT = 512 * 1024;
+// No level takes eleven days, and an unbounded time would let one entry grow without limit. A stored copy over this size is
+// refused (10,000 real levels come to about 430 KB with times of this size, so a real player stays well below it).
+export const MAX_LEVEL_SECONDS = 1_000_000;
+export const MAX_STORED_BYTES = 400 * 1024;
 
 function capLevels(progress) {
   for (const key of Object.keys(progress.levels)) {
+    const entry = progress.levels[key];
     if (Number(key) > MAX_SYNC_LEVEL) delete progress.levels[key];
+    else if (entry.seconds != null && entry.seconds > MAX_LEVEL_SECONDS) entry.seconds = MAX_LEVEL_SECONDS;
   }
   return progress;
 }
@@ -133,6 +140,7 @@ export async function putProgressRoute(request, env, now = nowMs(env)) {
 
   const sync = stored && stored._sync && typeof stored._sync === 'object' ? stored._sync : {};
   const delta = capLevels(normalizeProgress(incoming));
+  alignLinkedMark(delta, stored);
   const storedStats = normalizeProgress(stored || {}).stats;
   if (parsed.body.delta === true) applySyncSeq(sync, auth.device.id, parsed.body.seq, delta);
   else gainFromTotals(storedStats, delta);
@@ -140,8 +148,10 @@ export async function putProgressRoute(request, env, now = nowMs(env)) {
 
   const merged = mergeProgress(stored, delta, { reset: true });
   merged.updatedAt = now;
+  const text = JSON.stringify({ ...merged, _sync: sync, ...(stored && stored._linked ? { _linked: stored._linked } : {}) });
+  if (text.length > MAX_STORED_BYTES) return jsonError('progress_too_large', 413, request);
   await env.DB.prepare('update players set progress = ?, progress_updated_at = ? where id = ?')
-    .bind(JSON.stringify({ ...merged, _sync: sync }), now, auth.device.player_id).run();
+    .bind(text, now, auth.device.player_id).run();
   return json({ progress: merged, updatedAt: now }, 200, request);
 }
 

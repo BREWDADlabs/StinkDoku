@@ -1,20 +1,21 @@
 import { json, jsonError, handleOptions, readJson } from './util.js';
 import { createDevice, requireDevice } from './auth.js';
 import { generateNickname, nicknameOptions, validateNickname } from './nickname.js';
-import { dailyTodayRoute, dailyStartRoute, dailySubmitRoute } from './daily.js';
+import { dailySubmitRoute } from './daily.js';
+import { dailyStartWithResume, dailyTodayWithDate } from './daily-resume.js';
 import { liveStreak } from './streak.js';
 import { leaderboardRoute } from './leaderboard.js';
-import { allow, registerKey } from './ratelimit.js';
+import { allow, ipKey, registerKey } from './ratelimit.js';
 import { ROOM_CODE_RE, createRoom } from './rooms.js';
 import { h2hRecord, h2hStatsRoute } from './h2h.js';
-import { acceptRequestRoute, addFriendRoute, declineRequestRoute, friendsListRoute, removeFriendRoute, rotateFriendCodeRoute } from './friends.js';
+import { acceptRequestRoute, addFriendRoute, declineRequestRoute, friendsListRoute, purgeOldDeclines, removeFriendRoute, rotateFriendCodeRoute } from './friends.js';
 import { syncPlatformRoute } from './platforms.js';
 import { purgeStaleInvites } from './invites.js';
 import { purgeOldClaims } from './gamecenter.js';
 import { cancelChallengeRoute, challengesRoute, createChallengeRoute, dismissChallengeRoute, inviteActionRoute } from './challenges.js';
 import { adminNicknameResetRoute } from './admin.js';
 import { claimPlatformRoute } from './identity.js';
-import { createLinkCodeRoute, joinLinkCodeRoute, linkDevicesRoute, unlinkDeviceRoute } from './link.js';
+import { createLinkCodeRoute, joinLinkCodeRoute, linkDevicesRoute, purgeStaleLinkCodes, unlinkDeviceRoute } from './link.js';
 import { deleteProgressRoute, getProgressRoute, putProgressRoute } from './progress.js';
 import { handleSceneRequest } from './scene-upload.js';
 import { androidTesterConfigRoute, androidTesterSignupRoute, testerPageRedirect } from './android-tester.js';
@@ -59,10 +60,13 @@ export default {
 
   // Cron Trigger (wrangler.toml): old invitation rows are deleted on a timer, not only when the
   // next challenge is stored. The same statement as the delete-on-write, so retention is one rule.
-  // Game Center signatures whose window is over are forgotten in the same run.
+  // Game Center signatures whose window is over, declines past their memory window and used or expired link codes are
+  // forgotten in the same run.
   async scheduled(controller, env) {
     await purgeStaleInvites(env);
     await purgeOldClaims(env);
+    await purgeOldDeclines(env);
+    await purgeStaleLinkCodes(env, Date.now());
   },
 };
 
@@ -118,8 +122,8 @@ async function route(request, env, ctx) {
   if (path === '/api/v1/device/nickname' && method === 'PUT') return putNicknameRoute(request, env);
   if (path === '/api/v1/device/privacy' && method === 'PUT') return putPrivacyRoute(request, env, ctx);
 
-  if (path === '/api/v1/daily/today' && method === 'GET') return dailyTodayRoute(request, env);
-  if (path === '/api/v1/daily/start' && method === 'POST') return dailyStartRoute(request, env);
+  if (path === '/api/v1/daily/today' && method === 'GET') return dailyTodayWithDate(request, env);
+  if (path === '/api/v1/daily/start' && method === 'POST') return dailyStartWithResume(request, env);
   if (path === '/api/v1/daily/submit' && method === 'POST') return dailySubmitRoute(request, env);
   if (path === '/api/v1/daily/leaderboard' && method === 'GET') return leaderboardRoute(request, env);
 
@@ -187,7 +191,7 @@ function allowCustom(env) {
 
 async function createDeviceRoute(request, env) {
   // Registering is the only unauthenticated write, so it is limited per client IP.
-  const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+  const ip = ipKey(request.headers.get('cf-connecting-ip'));
   if (!(await allow(env.RL_REGISTER, registerKey(env, ip)))) return jsonError('rate_limited', 429, request);
   const parsed = await readJson(request);
   if (parsed.error) return parsed.error;
@@ -292,7 +296,7 @@ async function createRoomRoute(request, env) {
   // Creating a room needs no sign-in, and each one is a Durable Object that lives for
   // at least ten minutes, so creation is limited per client IP (10 a minute).
   const ip = request.headers.get('cf-connecting-ip');
-  if (ip && !(await allow(env.RL_CHALLENGE, `room:${ip}`))) return jsonError('rate_limited', 429, request);
+  if (ip && !(await allow(env.RL_CHALLENGE, `room:${ipKey(ip)}`))) return jsonError('rate_limited', 429, request);
   const parsed = await readJson(request);
   if (parsed.error) return parsed.error;
   const requested = parsed.body ? parsed.body.n : undefined;
