@@ -5,8 +5,9 @@ import { rekeyChallenge } from './challenge-room.js';
 // A forfeit ends a match at once, so two sockets of one person could forfeit and rematch in a loop and write a
 // recorded win every moment. A room therefore takes a limited number of matches, and a player has a limited number of
 // recorded wins per hour. The match itself still plays and ends as usual: only the extra rematch is refused and the
-// extra row is not written.
-export const MAX_MATCHES_PER_ROOM = 20;
+// extra row is not written. A pair that really plays one match after another needs about 15 s a match at the quickest, so the
+// room cap sits well above what a long session reaches; rows written stay bounded by the wins cap below whatever it is.
+export const MAX_MATCHES_PER_ROOM = 100;
 export const MAX_WINS_PER_HOUR = 30;
 const HOUR_MS = 60 * 60 * 1000;
 

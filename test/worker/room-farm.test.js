@@ -1,6 +1,7 @@
 import { env, SELF, runInDurableObject, runDurableObjectAlarm } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
 import { createDevice } from '../../src/worker/auth.js';
+import { MAX_MATCHES_PER_ROOM } from '../../src/worker/room-limits.js';
 
 const BASE = 'https://example.com/api/v1';
 
@@ -80,23 +81,29 @@ async function rematchAndStart(stub, ws1, ws2) {
 const rowsFor = async (code) => (await env.DB.prepare('select count(*) as c from h2h_matches where room_code = ?').bind(code).first()).c;
 
 describe('a forfeit and rematch loop cannot farm wins', () => {
-  it('stops rematches after 20 matches in one room and records at most 20 rows', async () => {
+  it('stops rematches once a room has finished its allowance of matches, and records a row for each', async () => {
     const { roomCode: code } = await createRoom();
     const { ws1, ws2 } = await joinTwo(code);
     const stub = await startMatch(code, ws1, ws2);
-    for (let i = 1; i <= 20; i += 1) {
+    // The room has played all but two of its matches already (the loop itself is not slow to run, but a hundred rounds would be).
+    await runInDurableObject(stub, async (instance) => {
+      const state = await instance.ctx.storage.get('state');
+      state.finishedCount = MAX_MATCHES_PER_ROOM - 2;
+      await instance.ctx.storage.put('state', state);
+    });
+    for (let i = 1; i <= 2; i += 1) {
       await runInDurableObject(stub, (instance) => instance.messageTimes.clear()); // this test is about the match cap, not the message rate
       await forfeit(ws1, ws2);
-      if (i < 20) await rematchAndStart(stub, ws1, ws2);
+      if (i < 2) await rematchAndStart(stub, ws1, ws2);
     }
-    expect(await rowsFor(code)).toBe(20);
+    expect(await rowsFor(code)).toBe(2);
     await runInDurableObject(stub, (instance) => instance.messageTimes.clear());
     const refused = nextMessage(ws1, 'error');
     ws1.send(JSON.stringify({ type: 'rematch' }));
     ws2.send(JSON.stringify({ type: 'rematch' }));
     expect((await refused).code).toBe('rematch_limit');
     expect((await stateOf(stub)).phase).toBe('finished');
-    expect(await rowsFor(code)).toBe(20);
+    expect(await rowsFor(code)).toBe(2);
   }, 60_000);
 
   it('does not record another win for a player who already has 30 in the last hour', async () => {
