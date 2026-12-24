@@ -100,12 +100,12 @@ describe('a stale tab after Delete my data', () => {
     b.save.writeSave({ ...won(6), progressUpdatedAt: 6 });
     expect(stored().unlocked).toBe(2);
   });
-  it('a key removed with the epoch unchanged is not written back from the cache either', async () => {
+  it('a key removed with no Delete behind it (no epoch token) is written back: it is the only copy', async () => {
     vi.stubGlobal('localStorage', fakeLS());
     const a = await tab(); a.save.openSave(); a.save.writeSave(won(6));
     localStorage.removeItem('stinky-dragons-v2');
-    expect(a.save.writeSave(won(6))).toBe(false);
-    expect(localStorage.getItem('stinky-dragons-v2')).toBeNull();
+    expect(a.save.writeSave(won(6))).toBe(true);
+    expect(stored().unlocked).toBe(7);
   });
 });
 

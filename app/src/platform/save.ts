@@ -104,7 +104,11 @@ function readFreshSave(): Partial<SaveV2> | undefined {
   }
 }
 
-const epochChanged = (): boolean => storage.getFresh(EPOCH_KEY) !== epoch;
+/** Another tab reset or deleted: a token exists that this tab has not seen. A token that is gone is not a Delete (a Delete leaves one). */
+const epochChanged = (): boolean => {
+  const fresh = storage.getFresh(EPOCH_KEY);
+  return fresh !== null && fresh !== epoch;
+};
 
 /** Stores the text and remembers it as this tab's last view, but only if it really was stored. */
 function store(text: string): void {
@@ -149,10 +153,13 @@ export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean
   if (opts.reset) return writeReset(save);
   const fresh = storage.getFresh(SAVE_KEY);
   // Another tab reset or deleted: never write this tab's older copy over it (or back into a removed key).
-  if (epochChanged() || (fresh === null && known !== null)) {
+  if (epochChanged()) {
     adoptStored();
     return false;
   }
+  // Storage wiped outside the game (eviction, a storage error): this tab's copy is the only one, so it is written back
+  // with the epoch it knew.
+  if (epoch !== null && storage.getFresh(EPOCH_KEY) === null) storage.set(EPOCH_KEY, epoch);
   let next = guarded(save);
   if (fresh && fresh !== known) {
     try {
