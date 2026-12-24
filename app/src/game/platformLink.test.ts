@@ -40,13 +40,27 @@ describe('platform sign-in', () => {
     expect(sent).not.toContain('P1');
     expect(sent).not.toContain('F1');
     expect(deps.setSynced).toHaveBeenCalledWith(true);
-    expect(deps.sync.now).not.toHaveBeenCalled();
+    expect(deps.sync.now).toHaveBeenCalledTimes(1); // only the sync before the claim: nothing was merged
+    expect(deps.sync.adoptReset).not.toHaveBeenCalled();
   });
   it('a merged dragon keeps its name, and the merged progress is synced', async () => {
     const deps = setup('ios', undefined, { claim: vi.fn(async () => ({ merged: true, nickname: 'Old Dragon' })) });
     const res = await platformSignIn(deps);
     expect(res).toMatchObject({ kind: 'connected', merged: true, title: 'Welcome back, Old Dragon!' });
-    expect(deps.sync.now).toHaveBeenCalled();
+    expect(deps.sync.now).toHaveBeenCalledTimes(2);
+  });
+  it('syncs first, claims, then adopts the merged reset mark before the sync that brings the merge', async () => {
+    const order: string[] = [];
+    const deps = setup('ios', undefined, { claim: vi.fn(async () => (order.push('claim'), { merged: true, nickname: 'Old Dragon' })) });
+    deps.sync.now = vi.fn(async () => (order.push('sync'), true));
+    deps.sync.adoptReset = vi.fn(() => void order.push('adopt'));
+    await platformSignIn(deps);
+    expect(order).toEqual(['sync', 'claim', 'adopt', 'sync']);
+  });
+  it('a sync that fails does not stop the sign-in', async () => {
+    const deps = setup('ios', undefined, { claim: vi.fn(async () => ({ merged: true, nickname: 'Old Dragon' })) });
+    deps.sync.now = vi.fn(async () => Promise.reject(new Error('offline')));
+    expect(await platformSignIn(deps)).toMatchObject({ kind: 'connected', merged: true });
   });
   it('explains each way a sign-in can fail, and never throws', async () => {
     expect(await platformSignIn(setup('ios', { signedIn: false, reason: 'not_signed_in' }))).toEqual({ kind: 'failed', message: 'Sign in to Game Center on this device first.' });
