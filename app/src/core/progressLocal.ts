@@ -87,8 +87,13 @@ export function syncPayload(
   return out;
 }
 
-function applyReset(data: LocalData, server: ProgressBlob): boolean {
+function applyReset(data: LocalData, server: ProgressBlob, adopt: boolean): boolean {
   if (server.r == null || server.r <= nonNegativeInt(data.progressReset)) return false;
+  if (adopt) {
+    // A link join's merged copy is a union that already holds this device's history: take the mark, keep the play.
+    data.progressReset = server.r;
+    return false;
+  }
   data.levels = {};
   data.unlocked = 1;
   data.stats = defaultStats();
@@ -125,7 +130,7 @@ function applyLevels(data: LocalData, server: ProgressBlob): boolean {
  * Folds a server blob back into the device `data` and `settings`. Returns true when something changed.
  * `sentStats` is the `data.stats` snapshot taken when the request was sent: a game finished while the
  * request was in flight is kept locally and sent on the next sync. `ext` is the device's extras, changed in place, with the
- * dragon counts as sent; a reply without an `extras` part (a Worker that does not know it) changes nothing there.
+ * dragon counts as sent; `adoptReset` takes a newer reset mark without clearing (the reply of a link join); a reply without an `extras` part (a Worker that does not know it) changes nothing there.
  */
 export function applyServerProgress(
   data: LocalData,
@@ -133,6 +138,7 @@ export function applyServerProgress(
   blob: unknown,
   sentStats: Partial<Stats> | null = null,
   ext: ExtrasSync | null = null,
+  adoptReset = false,
 ): boolean {
   const server = normalizeProgress(blob);
   // An older campaign on the server must not restore unlocks/levels into the current campaign: its level numbers mean other boards.
@@ -141,7 +147,7 @@ export function applyServerProgress(
     server.unlocked = 1;
   }
   let changed = false;
-  if (applyReset(data, server)) {
+  if (applyReset(data, server, adoptReset)) {
     sentStats = null;
     changed = true;
     if (ext?.extras) resetLocalExtras(ext);

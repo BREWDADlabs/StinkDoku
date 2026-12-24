@@ -99,6 +99,7 @@ export async function joinLinkCode(deps: IdentityDeps, input: string): Promise<O
     const creds = deps.loadCreds();
     if (creds && res?.nickname) deps.saveCreds({ ...creds, nickname: res.nickname });
     deps.setSynced(true);
+    deps.sync.adoptReset(); // the merge is a union holding this device's history: a newer reset mark in it must not wipe it
     await deps.sync.now().catch(() => false); // joined: the merge arrives with the next sync if this one cannot run
     const nickname = res?.nickname || deps.loadCreds()?.nickname || 'a dragon';
     return { ok: true, message: t('msg.linked', { name: nickname }), nickname };

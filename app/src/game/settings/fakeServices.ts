@@ -3,7 +3,7 @@ import { vi } from 'vitest';
 import type { AccountServices } from '../accountServices';
 
 export function fakeServices(over: Partial<AccountServices> = {}): AccountServices {
-  const sync = { request: vi.fn(), now: vi.fn(async () => true), idle: vi.fn(async () => undefined), cancel: vi.fn(), waiting: false, running: false, identityReset: vi.fn() };
+  const sync = { request: vi.fn(), now: vi.fn(async () => true), idle: vi.fn(async () => undefined), cancel: vi.fn(), waiting: false, running: false, identityReset: vi.fn(), adoptReset: vi.fn() };
   let creds: { deviceId: string; deviceKey: string; nickname: string } | null = { deviceId: 'd1', deviceKey: 'k1', nickname: 'Test Dragon 01' };
   const identity = {
     ensureDevice: vi.fn(async (n?: string | null) => (creds = { deviceId: 'd2', deviceKey: 'k2', nickname: n || 'New Dragon' })),

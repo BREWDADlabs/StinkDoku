@@ -65,6 +65,35 @@ describe('progress sync', () => {
   });
 });
 
+describe('progress sync after a link join', () => {
+  it('a reset mark that arrives through a link join keeps this device: the merged copy already holds its play', async () => {
+    const save = defaultSave();
+    save.unlocked = 7;
+    save.levels = { 3: { done: true, stars: 3, seconds: 20 } };
+    save.progressReset = 2;
+    const { store, deps, sync } = setup(save, blob({ r: 4, unlocked: 7, levels: { 3: { stars: 3, seconds: 20 } } }));
+    sync.adoptReset();
+    await sync.now();
+    expect(store.save.value.unlocked).toBe(7);
+    expect(store.save.value.levels[3]).toMatchObject({ done: true, stars: 3 });
+    expect(store.save.value.progressReset).toBe(4);
+    expect(deps.onRemoteReset).not.toHaveBeenCalled();
+  });
+  it('adopting a reset mark is for one sync only: a later reset on a linked device still clears', async () => {
+    const save = defaultSave();
+    save.unlocked = 7;
+    let reply = blob({ r: 4, unlocked: 7 });
+    const { store, deps, sync } = setup(save, null, { putProgress: vi.fn(async () => ({ progress: reply })) });
+    sync.adoptReset();
+    await sync.now();
+    reply = blob({ r: 6, unlocked: 1 });
+    await sync.now();
+    expect(store.save.value.unlocked).toBe(1);
+    expect(store.save.value.progressReset).toBe(6);
+    expect(deps.onRemoteReset).toHaveBeenCalledOnce();
+  });
+});
+
 describe('progress sync resets and identity', () => {
   it('tells the server about an offline reset first, and clears the pending mark', async () => {
     const save = defaultSave();

@@ -34,7 +34,7 @@ function setup(save: SaveV2 = defaultSave(), over: Partial<IdentityDeps> = {}, c
     clearStorage: vi.fn(),
     clearScenes: vi.fn(async () => undefined),
     setSynced: vi.fn(),
-    sync: { request: vi.fn(), now: vi.fn(async () => true), idle: vi.fn(async () => undefined), cancel: vi.fn(), waiting: false, running: false, identityReset: vi.fn() },
+    sync: { request: vi.fn(), now: vi.fn(async () => true), idle: vi.fn(async () => undefined), cancel: vi.fn(), waiting: false, running: false, identityReset: vi.fn(), adoptReset: vi.fn() },
     restart: vi.fn(),
     ...over,
   };
@@ -69,6 +69,17 @@ describe('nickname', () => {
     expect((await randomNickname(deps)).ok).toBe(true);
     expect(deps.routes.setNickname).toHaveBeenCalledWith('Puffy Snortwing 42');
     expect(await nicknameOptions(deps)).toEqual({ options: ['A', 'B', 'C'], customAllowed: true });
+  });
+});
+
+describe('joining a link', () => {
+  it('joining asks the sync to adopt the merged reset mark before the joined sync, so the merge cannot wipe this device', async () => {
+    const order: string[] = [];
+    const { deps } = setup();
+    deps.sync.adoptReset = vi.fn(() => void order.push('adopt'));
+    deps.sync.now = vi.fn(async () => (order.push('sync'), true));
+    await joinLinkCode(deps, 'ABCDEFGH');
+    expect(order.slice(-2)).toEqual(['adopt', 'sync']);
   });
 });
 
