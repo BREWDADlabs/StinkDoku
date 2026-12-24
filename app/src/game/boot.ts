@@ -5,7 +5,7 @@ import { showToast } from '../brand/ui';
 import { loadCreds, onIdentityReset } from '../platform/api';
 import { loadBuild, refreshApiBase } from '../platform/config';
 import { minimizeApp, onAppResume, platform, statusBar } from '../platform/native';
-import { loadExtras, loadSettings, openSave, writeExtras, writeSave, writeSettings } from '../platform/save';
+import { loadExtras, loadSettings, onSaveAdopted, openSave, writeExtras, writeSave, writeSettings } from '../platform/save';
 import { storage } from '../platform/storage';
 import { installGlobalErrorHandlers } from './errors';
 import { createPuzzleSource } from '../platform/gen';
@@ -99,6 +99,9 @@ export async function bootGame(): Promise<{ store: GameStore; nav: Nav; launch: 
   refreshApiBase();
   void loadBuild();
   const store = createGameStore({ persistence: realPersistence });
+  onSaveAdopted((save) => {
+    store.save.value = save; // another tab reset or deleted: show what is really stored
+  });
   setPuzzleSource(
     createPuzzleSource({
       knownAttempt: (level) => store.extras.value.attempts[String(level)],

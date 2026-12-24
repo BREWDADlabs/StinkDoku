@@ -65,7 +65,8 @@ describe('the parked key', () => {
     expect(storage.KEYS).toContain(`${KEY}-corrupt`);
     expect(storage.get(KEY)).toBe('a');
     storage.clear();
-    expect(ls.map.size).toBe(0);
+    // Only the reset epoch stays: it tells an older tab that everything was deleted.
+    expect([...ls.map.keys()]).toEqual(['stinky-dragons-epoch-v1']);
   });
 
   it('leaves the old keys in the list exactly as they were', async () => {

@@ -24,7 +24,7 @@ import {
   type Settings,
 } from './saveTypes';
 import { mergeStale } from './saveMerge';
-import { storage } from './storage';
+import { EPOCH_KEY, storage } from './storage';
 
 export * from './saveTypes';
 export { CAMPAIGN_VERSION };
@@ -56,10 +56,21 @@ function keepCorruptCopy(key: string, raw: string): void {
 const canWrite = (): boolean => storage.isReady();
 /** The stored save text as this tab last read or wrote it: if the stored text differs, another tab has written. */
 let known: string | null = null;
+/** The reset epoch this tab loaded. It changes when any tab resets or deletes; a tab whose epoch is old is stale. */
+let epoch: string | null = null;
+
+type Adopted = (save: SaveV2) => void;
+const adoptedListeners = new Set<Adopted>();
+/** Called when a write was replaced by what another tab stored (after that tab's reset or delete). Returns the unsubscribe. */
+export function onSaveAdopted(cb: Adopted): () => void {
+  adoptedListeners.add(cb);
+  return () => void adoptedListeners.delete(cb);
+}
 
 // ---- the campaign save ----------------------------------------------------------------------
 export function loadSave(): SaveV2 {
   known = storage.get(SAVE_KEY);
+  epoch = storage.get(EPOCH_KEY);
   return { ...defaultSave(), ...(readObject(SAVE_KEY) ?? {}) } as SaveV2;
 }
 
@@ -81,16 +92,68 @@ function guarded(next: SaveV2): SaveV2 {
   return out;
 }
 
+/** The stored save as it is now (what another tab wrote), not this tab's cache. */
+function readFreshSave(): Partial<SaveV2> | undefined {
+  const raw = storage.getFresh(SAVE_KEY);
+  if (!raw) return undefined;
+  try {
+    const value: unknown = JSON.parse(raw);
+    return isRec(value) ? (value as Partial<SaveV2>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+const epochChanged = (): boolean => storage.getFresh(EPOCH_KEY) !== epoch;
+
+/** Stores the text and remembers it as this tab's last view, but only if it really was stored. */
+function store(text: string): void {
+  storage.set(SAVE_KEY, text);
+  if (storage.getFresh(SAVE_KEY) === text) known = text;
+}
+
 /**
- * Writes the save. Returns false (and writes nothing) before storage has loaded.
+ * Another tab reset or deleted since this one loaded. This tab's copy is old, so it is dropped (the moves made in this
+ * tab since its last write are not kept) and the stored save is taken in its place; the screen is told.
+ */
+function adoptStored(): void {
+  epoch = storage.getFresh(EPOCH_KEY);
+  known = storage.getFresh(SAVE_KEY);
+  const adopted = { ...defaultSave(), ...(readFreshSave() ?? {}) } as SaveV2;
+  for (const cb of adoptedListeners) cb(adopted);
+}
+
+/** Reset progress / Delete my data. The save is written first, then the epoch, so no tab can see a new epoch with the old save. */
+function writeReset(save: SaveV2): boolean {
+  const stored = epochChanged() ? readFreshSave() : undefined;
+  if (stored) {
+    // Another tab reset after this one loaded and may have earned progress since: that stays. Only the request to tell
+    // the server is kept from this reset.
+    store(JSON.stringify({ ...stored, resetPending: Boolean(stored.resetPending || save.resetPending) }));
+    adoptStored();
+    return true;
+  }
+  store(JSON.stringify(save));
+  epoch = storage.bumpEpoch();
+  return true;
+}
+
+/**
+ * Writes the save. Returns false (and writes nothing) before storage has loaded, or when this tab was stale (another tab
+ * reset or deleted since it loaded): then the stored save is adopted instead.
  * `reset: true` is for "Reset progress" and "Delete my data", which clear race history on purpose.
  */
 export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean {
   if (!canWrite()) return false;
   backupOnce();
-  let next = opts.reset ? save : guarded(save);
-  // Another tab on the same browser profile may have stored progress since this one last looked: never roll it back.
-  const fresh = opts.reset ? null : storage.getFresh(SAVE_KEY);
+  if (opts.reset) return writeReset(save);
+  const fresh = storage.getFresh(SAVE_KEY);
+  // Another tab reset or deleted: never write this tab's older copy over it (or back into a removed key).
+  if (epochChanged() || (fresh === null && known !== null)) {
+    adoptStored();
+    return false;
+  }
+  let next = guarded(save);
   if (fresh && fresh !== known) {
     try {
       const other = JSON.parse(fresh) as unknown;
@@ -99,9 +162,7 @@ export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean
       /* unreadable: the normal write goes on, the damaged text is kept by the load path */
     }
   }
-  const text = JSON.stringify(next);
-  storage.set(SAVE_KEY, text);
-  known = text;
+  store(JSON.stringify(next));
   return true;
 }
 

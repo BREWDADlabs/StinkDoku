@@ -32,7 +32,11 @@ export const KEYS: readonly string[] = [
   'stinky-dragons-parked-v1-corrupt', // an unreadable parked game kept for recovery
   'stinky-friends-live', // the tester-menu switch for Friends Live (device-local, off by default)
   'stinky-dragons-parked-v1-stale', // a parked game that was older than the normal save, kept instead of restored
+  'stinky-dragons-epoch-v1', // changes whenever this device's save is reset or deleted, so an older tab can tell
 ];
+
+/** The key that holds the reset epoch: a token that changes on every local Reset progress and Delete my data. */
+export const EPOCH_KEY = 'stinky-dragons-epoch-v1';
 
 export const PARKED_KEY = 'stinky-dragons-parked-v1';
 export const PARKED_CORRUPT_KEY = 'stinky-dragons-parked-v1-corrupt';
@@ -104,7 +108,19 @@ export function remove(key: string): void {
  */
 export function getFresh(key: string): string | null {
   if (usePreferences()) return get(key);
-  return lsGet(key) ?? get(key);
+  try {
+    // A key that another tab removed reads as null here; it must not come back from this tab's cache.
+    return localStorage.getItem(key);
+  } catch {
+    return get(key); // storage unreadable: the cached copy is all there is
+  }
+}
+
+/** Stores a new reset epoch (a token that was never used before) and returns it. */
+export function bumpEpoch(): string {
+  const token = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  set(EPOCH_KEY, token);
+  return token;
 }
 
 /** Reads a key from the backing store itself, not the cache (another tab may have written it since boot). */
@@ -155,6 +171,7 @@ export async function removeChecked(key: string): Promise<boolean> {
  */
 export function clear(): void {
   for (const key of KEYS) remove(key);
+  bumpEpoch(); // an older tab sees that everything was deleted and does not write its copy back
   writeCopyNow(() => cache.entries());
 }
 
@@ -225,4 +242,4 @@ export async function init(): Promise<void> {
   ready = true;
 }
 
-export const storage = { init, get, getFresh, set, remove, clear, isReady, KEYS, readBacking, setChecked, removeChecked };
+export const storage = { init, get, getFresh, bumpEpoch, set, remove, clear, isReady, KEYS, readBacking, setChecked, removeChecked };

@@ -8,7 +8,7 @@ import { call, plugin, platform } from './nativeBridge';
 import { SAVE_KEY } from './saveTypes';
 
 /** Keys that are never copied: the server credential, the "this device is linked" flag and the API override. */
-const NOT_COPIED = new Set(['stinky-dragons-device-v1', 'stinky-synced', 'stinky-api-base']);
+const NOT_COPIED = new Set(['stinky-dragons-device-v1', 'stinky-synced', 'stinky-api-base', 'stinky-dragons-epoch-v1']);
 
 /** How long after the last change the copy is written, so a burst of saves writes once. */
 export const BACKUP_DELAY_MS = 2000;
