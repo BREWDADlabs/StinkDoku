@@ -264,3 +264,28 @@ describe('syncPayload sends only what the server lacks', () => {
   });
 });
 
+
+describe('deep-review gaps: what a merge and a payload may never do', () => {
+  const lvl = (stars, seconds = 60) => ({ stars, seconds });
+
+  it('a merge never gives a level more than 3 stars, whatever a blob claims', () => {
+    const merged = mergeProgress({ levels: { 1: lvl(9) } }, { levels: { 1: lvl(2) } });
+    expect(merged.levels[1].stars).toBeLessThanOrEqual(3);
+  });
+
+  it('only finished levels are sent: a started or failed level has no entry in the blob', () => {
+    const blob = progressFromLocal({ unlocked: 4, levels: { 1: { done: true, stars: 3, seconds: 50 }, 2: { done: false, stars: 2, seconds: 10 }, 3: {} } }, {});
+    expect(Object.keys(blob.levels)).toEqual(['1']);
+  });
+
+  it('a level with no stars on file is sent as one star, and a time that is not a number as none', () => {
+    const blob = progressFromLocal({ levels: { 1: { done: true, stars: 0, seconds: 'x' } } }, {});
+    expect(blob.levels[1]).toEqual({ stars: 1, seconds: null });
+  });
+
+  it('the best streak on a device never falls when the server copy holds a smaller one', () => {
+    const data = { unlocked: 1, levels: {}, stats: { games: 5, stars: 5, bestStreak: 9, totalTime: 5, wins: 5 } };
+    applyServerProgress(data, {}, { stats: { games: 5, stars: 5, bestStreak: 2, totalTime: 5, wins: 5 } }, { ...data.stats });
+    expect(data.stats.bestStreak).toBe(9);
+  });
+});
