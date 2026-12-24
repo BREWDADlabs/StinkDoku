@@ -82,7 +82,8 @@ function guarded(next: SaveV2): SaveV2 {
 }
 
 /**
- * Writes the save. Returns false (and writes nothing) before storage has loaded.
+ * Writes the save. Returns false before storage has loaded, or when the device refused the write (it is full: the save
+ * stays in memory, and the next write stores everything).
  * `reset: true` is for "Reset progress" and "Delete my data", which clear race history on purpose.
  */
 export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean {
@@ -100,9 +101,9 @@ export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean
     }
   }
   const text = JSON.stringify(next);
-  storage.set(SAVE_KEY, text);
-  known = text;
-  return true;
+  const ok = storage.set(SAVE_KEY, text);
+  if (ok) known = text; // a refused write leaves the stored text as it was, and this tab's view of it
+  return ok;
 }
 
 const isUnstamped = (save: SaveV2): boolean => save.campaignVersion === undefined || save.campaignVersion === null;
@@ -139,8 +140,7 @@ export function loadSettings(): Settings {
 
 export function writeSettings(settings: Settings): boolean {
   if (!canWrite()) return false;
-  storage.set(SETTINGS_KEY, JSON.stringify(settings));
-  return true;
+  return storage.set(SETTINGS_KEY, JSON.stringify(settings));
 }
 
 // ---- the online device credential -------------------------------------------------------------
@@ -188,6 +188,5 @@ export function loadExtras(): Extras {
 
 export function writeExtras(extras: Extras): boolean {
   if (!canWrite()) return false;
-  storage.set(EXTRAS_KEY, JSON.stringify(extras));
-  return true;
+  return storage.set(EXTRAS_KEY, JSON.stringify(extras));
 }

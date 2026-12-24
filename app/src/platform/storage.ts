@@ -54,12 +54,32 @@ function lsGet(key: string): string | null {
   }
 }
 
-function lsSet(key: string, value: string): void {
+/** False when the browser refused the write (a full device throws QuotaExceededError); the cached copy stays. */
+function lsSet(key: string, value: string): boolean {
   try {
     localStorage.setItem(key, value);
+    return true;
   } catch {
-    /* storage unavailable: keep the cached copy only */
+    return false;
   }
+}
+
+// One notice per failure episode: the first failed write tells the listeners, and the next stored write ends the episode.
+let failing = false;
+const errorListeners = new Set<() => void>();
+/** Called once when writes start failing (not again until a write has gone through). Returns the unsubscribe. */
+export function onSaveError(cb: () => void): () => void {
+  errorListeners.add(cb);
+  return () => void errorListeners.delete(cb);
+}
+function noteWrite(ok: boolean): void {
+  if (ok) {
+    failing = false;
+    return;
+  }
+  if (failing) return;
+  failing = true;
+  for (const cb of errorListeners) cb();
 }
 
 function lsRemove(key: string): void {
@@ -81,13 +101,19 @@ export function get(key: string): string | null {
   return null;
 }
 
-export function set(key: string, value: unknown): void {
+/** Stores the value. False when the device refused it (full): it is still kept in memory for this session. */
+export function set(key: string, value: unknown): boolean {
   const text = String(value);
   cache.set(key, text);
+  let ok = true;
   if (usePreferences()) {
-    if (!readFailed) void prefs.set(key, text).catch(() => undefined);
-  } else lsSet(key, text);
+    if (!readFailed) void prefs.set(key, text).then(() => noteWrite(true), () => noteWrite(false));
+  } else {
+    ok = lsSet(key, text);
+    noteWrite(ok);
+  }
   if (isCopied(key) && !readFailed) scheduleCopy(() => cache.entries());
+  return ok;
 }
 
 export function remove(key: string): void {
@@ -225,4 +251,4 @@ export async function init(): Promise<void> {
   ready = true;
 }
 
-export const storage = { init, get, getFresh, set, remove, clear, isReady, KEYS, readBacking, setChecked, removeChecked };
+export const storage = { init, get, getFresh, onSaveError, set, remove, clear, isReady, KEYS, readBacking, setChecked, removeChecked };

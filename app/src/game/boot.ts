@@ -96,6 +96,7 @@ function startAccount(store: GameStore, nav: Nav, parked: Parking, waiting: bool
 export async function bootGame(): Promise<{ store: GameStore; nav: Nav; launch: Launch }> {
   installGlobalErrorHandlers();
   await storage.init();
+  storage.onSaveError(() => showToast(t('msg.deviceFull'), 7000)); // once per full-device episode
   refreshApiBase();
   void loadBuild();
   const store = createGameStore({ persistence: realPersistence });
