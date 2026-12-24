@@ -5,7 +5,7 @@
 import { nativeBuild } from './native';
 import { storage } from './storage';
 
-export const VERSION = '1.0.3';
+export const VERSION = '1.0.4';
 
 /** The real native build (iOS CFBundleVersion / Android versionCode), filled in by loadBuild(); '' on the web. */
 export let BUILD = '';

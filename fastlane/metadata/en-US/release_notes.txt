@@ -1,7 +1,4 @@
-The dragons have more to say, and the board has more to hear: soft sounds for flames, sheets and race starts.
-The tutorial has one Skip, fresh tips and explains the dots.
-Hint squares to rule out now look like scratches.
-Results say what cost a flame.
-The Daily shows your streak first.
-Large Text keeps the Home dragons big.
-Fixes for race messages, the out of puff screen, the win message and the sideways foldable.
+Your progress is safer: Reset and Delete keep what you earn after them, and a second browser tab no longer rolls your save back.
+The streak you see matches the server, and joining a link code syncs this device first.
+Screen readers hear where a hint points, when a puff is lost, and Enter on a scratch places a dragon.
+Fixes for stalled connections, music behind a hidden app, and the night board grid lines.
