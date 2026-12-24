@@ -12,6 +12,7 @@
 
 import { json, jsonError, nowMs, readJson } from './util.js';
 import { requireDevice } from './auth.js';
+import { alignLinkedMark } from './progressMarks.js';
 import { clearedExtras, COUNT_LEN, mergeProgress, normalizeProgress, STAT_SUM_KEYS } from '../shared/progress.js';
 
 // A synced campaign carries one small entry per completed level (about 30 bytes each),
@@ -133,6 +134,7 @@ export async function putProgressRoute(request, env, now = nowMs(env)) {
 
   const sync = stored && stored._sync && typeof stored._sync === 'object' ? stored._sync : {};
   const delta = capLevels(normalizeProgress(incoming));
+  alignLinkedMark(delta, stored);
   const storedStats = normalizeProgress(stored || {}).stats;
   if (parsed.body.delta === true) applySyncSeq(sync, auth.device.id, parsed.body.seq, delta);
   else gainFromTotals(storedStats, delta);
@@ -141,7 +143,7 @@ export async function putProgressRoute(request, env, now = nowMs(env)) {
   const merged = mergeProgress(stored, delta, { reset: true });
   merged.updatedAt = now;
   await env.DB.prepare('update players set progress = ?, progress_updated_at = ? where id = ?')
-    .bind(JSON.stringify({ ...merged, _sync: sync }), now, auth.device.player_id).run();
+    .bind(JSON.stringify({ ...merged, _sync: sync, ...(stored && stored._linked ? { _linked: stored._linked } : {}) }), now, auth.device.player_id).run();
   return json({ progress: merged, updatedAt: now }, 200, request);
 }
 

@@ -14,6 +14,7 @@ import { randomCode } from './codes.js';
 import { MAX_FRIENDS } from './friends.js';
 import { mergeProgress } from '../shared/progress.js';
 import { tellHub } from './notify.js';
+import { linkedMarks } from './progressMarks.js';
 
 export const LINK_CODE_LENGTH = 8;
 export const LINK_CODE_TTL_MS = 10 * 60 * 1000;
@@ -80,7 +81,11 @@ export function pickStreak(a, b) {
 // The target (the player that owns the code) keeps its nickname and friend code.
 export function mergePlayerFields(target, join) {
   const streak = pickStreak(target, join);
-  const progress = mergeProgress(parseProgress(target.progress), parseProgress(join.progress));
+  const targetBlob = parseProgress(target.progress);
+  const joinBlob = parseProgress(join.progress);
+  const progress = mergeProgress(targetBlob, joinBlob);
+  const linked = linkedMarks(targetBlob, joinBlob);
+  if (linked.length > 1) progress._linked = linked;
   return {
     nickname: target.nickname,
     streak: streak.streak,
