@@ -11,6 +11,9 @@
 //   RL_LINK_JOIN  link redeems and Game Center claims per device
 //   RL_DELETE     "Delete my data" per device   RL_TESTER     tester sign-ups per client IP
 //   RL_LIVE       live socket tickets per device (6 / 60 s)
+//   RL_REGISTER_IP POST /device per client address (120 / 60 s); RL_ROOM_IP POST /h2h/rooms per client address (120 / 60 s)
+//   RL_PUBLIC     public reads and failed sign-in lookups per client address (600 / 10 s, weighted per target;
+//                 see public-limits.js). The binding may be absent: the code lets everything through then.
 //
 // `allow(binding, key)` returns true when the request may proceed. A limiter that is missing or failing lets the
 // request through, so an outage of the limiter never takes the game down. A missing binding (some test setups) is
@@ -39,6 +42,13 @@ export async function allow(binding, key) {
  * The client address a guess limit is keyed on. Cloudflare always sends `cf-connecting-ip`; without it (a local server,
  * or a request that did not come through Cloudflare) every such request shares one key, so the limit still applies.
  */
+// The limiters of POST /device and POST /h2h/rooms per client address. They have their own bindings (120 a minute, wide
+// enough for a class or a carrier network of new players); RL_REGISTER (5) and RL_CHALLENGE (10) stay what they were for
+// password, admin-token and tester-code guesses and for per-device challenges. A Worker deployed before the new
+// bindings exist falls back to the old, stricter ones.
+export const registerLimiter = (env) => (env && (env.RL_REGISTER_IP || env.RL_REGISTER)) || undefined;
+export const roomLimiter = (env) => (env && (env.RL_ROOM_IP || env.RL_CHALLENGE)) || undefined;
+
 export function clientKey(request) {
   return ipKey(request.headers.get('cf-connecting-ip'));
 }

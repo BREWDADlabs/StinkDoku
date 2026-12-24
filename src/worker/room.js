@@ -8,6 +8,7 @@ import {
 } from './challenge-room.js';
 import { pickBoard } from './rooms.js';
 import { mayRecordWin, rematchBlock, scrubPlayer } from './room-limits.js';
+import { clearGrace, graceVerdict, startGrace } from './room-grace.js';
 
 const MESSAGE_LIMIT_BYTES = 4096;
 const RATE_WINDOW_MS = 2000;
@@ -287,13 +288,8 @@ export class MatchRoom extends DurableObject {
     // A room that starts by itself never lets a countdown run on with a player gone.
     if (state.phase === 'countdown' && isAuto(state)) { await this.callOff(state); return; }
     if (state.phase === 'playing') {
-      state.deadlines = state.deadlines || {};
-      state.deadlines.grace = Date.now() + GRACE_MS;
-      this.sendToSlot(otherSlot(attachment.slot), {
-        type: 'opponent_status',
-        connected: false,
-        graceEndsAt: state.deadlines.grace,
-      });
+      const graceEndsAt = startGrace(state, attachment.slot, Date.now() + GRACE_MS);
+      this.sendToSlot(otherSlot(attachment.slot), { type: 'opponent_status', connected: false, graceEndsAt });
     }
     await this.ctx.storage.put('state', state);
     this.broadcast(state, lobbyFrame(state, this.playerList(state)));
@@ -328,10 +324,14 @@ export class MatchRoom extends DurableObject {
     }));
   }
 
+  // Frames go only to seated sockets (the attachment names a slot): a socket that has not said hello yet is a
+  // stranger and sees no names or board. A player's own welcome is sent directly, after the seat is recorded.
   broadcast(state, message) {
     const payload = JSON.stringify(message);
     for (const socket of this.ctx.getWebSockets()) {
       try {
+        const attachment = socket.deserializeAttachment();
+        if (!attachment || !attachment.slot) continue;
         socket.send(payload);
       } catch {
         /* closed */
@@ -351,6 +351,7 @@ export class MatchRoom extends DurableObject {
     if (!state) return this.turnAway(ws, { type: 'error', code: 'no_room' }, 4004, 'no_room');
     const device = await verifyDeviceCredentials(this.env, data.deviceId, data.deviceKey);
     if (!device) return this.turnAway(ws, { type: 'error', code: 'bad_auth' }, 4001, 'bad_auth');
+    if (device.banned) return this.turnAway(ws, { type: 'error', code: 'banned' }, 4001, 'banned');
 
     const players = state.players || {};
     let slot = Object.keys(players).find((key) => players[key] && players[key].playerId === device.player_id);
@@ -370,7 +371,7 @@ export class MatchRoom extends DurableObject {
       ready: reconnecting && players[slot] ? players[slot].ready : false,
     };
     state.players = players;
-    if (reconnecting && state.deadlines) state.deadlines.grace = null;
+    if (reconnecting) clearGrace(state, slot);
     if (state.challenge) seated(state, slot, data.auto);
     await this.ctx.storage.put('state', state);
     await this.trackActiveRoom(device.player_id, state.code, !reconnecting, Boolean(state.challenge));
@@ -451,9 +452,16 @@ export class MatchRoom extends DurableObject {
       this.send(ws, { type: 'error', code: blocked });
       return;
     }
+    await this.castRematchVote(state, attachment.slot);
+  }
+
+  // One player's vote for another match. With both votes in, the next board is drawn and the countdown starts.
+  async castRematchVote(state, slot) {
     state.rematchVotes = state.rematchVotes || {};
-    state.rematchVotes[attachment.slot] = true;
-    if (state.rematchVotes.p1 && state.rematchVotes.p2) {
+    state.rematchVotes[slot] = true;
+    // A Ready saved by the Worker before this one (a ready flag in a finished room) is a vote too.
+    const voted = (key) => state.rematchVotes[key] || Boolean(state.players[key] && state.players[key].ready);
+    if (voted('p1') && voted('p2')) {
       // From the ready-made pool (making a 9x9 board here could pass the 10 ms CPU limit), never the board just played.
       const next = pickBoard(state.n, Array.isArray(state.regions) ? state.regions.join('') : null);
       state.seed = next.seed;
@@ -504,6 +512,9 @@ export class MatchRoom extends DurableObject {
     }
     state.players[attachment.slot].ready = true;
     this.broadcast(state, lobbyFrame(state, this.playerList(state)));
+    // In a finished room `ready` is a vote for a rematch, exactly like `rematch`: a client that reconnected into the
+    // finished room (it shows the lobby and Ready) is not stranded, and the same board is never played twice.
+    if (state.phase === 'finished') { await this.castRematchVote(state, attachment.slot); return; }
     const bothReady = state.players.p1 && state.players.p2 && state.players.p1.ready && state.players.p2.ready;
     if (bothReady) {
       await this.startCountdown(state);
@@ -520,6 +531,7 @@ export class MatchRoom extends DurableObject {
     state.hearts = { p1: 3, p2: 3 };
     state.players.p1.ready = false;
     state.players.p2.ready = false;
+    state.startedAt = null; // a rematch countdown must not carry the last match's start time
     state.deadlines = { start: state.startsAt };
     await this.ctx.storage.put('state', state);
     await this.scheduleAlarm(state);
@@ -563,11 +575,10 @@ export class MatchRoom extends DurableObject {
       return;
     }
 
-    if (state.phase === 'playing' && deadlines.grace && now >= deadlines.grace) {
-      const gone = ['p1', 'p2'].find((slot) => state.players[slot] && !state.players[slot].connected);
-      state.deadlines.grace = null;
-      if (gone) {
-        await this.finish(state, otherSlot(gone), 'disconnect');
+    const verdict = state.phase === 'playing' ? graceVerdict(state, now) : null;
+    if (verdict) {
+      if (verdict.over) {
+        await this.finish(state, verdict.winner, 'disconnect');
         return;
       }
       await this.ctx.storage.put('state', state);
@@ -645,15 +656,18 @@ export class MatchRoom extends DurableObject {
   }
 
   async finish(state, winnerSlot, reason) {
+    // A match that ended in the countdown never started: players are told as usual, but nothing is recorded.
+    const started = state.phase === 'playing';
     state.phase = 'finished';
     state.endedAt = Date.now();
     state.finishedCount = (state.finishedCount || 0) + 1;
     state.deadlines = { cleanup: state.endedAt + CLEANUP_MS };
     await this.ctx.storage.put('state', state);
     await this.scheduleAlarm(state);
-    const elapsed = state.startedAt ? state.endedAt - state.startedAt : null;
+    const elapsed = started && state.startedAt ? state.endedAt - state.startedAt : null;
     const winnerId = winnerSlot ? state.players[winnerSlot].playerId : null;
-    const record = await mayRecordWin(this.env, winnerId, state.endedAt).catch(() => true);
+    const seats = ['p1', 'p2'].map((slot) => state.players[slot] && state.players[slot].playerId);
+    const record = started && await mayRecordWin(this.env, winnerId, state.endedAt, seats).catch(() => true);
     this.broadcast(state, { type: 'game_over', reason, winner: winnerSlot });
     try {
       const p1 = state.players.p1 ? state.players.p1.playerId : 'unknown';

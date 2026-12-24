@@ -95,6 +95,18 @@ export class Matchmaker extends DurableObject {
     this.send(ws, { type: 'error', code: 'bad_message' });
   }
 
+  // RPC: a player was banned. Whoever of theirs waits in the queue is told and closed, so nobody is paired with them.
+  dropPlayer(playerId) {
+    return this.serial(async () => {
+      for (const socket of this.queued()) {
+        if (socket.deserializeAttachment().playerId !== playerId) continue;
+        this.send(socket, { type: 'error', code: 'banned' });
+        socket.serializeAttachment({ deviceId: null, playerId: null, nickname: null, queuedAt: null });
+        try { socket.close(4001, 'banned'); } catch { /* ignore */ }
+      }
+    });
+  }
+
   async webSocketClose(ws) {
     this.dequeue(ws);
   }
@@ -174,6 +186,11 @@ export class Matchmaker extends DurableObject {
     if (!device) {
       this.send(ws, { type: 'error', code: 'bad_auth' });
       try { ws.close(4001, 'bad_auth'); } catch { /* ignore */ }
+      return;
+    }
+    if (device.banned) {
+      this.send(ws, { type: 'error', code: 'banned' });
+      try { ws.close(4001, 'banned'); } catch { /* ignore */ }
       return;
     }
     ws.serializeAttachment({ deviceId: device.id, playerId: device.player_id, nickname: device.nickname, queuedAt: Date.now() });

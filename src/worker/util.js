@@ -72,8 +72,31 @@ export function setTestClockOffset(env, offsetMs) {
   return testClockOffsetMs;
 }
 
-// Parse a JSON request body. Bodies over `limit` are rejected with 413 (the declared
-// Content-Length in bytes, then the text actually read, counted in characters).
+// Reads a request body up to `limit` bytes. The stream is read chunk by chunk and given up as soon as the limit is
+// passed, so a huge or endless chunked body is never pulled in whole. Returns the bytes, or null when over the limit.
+async function readLimited(request, limit) {
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return bytes;
+}
+
+// Parse a JSON request body. Bodies over `limit` bytes are rejected with 413: by the declared Content-Length first,
+// then by counting the bytes as they arrive (a chunked body has no declared length, and reading stops at the limit).
 // Returns `{ body }` or `{ error }` (a ready Response).
 export async function readJson(request, limit = 8192) {
   const declared = Number(request.headers.get('Content-Length') || '0');
@@ -82,8 +105,8 @@ export async function readJson(request, limit = 8192) {
   }
   // Counted in bytes, not characters: a body of multi-byte text can be three or four times longer in bytes than in
   // characters, and the limit is about how much the Worker is made to hold and parse.
-  const bytes = await request.arrayBuffer();
-  if (bytes.byteLength > limit) return { error: jsonError('payload_too_large', 413, request) };
+  const bytes = await readLimited(request, limit);
+  if (bytes === null) return { error: jsonError('payload_too_large', 413, request) };
   const text = new TextDecoder().decode(bytes);
   if (!text.trim()) return { body: {} };
   try {
@@ -92,4 +115,3 @@ export async function readJson(request, limit = 8192) {
     return { error: jsonError('bad_json', 400, request) };
   }
 }
-

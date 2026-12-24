@@ -126,6 +126,34 @@ namespace_id = "4109"
   limit = 6
   period = 60
 
+# Public reads and failed sign-in lookups (src/worker/public-limits.js). ONE binding: the platform takes one limit per
+# binding and a period of 10 or 60 seconds, so this is the widest allowance (600 per 10 s) and each target spends
+# several units per request. The code lets requests through when this binding is missing.
+[[ratelimits]]
+name = "RL_PUBLIC"
+namespace_id = "4110"
+  [ratelimits.simple]
+  limit = 600
+  period = 10
+
+# Per client address, for brand-new players: POST /device (registering) and POST /h2h/rooms (making a room). A class or a
+# carrier network of new players share one address, so these are wide (RL_REGISTER, 5 a minute, stays for password,
+# admin-token and tester-code guesses; RL_CHALLENGE, 10, stays for per-device challenges). The code falls back to those
+# two when these bindings are missing.
+[[ratelimits]]
+name = "RL_REGISTER_IP"
+namespace_id = "4111"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
+[[ratelimits]]
+name = "RL_ROOM_IP"
+namespace_id = "4112"
+  [ratelimits.simple]
+  limit = 120
+  period = 60
+
 [vars]
 MIN_DAILY_MS = "8000"
 SUSPICIOUS_DAILY_MS = "15000"
@@ -309,6 +337,27 @@ name = "RL_LIVE"
 namespace_id = "5109"
   [previews.ratelimits.simple]
   limit = 6
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_PUBLIC"
+namespace_id = "5110"
+  [previews.ratelimits.simple]
+  limit = 600
+  period = 10
+
+[[previews.ratelimits]]
+name = "RL_REGISTER_IP"
+namespace_id = "5111"
+  [previews.ratelimits.simple]
+  limit = 120
+  period = 60
+
+[[previews.ratelimits]]
+name = "RL_ROOM_IP"
+namespace_id = "5112"
+  [previews.ratelimits.simple]
+  limit = 120
   period = 60
 
 [previews.observability]

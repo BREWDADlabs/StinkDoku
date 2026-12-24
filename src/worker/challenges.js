@@ -119,7 +119,7 @@ async function createChallenge(request, env, ctx, now) {
   if (parsed.error) return parsed.error;
   const body = parsed.body || {};
   const friendId = body.friendId;
-  if (!UUID_RE.test(String(friendId == null ? '' : friendId))) return jsonError('bad_friend', 400, request);
+  if (typeof friendId !== 'string' || !UUID_RE.test(friendId)) return jsonError('bad_friend', 400, request);
 
   const friend = await env.DB.prepare(
     `select p.allow_challenges as allowed

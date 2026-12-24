@@ -40,7 +40,9 @@ export async function leaderboardRoute(request, env, now = nowMs(env)) {
   if (friendsOnly || parseAuthHeader(request)) {
     const auth = await requireDevice(request, env, now);
     if (auth.response) {
-      if (friendsOnly) return auth.response;
+      // The friends board needs the caller. The global board is public, so a failed sign-in only means no `me`, except
+      // a limit: a device over its allowance gets the 429, not a free read.
+      if (friendsOnly || auth.response.status === 429) return auth.response;
     } else {
       viewer = auth.device;
     }

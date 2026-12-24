@@ -175,7 +175,7 @@ describe('joining merges the two identities', () => {
     const pc = await playerIdOf(c);
     const pd = await playerIdOf(d);
 
-    // Streaks: b has the more recent daily (its streak/last_daily win); best_streak is maxed.
+    // Streaks: b has the more recent daily (its streak/last_daily win); best_streak is the max of both and the result.
     await env.DB.prepare('update players set streak = 5, best_streak = 7, last_daily = ? where id = ?').bind('2026-06-10', pa).run();
     await env.DB.prepare('update players set streak = 9, best_streak = 3, last_daily = ? where id = ?').bind('2026-06-12', pb).run();
 
@@ -208,7 +208,7 @@ describe('joining merges the two identities', () => {
     expect(merged.nickname).toBe(a.nickname);
     expect(merged.streak).toBe(9);
     expect(merged.last_daily).toBe('2026-06-12');
-    expect(merged.best_streak).toBe(7);
+    expect(merged.best_streak).toBe(9);
 
     const friendIds = (await env.DB.prepare('select friend_id as id from friends where player_id = ?').bind(pa).all())
       .results.map((r) => r.id).sort();

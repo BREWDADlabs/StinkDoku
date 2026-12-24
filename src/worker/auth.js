@@ -11,6 +11,7 @@
 
 import { jsonError } from './util.js';
 import { allow } from './ratelimit.js';
+import { publicAllow } from './public-limits.js';
 
 const encoder = new TextEncoder();
 const TOUCH_INTERVAL_MS = 60_000;
@@ -62,7 +63,9 @@ export function parseAuthHeader(request) {
 
 // Look up a device by id + key (constant-time hash compare). Returns the row or null.
 export async function verifyDeviceCredentials(env, deviceId, deviceKey) {
-  if (!deviceId || !deviceKey) return null;
+  // Credentials can come from a JSON body (a WebSocket hello): anything but two short strings is not a device.
+  if (typeof deviceId !== 'string' || typeof deviceKey !== 'string' || !deviceId || !deviceKey) return null;
+  if (deviceId.length > 64 || deviceKey.length > 256) return null;
   const row = await env.DB.prepare(DEVICE_SELECT).bind(deviceId).first();
   if (!row) return null;
   const providedHash = await sha256Hex(deviceKey);
@@ -103,7 +106,12 @@ export async function requireDevice(request, env, now = Date.now()) {
   const creds = parseAuthHeader(request);
   if (!creds) return { response: jsonError('bad_auth', 401, request) };
   const row = await verifyDeviceCredentials(env, creds.deviceId, creds.deviceKey);
-  if (!row) return { response: jsonError('bad_auth', 401, request) };
+  if (!row) {
+    // Counted AFTER the lookup, on purpose: a valid credential is never refused, so the lookup cannot be skipped. Past the
+    // allowance a wrong credential is answered 429 instead of 401 (an app can tell a flood from one stale credential).
+    if (!(await publicAllow(env, 'bad-auth', request))) return { response: jsonError('rate_limited', 429, request) };
+    return { response: jsonError('bad_auth', 401, request) };
+  }
   if (!(await allow(env.RL_DEVICE, row.id))) return { response: jsonError('rate_limited', 429, request) };
   if (now - (row.last_seen_at || 0) > TOUCH_INTERVAL_MS) {
     await env.DB.prepare('update devices set last_seen_at = ? where id = ?').bind(now, row.id).run();

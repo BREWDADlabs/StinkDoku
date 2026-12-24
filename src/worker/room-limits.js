@@ -16,9 +16,18 @@ export function roomIsSpent(state) {
   return (state.finishedCount || 0) >= MAX_MATCHES_PER_ROOM;
 }
 
-// True when a win for this player may still be written as a row (the player may be null for a draw).
-export async function mayRecordWin(env, winnerId, now) {
-  if (!winnerId) return true;
+// True when a win for this player may still be written as a row. A draw has no winner, so it is counted against the
+// two players instead (`players`): the same pair cannot write draw rows without limit either.
+export async function mayRecordWin(env, winnerId, now, players = []) {
+  if (!winnerId) {
+    const ids = players.filter((id) => typeof id === 'string' && id);
+    if (ids.length === 0) return true;
+    const marks = ids.map(() => '?').join(', ');
+    const drawn = await env.DB.prepare(
+      `select count(*) as c from h2h_matches where winner is null and ended_at > ? and (p1 in (${marks}) or p2 in (${marks}))`
+    ).bind(now - HOUR_MS, ...ids, ...ids).first();
+    return !drawn || drawn.c < MAX_WINS_PER_HOUR;
+  }
   const row = await env.DB.prepare('select count(*) as c from h2h_matches where winner = ? and ended_at > ?')
     .bind(winnerId, now - HOUR_MS).first();
   return !row || row.c < MAX_WINS_PER_HOUR;
@@ -30,11 +39,13 @@ export async function mayRecordWin(env, winnerId, now) {
 // would start a new match under the deleted id and write that id back into the database. So the seat is scrubbed at
 // once (the id becomes `deleted`, like the scrubbed rows) and a room with such a seat plays no further match.
 export const DELETED_ID = 'deleted';
+// What the other player's screen shows for the seat afterwards: the deleted player's name is gone from the room too.
+export const DELETED_NICKNAME = 'Dragon';
 
 export function scrubPlayer(state, playerId) {
   for (const slot of ['p1', 'p2']) {
     const seat = state.players && state.players[slot];
-    if (seat && seat.playerId === playerId) Object.assign(seat, { playerId: DELETED_ID, deviceId: null, connected: false, ready: false });
+    if (seat && seat.playerId === playerId) Object.assign(seat, { playerId: DELETED_ID, deviceId: null, nickname: DELETED_NICKNAME, connected: false, ready: false });
   }
   rekeyChallenge(state, playerId, DELETED_ID);
   state.rematchVotes = {};

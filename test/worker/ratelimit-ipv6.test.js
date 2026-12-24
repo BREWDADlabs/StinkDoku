@@ -21,7 +21,7 @@ describe('rate limit keys', () => {
   it('registration and room creation count every address of one /64 as one client', async () => {
     const seen = [];
     const recorder = { limit: async ({ key }) => { seen.push(key); return { success: true }; } };
-    const fakeEnv = { ...env, RL_REGISTER: recorder, RL_CHALLENGE: recorder, ALLOW_CUSTOM_NICKNAMES: 'false' };
+    const fakeEnv = { ...env, RL_REGISTER_IP: recorder, RL_ROOM_IP: recorder, ALLOW_CUSTOM_NICKNAMES: 'false' };
     const call = (path, ip) => worker.fetch(new Request(`${BASE}${path}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': ip }, body: '{}',
     }), fakeEnv);

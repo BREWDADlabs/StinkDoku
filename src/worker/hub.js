@@ -285,6 +285,16 @@ export class PlayerHub extends DurableObject {
     await this.end(this.live(), CLOSE_DEVICE, 'device', { gone: true });
   }
 
+  // Delete my data: every socket closes with 4001 and the hub forgets everything it stored (its ticket nonces), with
+  // any alarm, so nothing of the player is left in this object.
+  async purge() {
+    await this.closeAll();
+    await this.serial(async () => {
+      await this.ctx.storage.deleteAll();
+      await this.ctx.storage.deleteAlarm();
+    });
+  }
+
   // A device was unlinked: its sockets close with 4001.
   async dropDevice(deviceId) {
     await this.end(this.live().filter((ws) => attachmentOf(ws).deviceId === deviceId), CLOSE_DEVICE, 'device');

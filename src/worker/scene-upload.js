@@ -7,6 +7,7 @@
 // tries and every request that carries a session cookie are rate limited per client address.
 import { unzipSync } from 'fflate';
 import { MAX_BYTES, MAX_SCENES, parseManifest, validScene } from '../shared/scenes.js';
+import { publicAllow } from './public-limits.js';
 import { captionImages } from './scene-caption.js';
 import { nowMs } from './util.js';
 import { allow, clientKey } from './ratelimit.js';
@@ -177,7 +178,12 @@ function readCookie(request) {
     const trimmed = part.trim();
     const eq = trimmed.indexOf('=');
     if (eq === -1) continue;
-    if (trimmed.slice(0, eq) === COOKIE) return decodeURIComponent(trimmed.slice(eq + 1));
+    if (trimmed.slice(0, eq) !== COOKIE) continue;
+    try {
+      return decodeURIComponent(trimmed.slice(eq + 1));
+    } catch {
+      return ''; // a broken % escape is no session
+    }
   }
   return '';
 }
@@ -225,13 +231,23 @@ export async function handleSceneRequest(request, env) {
   return null;
 }
 
+// A body that is not the form its Content-Type says makes formData() throw: answer 400 instead.
+async function readForm(request) {
+  try {
+    return await request.formData();
+  } catch {
+    return null;
+  }
+}
+
 async function handleUpload(request, env) {
   if (!uploadConfigured(env)) return page(request, { error: 'Scene upload is not turned on yet.' }, 503);
   if (!env.SCENES) return page(request, { error: 'Scene storage is not connected yet.' }, 503);
   const type = request.headers.get('Content-Type') || '';
   if (request.method === 'POST' && type.includes('application/x-www-form-urlencoded')) {
     if (!(await guessAllowed(request, env))) return page(request, { error: TOO_MANY }, 429);
-    const form = await request.formData();
+    const form = await readForm(request);
+    if (!form) return page(request, { error: 'That form could not be read.' }, 400);
     const password = String(form.get('password') || '');
     if (!(await passwordMatches(password, env.SCENE_UPLOAD_PASSWORD))) {
       return page(request, { error: 'That password did not match.' }, 401);
@@ -248,7 +264,8 @@ async function handleUpload(request, env) {
     if (Number.isFinite(declared) && declared > MAX_ZIP_BYTES + 1024 * 1024) {
       return page(request, { authed: true, error: 'That upload is too large.' }, 413);
     }
-    const form = await request.formData();
+    const form = await readForm(request);
+    if (!form) return page(request, { authed: true, error: 'That upload could not be read.' }, 400);
     const incoming = [...form.getAll('files'), ...form.getAll('file')].filter(item => item && typeof item.arrayBuffer === 'function');
     const result = await storeUploads(request, env, incoming);
     return page(request, { authed: true, result }, result.saved.length ? 200 : 400);
@@ -288,6 +305,26 @@ async function handleDelete(request, env, rawId) {
   return reply(200, { deleted: { id: scene.id, file: scene.file } });
 }
 
+// The uploaded picture files, read from the list at most once a minute per isolate, and only when an address is over its
+// scene limit: the refusal of a made-up name then costs no bucket read at all.
+const UPLOADED_CACHE_MS = 60_000;
+let uploadedCache = { at: 0, files: new Set() };
+export function resetUploadedCache() {
+  uploadedCache = { at: 0, files: new Set() };
+}
+
+async function isUploadedFile(bucket, name) {
+  try {
+    const now = Date.now();
+    if (now - uploadedCache.at > UPLOADED_CACHE_MS) {
+      uploadedCache = { at: now, files: new Set((await readIndex(bucket)).map((scene) => scene.file)) };
+    }
+    return uploadedCache.files.has(name);
+  } catch {
+    return false;
+  }
+}
+
 async function handleSceneAsset(request, env) {
   const url = new URL(request.url);
   let name;
@@ -303,6 +340,11 @@ async function handleSceneAsset(request, env) {
   const asset = await env.ASSETS.fetch(request);
   if (asset.status !== 404) return asset;
   if (env.SCENES) {
+    // Lookups that reach the bucket are counted per client address (600 per 10 s). Over the limit, a picture that is
+    // in the uploaded list is still served: only names that are not a real picture get the 429.
+    if (!(await publicAllow(env, 'scene-miss', request)) && !(await isUploadedFile(env.SCENES, name))) {
+      return new Response('Too many requests', { status: 429, headers: { 'Retry-After': '10', 'Cache-Control': 'no-store' } });
+    }
     const obj = await env.SCENES.get(name);
     if (obj) {
       const headers = {

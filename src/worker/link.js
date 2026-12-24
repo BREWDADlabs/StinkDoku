@@ -15,6 +15,9 @@ import { MAX_FRIENDS } from './friends.js';
 import { mergeProgress } from '../shared/progress.js';
 import { tellHub } from './notify.js';
 import { linkedMarks } from './progressMarks.js';
+import { adjustedMs } from '../shared/scoring.js';
+import { guardStored } from './progress-guard.js';
+import { copyGuard, isStaleCopy, nextStamp } from './progress-cas.js';
 
 export const LINK_CODE_LENGTH = 8;
 export const LINK_CODE_TTL_MS = 10 * 60 * 1000;
@@ -49,66 +52,107 @@ export function normalizeLinkCode(input) {
     .slice(0, LINK_CODE_LENGTH);
 }
 
-function parseProgress(raw) {
+// A stored blob as the merge reads it: prototype-named ids dropped and far-future stamps clamped (progress-guard.js).
+function parseProgress(raw, now, rowUpdatedAt) {
   if (!raw) return null;
   try {
-    return JSON.parse(raw);
+    return guardStored(JSON.parse(raw), now, rowUpdatedAt);
   } catch {
     return null;
   }
 }
 
-// A daily result is better when it is faster, then cleaner (fewer mistakes, fewer
-// hints), then earlier. Used to keep the best row when two players share a date.
+// A daily result is better in the leaderboard's own order: unflagged before flagged, then the lower ranked
+// (adjusted) time, then elapsed, mistakes, hints and the earlier submission. Keeps the right row when two
+// players share a date.
 export function isBetterResult(a, b) {
+  if (Boolean(a.flagged) !== Boolean(b.flagged)) return !a.flagged;
+  const adjusted = adjustedMs(a.elapsed_ms, a.hints, a.mistakes) - adjustedMs(b.elapsed_ms, b.hints, b.mistakes);
+  if (adjusted !== 0) return adjusted < 0;
   if (a.elapsed_ms !== b.elapsed_ms) return a.elapsed_ms < b.elapsed_ms;
   if ((a.mistakes || 0) !== (b.mistakes || 0)) return (a.mistakes || 0) < (b.mistakes || 0);
   if ((a.hints || 0) !== (b.hints || 0)) return (a.hints || 0) < (b.hints || 0);
   return a.submitted_at < b.submitted_at;
 }
 
-// Streak continuity follows the most recent daily; ties fall back to the higher count.
+const DAY_MS = 86_400_000;
+
+function dayNumber(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const ms = Date.parse(`${date}T00:00:00Z`);
+  return Number.isFinite(ms) ? Math.round(ms / DAY_MS) : null;
+}
+
+// Streak continuity follows the most recent daily. Each side proves a run of played days (last_daily back
+// `streak` days). When the older run reaches the day before the newer run starts, or overlaps it, both devices
+// played every day of the union, so the streak is the union's length (max(newer, older + gap)). Otherwise a day
+// is missing and the newer streak is kept as is. A streak is never lowered and never invented; equal dates
+// take the larger one.
 export function pickStreak(a, b) {
-  const la = a.last_daily || '';
-  const lb = b.last_daily || '';
-  if (la > lb) return { streak: a.streak || 0, last_daily: a.last_daily || null };
-  if (lb > la) return { streak: b.streak || 0, last_daily: b.last_daily || null };
-  return (a.streak || 0) >= (b.streak || 0)
-    ? { streak: a.streak || 0, last_daily: a.last_daily || null }
-    : { streak: b.streak || 0, last_daily: b.last_daily || null };
+  const sa = Math.max(0, Math.trunc(Number(a.streak) || 0));
+  const sb = Math.max(0, Math.trunc(Number(b.streak) || 0));
+  const da = sa ? dayNumber(a.last_daily) : null;
+  const db = sb ? dayNumber(b.last_daily) : null;
+  const pick = (s, side) => ({ streak: s, last_daily: side.last_daily || null });
+  if (da === null && db === null) return pick(Math.max(sa, sb), (a.last_daily || '') >= (b.last_daily || '') ? a : b);
+  if (db === null) return pick(sa, a);
+  if (da === null) return pick(sb, b);
+  const [newer, sn, so, dn, dold] = da >= db ? [a, sa, sb, da, db] : [b, sb, sa, db, da];
+  const gap = dn - dold;
+  if (gap === 0) return pick(Math.max(sn, so), newer);
+  if (gap > sn) return pick(sn, newer);
+  return pick(Math.max(sn, so + gap), newer);
 }
 
 // The target (the player that owns the code) keeps its nickname and friend code.
-export function mergePlayerFields(target, join) {
+export function mergePlayerFields(target, join, now = Date.now()) {
   const streak = pickStreak(target, join);
-  const targetBlob = parseProgress(target.progress);
-  const joinBlob = parseProgress(join.progress);
+  const targetBlob = parseProgress(target.progress, now, target.progress_updated_at);
+  const joinBlob = parseProgress(join.progress, now, join.progress_updated_at);
   const progress = mergeProgress(targetBlob, joinBlob);
   const linked = linkedMarks(targetBlob, joinBlob);
   if (linked.length > 1) progress._linked = linked;
+  // The devices' sync counters (progress.js): without them a retry of an earlier request after the link would be counted twice.
+  const sync = { ...((joinBlob && joinBlob._sync) || {}), ...((targetBlob && targetBlob._sync) || {}) };
+  if (Object.keys(sync).length) progress._sync = Object.fromEntries(Object.entries(sync).slice(-24));
   return {
     nickname: target.nickname,
     streak: streak.streak,
-    best_streak: Math.max(target.best_streak || 0, join.best_streak || 0),
+    best_streak: Math.max(target.best_streak || 0, join.best_streak || 0, streak.streak),
     last_daily: streak.last_daily,
     friend_code: target.friend_code || join.friend_code || null,
     banned: target.banned || join.banned ? 1 : 0,
     created_at: Math.min(target.created_at, join.created_at),
     progress: JSON.stringify(progress),
-    progress_updated_at: Math.max(target.progress_updated_at || 0, join.progress_updated_at || 0),
+    // Strictly later than both copies, so a writer that read either of them finds the row changed.
+    progress_updated_at: nextStamp(now, target.progress_updated_at, join.progress_updated_at),
   };
 }
 
 // Folds the joining player into the target: moves its devices, unions friends,
 // merges daily results (best per date) and re-points head-to-head rows. The joining
 // player is deleted afterwards. Safe to call once (the caller claims the code first).
+// A progress save of either player that lands while the merge is being prepared makes the batch fail (the guards below);
+// the merge is then prepared again from the new rows, up to three times.
 export async function mergePlayers(env, targetId, joinId, now = Date.now()) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await mergeOnce(env, targetId, joinId, now);
+    } catch (error) {
+      if (!isStaleCopy(error) || attempt >= 2) throw error;
+    }
+  }
+}
+
+async function mergeOnce(env, targetId, joinId, now) {
   if (!targetId || !joinId || targetId === joinId) return;
-  const target = await env.DB.prepare('select * from players where id = ?').bind(targetId).first();
-  const join = await env.DB.prepare('select * from players where id = ?').bind(joinId).first();
+  const read = (id) => env.DB.prepare('select *, length(progress) as plen from players where id = ?').bind(id).first();
+  const target = await read(targetId);
+  const join = await read(joinId);
   if (!target || !join) return;
 
-  const statements = [];
+  // First in the batch: it fails, and rolls everything back, if either progress copy changed since it was read.
+  const statements = [copyGuard(env, targetId, target), copyGuard(env, joinId, join)];
 
   // 1. Every device of the joining player moves onto the target identity.
   statements.push(env.DB.prepare('update devices set player_id = ? where player_id = ?').bind(targetId, joinId));
@@ -143,7 +187,7 @@ export async function mergePlayers(env, targetId, joinId, now = Date.now()) {
     'select date, elapsed_ms, client_ms, hints, mistakes, submitted_at, flagged from daily_results where player_id = ?'
   ).bind(joinId).all()).results || [];
   const targetResults = new Map(((await env.DB.prepare(
-    'select date, elapsed_ms, hints, mistakes, submitted_at from daily_results where player_id = ?'
+    'select date, elapsed_ms, hints, mistakes, submitted_at, flagged from daily_results where player_id = ?'
   ).bind(targetId).all()).results || []).map((row) => [row.date, row]));
   for (const row of joinResults) {
     const mine = targetResults.get(row.date);
@@ -214,7 +258,7 @@ export async function mergePlayers(env, targetId, joinId, now = Date.now()) {
   );
 
   // 6. Merge the identity fields (nickname/friend code stay the target's).
-  const merged = mergePlayerFields(target, join);
+  const merged = mergePlayerFields(target, join, now);
   statements.push(env.DB.prepare(
     'update players set nickname = ?, streak = ?, best_streak = ?, last_daily = ?, friend_code = ?, banned = ?, created_at = ?, progress = ?, progress_updated_at = ? where id = ?'
   ).bind(merged.nickname, merged.streak, merged.best_streak, merged.last_daily, merged.friend_code,

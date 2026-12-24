@@ -1,6 +1,6 @@
 // Two different players behind one home connection (one IPv6 /64, each phone with its own address inside it) against the
 // per-address limits keyed on the /64. A counting stand-in for the Workers rate-limit binding keeps the real numbers of
-// wrangler.toml (RL_REGISTER 5 a minute, RL_CHALLENGE 10, RL_DEVICE 30 per device).
+// wrangler.toml (RL_REGISTER_IP 120 a minute, RL_ROOM_IP 120, RL_DEVICE 30 per device).
 import { env } from 'cloudflare:test';
 import { describe, it, expect } from 'vitest';
 import worker from '../../src/worker/index.js';
@@ -17,7 +17,7 @@ function counting(limit) {
   return { used, limit: async ({ key }) => { const n = (used.get(key) || 0) + 1; used.set(key, n); return { success: n <= limit }; } };
 }
 function makeEnv() {
-  return { ...env, RL_REGISTER: counting(5), RL_CHALLENGE: counting(10), RL_DEVICE: counting(30), ALLOW_CUSTOM_NICKNAMES: 'false' };
+  return { ...env, RL_REGISTER_IP: counting(120), RL_ROOM_IP: counting(120), RL_DEVICE: counting(30), ALLOW_CUSTOM_NICKNAMES: 'false' };
 }
 // The register request of the tag's apiRoutes.createDevice: { nickname?, platform? } with no sign-in.
 const register = (fakeEnv, ip, body = { platform: 'ios' }) => worker.fetch(new Request(`${BASE}/device`, {
@@ -32,11 +32,12 @@ describe('two players on one IPv6 /64 each keep a normal allowance', () => {
     expect(statuses).toEqual([200, 200, 200, 200]);
   });
 
-  it('refuses only the sixth registration in a minute from that connection, as five a minute always meant for one address', async () => {
+  it('refuses only the 121st registration in a minute from that connection (a class of new players fits)', async () => {
     const fakeEnv = makeEnv();
     const statuses = [];
-    for (let i = 0; i < 6; i += 1) statuses.push((await register(fakeEnv, `2001:db8:77:5::${i + 1}`)).status);
-    expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
+    for (let i = 0; i < 121; i += 1) statuses.push((await register(fakeEnv, `2001:db8:77:5::${i + 1}`)).status);
+    expect(statuses.slice(0, 120).every((s) => s === 200)).toBe(true);
+    expect(statuses[120]).toBe(429);
     expect((await register(fakeEnv, OTHER_HOME)).status).toBe(200); // another home is not affected
   });
 
@@ -57,7 +58,7 @@ describe('two players on one IPv6 /64 each keep a normal allowance', () => {
     expect(keys.sort()).toEqual([a.deviceId, b.deviceId].sort());
   });
 
-  it('lets two players behind the /64 each create friend rooms (10 a minute for the connection)', async () => {
+  it('lets two players behind the /64 each create friend rooms (120 a minute for the connection)', async () => {
     const fakeEnv = makeEnv();
     const create = (ip) => worker.fetch(new Request(`${BASE}/h2h/rooms`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': ip }, body: JSON.stringify({ n: 6 }),

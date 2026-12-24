@@ -1,11 +1,12 @@
 import { json, jsonError, handleOptions, readJson } from './util.js';
 import { createDevice, requireDevice } from './auth.js';
 import { generateNickname, nicknameOptions, validateNickname } from './nickname.js';
-import { dailySubmitRoute } from './daily.js';
+import { dailySubmitAfterLink } from './daily-link.js';
+import { publicAllow } from './public-limits.js';
 import { dailyStartWithResume, dailyTodayWithDate } from './daily-resume.js';
 import { liveStreak } from './streak.js';
 import { leaderboardRoute } from './leaderboard.js';
-import { allow, ipKey, registerKey } from './ratelimit.js';
+import { allow, ipKey, registerKey, registerLimiter, roomLimiter } from './ratelimit.js';
 import { ROOM_CODE_RE, createRoom } from './rooms.js';
 import { h2hRecord, h2hStatsRoute } from './h2h.js';
 import { acceptRequestRoute, addFriendRoute, declineRequestRoute, friendsListRoute, purgeOldDeclines, removeFriendRoute, rotateFriendCodeRoute } from './friends.js';
@@ -34,8 +35,8 @@ import { testerCheckRoute } from './tester-gate.js';
 // traced() changes nothing unless the dev-only BUDGET_TRACE switch is on (src/worker/budget.js); `rpc` names the
 // methods other code calls on the object's stub.
 export const MatchRoom = traced(MatchRoomBase, { name: 'MatchRoom', rpc: ['init', 'info', 'rekeyPlayer', 'endForPlayer', 'guestAccepted', 'endLobbyForHost'], holdMsOnAccept: 10_000 });
-export const Matchmaker = traced(MatchmakerBase, { name: 'Matchmaker', holdMsOnAccept: 10_000 });
-export const PlayerHub = traced(PlayerHubBase, { name: 'PlayerHub', rpc: ['push', 'friendChanged', 'closeAll', 'dropDevice', 'reconnect'] });
+export const Matchmaker = traced(MatchmakerBase, { name: 'Matchmaker', rpc: ['dropPlayer'], holdMsOnAccept: 10_000 });
+export const PlayerHub = traced(PlayerHubBase, { name: 'PlayerHub', rpc: ['push', 'friendChanged', 'closeAll', 'purge', 'dropDevice', 'reconnect'] });
 
 // API Worker for StinkDoku.
 // `/api/*`, `/scene-upload`, `/scenes/*` and the old tester page paths
@@ -122,10 +123,16 @@ async function route(request, env, ctx) {
   if (path === '/api/v1/device/nickname' && method === 'PUT') return putNicknameRoute(request, env);
   if (path === '/api/v1/device/privacy' && method === 'PUT') return putPrivacyRoute(request, env, ctx);
 
-  if (path === '/api/v1/daily/today' && method === 'GET') return dailyTodayWithDate(request, env);
+  if (path === '/api/v1/daily/today' && method === 'GET') {
+    if (!(await publicAllow(env, 'daily-today', request))) return jsonError('rate_limited', 429, request);
+    return dailyTodayWithDate(request, env);
+  }
   if (path === '/api/v1/daily/start' && method === 'POST') return dailyStartWithResume(request, env);
-  if (path === '/api/v1/daily/submit' && method === 'POST') return dailySubmitRoute(request, env);
-  if (path === '/api/v1/daily/leaderboard' && method === 'GET') return leaderboardRoute(request, env);
+  if (path === '/api/v1/daily/submit' && method === 'POST') return dailySubmitAfterLink(request, env);
+  if (path === '/api/v1/daily/leaderboard' && method === 'GET') {
+    if (!(await publicAllow(env, 'daily-board', request))) return jsonError('rate_limited', 429, request);
+    return leaderboardRoute(request, env);
+  }
 
   if (path === '/api/v1/h2h/rooms' && method === 'POST') return createRoomRoute(request, env);
   if (path === '/api/v1/h2h/stats' && method === 'GET') return h2hStatsRoute(request, env);
@@ -192,7 +199,7 @@ function allowCustom(env) {
 async function createDeviceRoute(request, env) {
   // Registering is the only unauthenticated write, so it is limited per client IP.
   const ip = ipKey(request.headers.get('cf-connecting-ip'));
-  if (!(await allow(env.RL_REGISTER, registerKey(env, ip)))) return jsonError('rate_limited', 429, request);
+  if (!(await allow(registerLimiter(env), registerKey(env, ip)))) return jsonError('rate_limited', 429, request);
   const parsed = await readJson(request);
   if (parsed.error) return parsed.error;
   const requested = parsed.body ? parsed.body.nickname : undefined;
@@ -286,6 +293,8 @@ async function deleteDeviceRoute(request, env) {
   // link_codes, active_rooms).
   statements.push(env.DB.prepare('delete from players where id = ?').bind(playerId));
   await env.DB.batch(statements);
+  // Only now that the rows are gone: the hub forgets what it stored (a failed delete leaves a working hub for a live device).
+  await tellHub(env, null, playerId, 'purge');
   return json({ deleted: true }, 200, request);
 }
 
@@ -295,8 +304,8 @@ async function deleteDeviceRoute(request, env) {
 async function createRoomRoute(request, env) {
   // Creating a room needs no sign-in, and each one is a Durable Object that lives for
   // at least ten minutes, so creation is limited per client IP (10 a minute).
-  const ip = request.headers.get('cf-connecting-ip');
-  if (ip && !(await allow(env.RL_CHALLENGE, `room:${ipKey(ip)}`))) return jsonError('rate_limited', 429, request);
+  // A request without the client address (not through Cloudflare) shares the key `unknown`, so it is limited too.
+  if (!(await allow(roomLimiter(env), `room:${ipKey(request.headers.get('cf-connecting-ip'))}`))) return jsonError('rate_limited', 429, request);
   const parsed = await readJson(request);
   if (parsed.error) return parsed.error;
   const requested = parsed.body ? parsed.body.n : undefined;
@@ -312,6 +321,7 @@ async function createRoomRoute(request, env) {
 // GET /api/v1/h2h/rooms/:code/ws — validate the code, then forward the upgrade.
 async function roomWebSocketRoute(request, env, code) {
   if (!ROOM_CODE_RE.test(code)) return jsonError('no_room', 404, request);
+  if (!(await publicAllow(env, 'room-ws', request))) return jsonError('rate_limited', 429, request);
   const stub = env.ROOM.get(env.ROOM.idFromName(code));
   const info = await stub.info();
   if (!info.initialized) return jsonError('no_room', 404, request);

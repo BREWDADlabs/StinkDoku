@@ -71,6 +71,11 @@ describe('wording the review changed', () => {
     expect(privacy).toContain('recovery history for a limited time');
   });
 
+  it('discloses the Daily Race timed log and the best time on each level', () => {
+    expect(privacy).toContain('timed log');
+    expect(privacy).toContain('best time on each level');
+  });
+
   it('gives the real times for presence, link codes, invitations and declined requests', () => {
     expect(privacy).toContain('four minutes, renewed while you stay connected');
     expect(privacy).toContain('A link code expires after 10 minutes');

@@ -138,6 +138,16 @@ export function cancelBetweenStatement(env, a, b, now) {
   ).bind(now, a, b, b, a);
 }
 
+// Cancels every open invitation a player sent or received (the player was banned). Same state change as the one for
+// two removed friends; the caller closes the pop-ups and the lobbies with closeCanceledChallenges.
+export function cancelAllForPlayerStatement(env, playerId, now) {
+  return env.DB.prepare(
+    `update h2h_invites set state = 'canceled', resolved_by = null, updated_at = ?
+      where (from_id = ? or to_id = ?) and state in ${OPEN}
+      returning room_code, from_id, to_id`
+  ).bind(now, playerId, playerId);
+}
+
 export function isUniqueError(error) {
   return /UNIQUE constraint failed/i.test(String((error && error.message) || error));
 }

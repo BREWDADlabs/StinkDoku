@@ -13,6 +13,8 @@
 import { json, jsonError, nowMs, readJson } from './util.js';
 import { requireDevice } from './auth.js';
 import { alignLinkedMark } from './progressMarks.js';
+import { guardIncoming, guardStored } from './progress-guard.js';
+import { nextStamp, readCopy, writeCopy } from './progress-cas.js';
 import { clearedExtras, COUNT_LEN, mergeProgress, normalizeProgress, STAT_SUM_KEYS } from '../shared/progress.js';
 
 // A synced campaign carries one small entry per completed level (about 30 bytes each),
@@ -115,11 +117,41 @@ export async function getProgressRoute(request, env, now = nowMs(env)) {
   if (auth.response) return auth.response;
   const row = await env.DB.prepare('select progress, progress_updated_at from players where id = ?')
     .bind(auth.device.player_id).first();
-  const stored = parseProgress(row && row.progress);
+  const stored = guardStored(parseProgress(row && row.progress), now, row && row.progress_updated_at);
   return json({
     progress: stored ? normalizeProgress(stored) : null,
     updatedAt: (row && row.progress_updated_at) || 0,
   }, 200, request);
+}
+
+// Two requests of one player can overlap (two devices, or a retry racing the original). Each reads the stored copy,
+// merges, and writes, so the second write could replace the first with a copy that lacks it. The write therefore
+// says which copy it was made from (its `progress_updated_at` and length in characters): if the row changed meanwhile, nothing is
+// written, the stored copy is read again and the same request is merged into it. After SAVE_ATTEMPTS misses the
+// answer is 409 `conflict`, and the app's sync scheduler sends the same request again a few seconds later.
+const SAVE_ATTEMPTS = 4;
+
+// One try: null when the row changed under us (try again), else the response to give.
+async function trySave(request, env, device, body, now) {
+  const row = await readCopy(env, device.player_id);
+  const stored = guardStored(parseProgress(row && row.progress), now, row && row.progress_updated_at);
+
+  const sync = stored && stored._sync && typeof stored._sync === 'object' ? stored._sync : {};
+  const delta = capLevels(normalizeProgress(body.progress));
+  alignLinkedMark(delta, stored);
+  const storedStats = normalizeProgress(stored || {}).stats;
+  if (body.delta === true) applySyncSeq(sync, device.id, body.seq, delta);
+  else gainFromTotals(storedStats, delta);
+  dropImplausibleGain(storedStats, delta);
+
+  // Strictly later than the copy being replaced, so "the row is still the one I read" cannot hold by accident.
+  const at = nextStamp(now, row && row.progress_updated_at);
+  const merged = mergeProgress(stored, delta, { reset: true });
+  merged.updatedAt = at;
+  const text = JSON.stringify({ ...merged, _sync: sync, ...(stored && stored._linked ? { _linked: stored._linked } : {}) });
+  if (text.length > MAX_STORED_BYTES) return jsonError('progress_too_large', 413, request);
+  if (!(await writeCopy(env, device.player_id, row, text, at))) return null;
+  return json({ progress: merged, updatedAt: at }, 200, request);
 }
 
 // PUT /api/v1/progress { progress }
@@ -133,26 +165,12 @@ export async function putProgressRoute(request, env, now = nowMs(env)) {
   if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
     return jsonError('bad_progress', 400, request);
   }
-
-  const row = await env.DB.prepare('select progress from players where id = ?')
-    .bind(auth.device.player_id).first();
-  const stored = parseProgress(row && row.progress);
-
-  const sync = stored && stored._sync && typeof stored._sync === 'object' ? stored._sync : {};
-  const delta = capLevels(normalizeProgress(incoming));
-  alignLinkedMark(delta, stored);
-  const storedStats = normalizeProgress(stored || {}).stats;
-  if (parsed.body.delta === true) applySyncSeq(sync, auth.device.id, parsed.body.seq, delta);
-  else gainFromTotals(storedStats, delta);
-  dropImplausibleGain(storedStats, delta);
-
-  const merged = mergeProgress(stored, delta, { reset: true });
-  merged.updatedAt = now;
-  const text = JSON.stringify({ ...merged, _sync: sync, ...(stored && stored._linked ? { _linked: stored._linked } : {}) });
-  if (text.length > MAX_STORED_BYTES) return jsonError('progress_too_large', 413, request);
-  await env.DB.prepare('update players set progress = ?, progress_updated_at = ? where id = ?')
-    .bind(text, now, auth.device.player_id).run();
-  return json({ progress: merged, updatedAt: now }, 200, request);
+  guardIncoming(incoming, now); // once: normalizeProgress copies, so a retry sees the same clean body
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const answer = await trySave(request, env, auth.device, parsed.body, now);
+    if (answer) return answer;
+  }
+  return jsonError('conflict', 409, request);
 }
 
 // DELETE /api/v1/progress — reset the whole PLAYER's synced campaign progress,
@@ -165,12 +183,15 @@ export async function deleteProgressRoute(request, env, now = nowMs(env)) {
   // The emptied copy keeps a reset mark `r` (and the settings). A device that has not
   // heard of this reset sends an older mark with its next sync, and the merge then
   // drops what it sends instead of putting the old progress back (src/shared/progress.js).
-  const row = await env.DB.prepare('select progress from players where id = ?')
-    .bind(auth.device.player_id).first();
-  const before = normalizeProgress(parseProgress(row && row.progress) || {});
-  // The pictures, lessons, badges and dragon counts go with the progress; the two layout preferences stay, like the settings.
-  const emptied = normalizeProgress({ c: before.c, r: now, settings: before.settings, settingsUpdatedAt: before.settingsUpdatedAt, updatedAt: now, extras: before.extras ? clearedExtras(before.extras) : undefined });
-  await env.DB.prepare('update players set progress = ?, progress_updated_at = ? where id = ?')
-    .bind(JSON.stringify(emptied), now, auth.device.player_id).run();
-  return json({ reset: true, updatedAt: now, r: now }, 200, request);
+  // Like a save, the write is conditional on the copy it was made from (a save that lands in between is not erased by a
+  // reset built from the older copy); it reads again and retries, then answers 409 `conflict`.
+  for (let attempt = 0; attempt < SAVE_ATTEMPTS; attempt += 1) {
+    const row = await readCopy(env, auth.device.player_id);
+    const before = normalizeProgress(guardStored(parseProgress(row && row.progress), now) || {});
+    // The pictures, lessons, badges and dragon counts go with the progress; the two layout preferences stay, like the settings.
+    const emptied = normalizeProgress({ c: before.c, r: now, settings: before.settings, settingsUpdatedAt: before.settingsUpdatedAt, updatedAt: now, extras: before.extras ? clearedExtras(before.extras) : undefined });
+    const at = nextStamp(now, row && row.progress_updated_at);
+    if (await writeCopy(env, auth.device.player_id, row, JSON.stringify(emptied), at)) return json({ reset: true, updatedAt: at, r: now }, 200, request);
+  }
+  return jsonError('conflict', 409, request);
 }

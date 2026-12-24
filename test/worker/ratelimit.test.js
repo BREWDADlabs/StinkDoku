@@ -77,7 +77,7 @@ describe('guess limits on secrets and on room creation', () => {
   });
 
   it('room creation is limited per client IP', async () => {
-    const fakeEnv = { ...env, RL_CHALLENGE: denyAndRecord };
+    const fakeEnv = { ...env, RL_ROOM_IP: denyAndRecord };
     const res = await worker.fetch(new Request(`${BASE}/h2h/rooms`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', ...ip }, body: '{}',
     }), fakeEnv, {});

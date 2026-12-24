@@ -103,6 +103,11 @@ describe('head-to-head disconnect / reconnect / forfeit / timeouts', () => {
     await sleep(60);
     const over = nextMessage(ws1, 'game_over');
     await setDeadline(stub, 'grace', Date.now() - 1);
+    await runInDurableObject(stub, async (instance) => { // the player's own time, which `grace` follows
+      const state = await instance.ctx.storage.get('state');
+      state.graceBy.p2 = Date.now() - 1;
+      await instance.ctx.storage.put('state', state);
+    });
     await runDurableObjectAlarm(stub);
     expect(await over).toMatchObject({ reason: 'disconnect', winner: 'p1' });
   });
