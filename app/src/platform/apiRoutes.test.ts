@@ -51,6 +51,7 @@ describe('route functions send the right request', () => {
     ['setNickname', (r) => r.routes.setNickname('Zed'), 'PUT', '/device/nickname', { nickname: 'Zed' }],
     ['setPrivacy', (r) => r.routes.setPrivacy({ showOnline: true }), 'PUT', '/device/privacy', { showOnline: true }],
     ['dailyToday', (r) => r.routes.dailyToday(), 'GET', '/daily/today', undefined],
+    ['dailyToday (a date)', (r) => r.routes.dailyToday('2026-12-23'), 'GET', '/daily/today?date=2026-12-23', undefined],
     ['dailyStart', (r) => r.routes.dailyStart('2026-11-17'), 'POST', '/daily/start', { date: '2026-11-17' }],
     ['dailyLeaderboard', (r) => r.routes.dailyLeaderboard('2026-11-17'), 'GET', '/daily/leaderboard?date=2026-11-17&limit=50', undefined],
     ['dailyLeaderboard friends', (r) => r.routes.dailyLeaderboard('2026-11-17', { scope: 'friends', limit: 20 }), 'GET', '/daily/leaderboard?date=2026-11-17&scope=friends&limit=20', undefined],

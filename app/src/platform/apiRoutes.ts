@@ -21,7 +21,8 @@ export const routes = {
   setNickname: (nickname: string) => api.put<T.NicknameSet>('/device/nickname', { nickname }),
   setPrivacy: (change: T.PrivacyChange) => api.put<T.Privacy>('/device/privacy', change),
 
-  dailyToday: () => api.get<T.DailyToday>('/daily/today'),
+  /** Today's board, or (with a date) yesterday's, for a race that was started before midnight UTC and is being resumed. */
+  dailyToday: (date?: string) => api.get<T.DailyToday>(date ? `/daily/today?date=${enc(date)}` : '/daily/today'),
   dailyStart: (date: string) => api.post<T.DailyStart>('/daily/start', { date }),
   dailySubmit: (body: T.DailySubmitBody) => api.post<T.DailyResult>('/daily/submit', body),
   dailyLeaderboard: (date: string, o: { scope?: 'friends'; limit?: number } = {}) =>
