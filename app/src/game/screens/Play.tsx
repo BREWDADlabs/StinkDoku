@@ -39,7 +39,7 @@ import type { Hint } from '../../core/hints';
 /** The one-time "double-tap places a dragon" tip: whether it was shown is kept in storage. */
 const tip = {
   shown: (): boolean => Boolean(storage.get(KEY_TAPHINT)),
-  markShown: (): void => storage.set(KEY_TAPHINT, '1'),
+  markShown: (): void => void storage.set(KEY_TAPHINT, '1'),
   show: (): void => showToast(t('tip.doubleTap')),
 };
 
