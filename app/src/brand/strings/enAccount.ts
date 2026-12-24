@@ -6,7 +6,7 @@ export const enAccount = {
   'account.link': 'Link a device',
   'account.linkNote': 'Same dragon, flames and streak on every device you play on.',
   'account.platform': 'Sign in with {name}',
-  'account.platformNote': 'Optional. Use your {name} name and friends.',
+  'account.platformNote': 'Optional. Sign in to {name} to post scores and find friends there.',
   'account.startOver': 'Start over',
   'account.reset': 'Reset progress',
   'account.delete': 'Delete my data',
