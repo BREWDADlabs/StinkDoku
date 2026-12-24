@@ -9,6 +9,9 @@ import { linkApi, linkErrorMessage, normalizeLinkCode, isLinkCode } from '../pla
 import { notify, platform } from '../platform/native';
 import { clearSceneLocalData } from '../platform/scenes';
 import { storage } from '../platform/storage';
+import { KEY_TAPHINT } from '../core/taphint';
+import { STORAGE_KEY as LEADERBOARDS_KEY } from '../platform/leaderboardBoards';
+import { TAB_KEY } from './live/parkedOwner';
 import type { LinkDevices, NicknameOptions } from '../platform/apiTypes';
 import type { ProgressSync } from './progressSync';
 import type { GameStore } from './store/types';
@@ -154,6 +157,9 @@ export async function resetProgress(store: GameStore, deps: IdentityDeps): Promi
 
 /** Removes the online dragon, everything on this device, and the downloaded pictures. */
 export async function deleteMyData(store: GameStore, deps: IdentityDeps): Promise<Outcome> {
+  // A sync that is waiting or running would put the old progress back on the server after the delete (or race it).
+  deps.sync.cancel();
+  await deps.sync.idle();
   // With no online identity, or one the server no longer knows (deleted from another linked device), there is
   // nothing to remove there: the data on this device still goes.
   if (deps.loadCreds()) {
@@ -174,6 +180,22 @@ export async function deleteMyData(store: GameStore, deps: IdentityDeps): Promis
   return { ok: true, message: t('msg.dataDeleted') };
 }
 
+/** Keys outside the storage adapter that Delete my data also removes (they are plain localStorage / sessionStorage, on the apps too). */
+export function removeLeftovers(): void {
+  for (const key of [KEY_TAPHINT, LEADERBOARDS_KEY]) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      /* storage unavailable */
+    }
+  }
+  try {
+    sessionStorage.removeItem(TAB_KEY);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function realIdentityDeps(sync: ProgressSync, restart: () => void): IdentityDeps {
   return {
     ensureDevice: (nickname) => ensureDevice(nickname ?? null, platform),
@@ -183,7 +205,10 @@ export function realIdentityDeps(sync: ProgressSync, restart: () => void): Ident
     routes,
     link: linkApi,
     cancelReminder: () => notify.cancelDaily(),
-    clearStorage: () => storage.clear(),
+    clearStorage: () => {
+      storage.clear();
+      removeLeftovers();
+    },
     clearScenes: () => clearSceneLocalData({ storage: window.localStorage, caches: typeof caches === 'undefined' ? undefined : caches }),
     setSynced: (on) => (on ? storage.set('stinky-synced', '1') : storage.remove('stinky-synced')),
     sync,
