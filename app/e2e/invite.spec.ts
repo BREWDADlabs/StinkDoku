@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// A friend challenge from end to end, two browsers against the local Worker (npm run db:local, npm run app:build, npm run dev, then
-// E2E_URL=http://127.0.0.1:8787 npx playwright test invite): B is in the middle of a level, A challenges B from
+// A friend challenge from end to end, two browsers against the local Worker (npm run e2e starts its own Worker for it; by hand: npm run db:local, npm run app:build, npm run dev, then
+// npx playwright test invite; E2E_URL=http://127.0.0.1:8787 points it at a Worker of your own): B is in the middle of a level, A challenges B from
 // Friends, B's pop-up appears, B joins, the room starts by itself, A forfeits, and B is back on the level behind
 // "Welcome back" with the same marks. The full two-client failure suite is in app/e2e/challenge*.spec.ts.
 const SAVE = { unlocked: 12, levels: {}, daily: {}, streak: 0, lastDaily: '', race: {}, raceResult: null, stats: { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 }, progressUpdatedAt: 0, syncedStats: { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 }, campaignVersion: 3 };
@@ -37,6 +37,14 @@ test('a friend challenge: pop-up, join, the room starts by itself, and the level
   await friendCode(a);
   const codeB = await friendCode(b);
 
+  // A asks B to be friends and B accepts (a friend is a request until the other player agrees).
+  await a.getByRole('textbox', { name: 'Friend code' }).fill(codeB);
+  await a.getByRole('button', { name: 'Add friend' }).click();
+  await b.goto('/#/');
+  await b.reload();
+  await friendCode(b); // opens Friends again, which lists the request
+  await b.getByRole('button', { name: /^Accept / }).click();
+
   // B goes back to a level and scratches three squares.
   await b.goto('/#/');
   await b.reload();
@@ -45,9 +53,10 @@ test('a friend challenge: pop-up, join, the room starts by itself, and the level
   for (const i of [1, 2, 8]) await b.getByRole('gridcell').nth(i).click();
   const before = await cellLabels(b);
 
-  // A adds B and challenges them.
-  await a.getByRole('textbox', { name: 'Friend code' }).fill(codeB);
-  await a.getByRole('button', { name: 'Add friend' }).click();
+  // A challenges B (A's Friends list is read again, now with B in it).
+  await a.goto('/#/');
+  await a.reload();
+  await friendCode(a);
   await a.getByRole('button', { name: /^Challenge / }).first().click();
   await expect(a.getByText(/^Challenge sent to /)).toBeVisible();
   await expect(a.locator('.code-display')).toHaveCount(0); // no room code for a friend challenge

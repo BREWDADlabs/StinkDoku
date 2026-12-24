@@ -4,7 +4,14 @@ import { expect, test, type Page } from '@playwright/test';
 // then E2E_URL=http://127.0.0.1:8787 npx playwright test h2h): create a room, join it, both ready, the countdown,
 // the board, and a forfeit that gives the other player the win.
 async function open(page: Page): Promise<void> {
-  await page.addInitScript(() => localStorage.setItem('stinky-seen-how', '1'));
+  // An existing save, so the room size opens on 9x9 (a truly new save opens on 6x6; see h2hDefaultSize).
+  await page.addInitScript(() => {
+    localStorage.setItem('stinky-seen-how', '1');
+    if (!sessionStorage.getItem('seeded')) {
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('stinky-dragons-v2', JSON.stringify({ unlocked: 12, levels: {}, daily: {}, streak: 0, lastDaily: '', race: {}, raceResult: null, stats: { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 }, progressUpdatedAt: 0, syncedStats: { games: 0, stars: 0, bestStreak: 0, totalTime: 0, wins: 0 }, campaignVersion: 3 }));
+    }
+  });
   await page.goto('/#/');
   await page.getByRole('button', { name: /Play a friend/i }).first().click();
   await expect(page.getByRole('heading', { name: 'Play a friend' })).toBeVisible();
