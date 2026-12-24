@@ -7,7 +7,8 @@
 // restores through exists only there, never in the built app.
 import { defineConfig } from '@playwright/test';
 
-const BASE = process.env.E2E_URL ?? 'http://127.0.0.1:4173';
+const OWN_WORKER = !process.env.E2E_URL || process.env.E2E_OWN_WORKER === '1';
+const BASE = (OWN_WORKER ? undefined : process.env.E2E_URL) ?? 'http://127.0.0.1:4173';
 if (!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$|^https:\/\/[a-z0-9-]*-?stinky-dragons\.randy-a03\.workers\.dev$/.test(BASE.replace(/\/$/, ''))) {
   throw new Error(`E2E_URL must be a local address or a *-stinky-dragons.randy-a03.workers.dev preview, not ${BASE}`);
 }
@@ -54,6 +55,22 @@ const challengeServers = [
 ];
 const CHALLENGE_SPECS = '**/challenge*.spec.ts';
 
+// The friend-challenge and head-to-head specs (invite, h2h) skip unless E2E_URL names a local Worker. Without an
+// E2E_URL of its own, this run gives them one: a Worker of its own on port 8795 (state folder .wrangler/worker-e2e),
+// serving the built app and the API from one address. They run in their own project against that address; the rest
+// of the suite keeps the Vite preview. An E2E_URL set from outside still points the whole suite at that address, as before.
+const WORKER_URL = 'http://127.0.0.1:8795';
+if (OWN_WORKER) {
+  process.env.E2E_URL = WORKER_URL; // read by the specs themselves
+  process.env.E2E_OWN_WORKER = '1'; // so the test workers, which load this file again, make the same choice
+}
+const WORKER_SPECS = ['**/invite.spec.ts', '**/h2h.spec.ts'];
+const workerServer = challengeServer(8795, 9335, '.wrangler/worker-e2e', ['TEST_REGISTER_PER_MINUTE:100']);
+
+// The compatibility spec (app/e2e/challenge-legacy.spec.ts) stays skipped unless OLD_CLIENT_DIR names the old game.
+// test/legacy is not that game: it holds the old puzzle engine only (no puzzle.js, progress.js, scoring.js, scenes.js
+// or icons), so the old page loads with an empty board. Point OLD_CLIENT_DIR at a full copy of the released v106 client to run it.
+
 const DEV_URL = (process.env.DEV_E2E_URL ?? 'http://127.0.0.1:5174').replace(/\/$/, '');
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(DEV_URL)) throw new Error(`DEV_E2E_URL must be a local address, not ${DEV_URL}`);
 const devServer = {
@@ -71,11 +88,12 @@ export default defineConfig({
   retries: 0,
   use: { baseURL: BASE, headless: true, trace: 'retain-on-failure' },
   projects: [
-    { name: 'chrome', testIgnore: CHALLENGE_SPECS, use: { channel: CHANNEL } },
+    { name: 'chrome', testIgnore: OWN_WORKER ? [CHALLENGE_SPECS, ...WORKER_SPECS] : CHALLENGE_SPECS, use: { channel: CHANNEL } },
+    ...(OWN_WORKER ? [{ name: 'worker', testMatch: WORKER_SPECS, workers: 1, use: { channel: CHANNEL, baseURL: WORKER_URL } }] : []),
     { name: 'webkit', testMatch: '**/live-handshake.spec.ts', use: { browserName: 'webkit' } },
     // One at a time: the cases share one server, and one of them moves that server's clock.
     { name: 'challenge', testMatch: CHALLENGE_SPECS, workers: 1, use: { channel: CHANNEL } },
   ],
   // Started one after the other, so the client builds never overlap (each wrangler dev builds the app as it starts).
-  webServer: process.env.E2E_URL ? [liveServer, devServer, ...challengeServers] : [appServer, liveServer, devServer, ...challengeServers],
+  webServer: OWN_WORKER ? [appServer, liveServer, devServer, ...challengeServers, workerServer] : [liveServer, devServer, ...challengeServers],
 });
