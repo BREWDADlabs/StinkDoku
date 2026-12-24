@@ -96,10 +96,15 @@ export async function platformSignIn(deps: PlatformDeps): Promise<PlatformResult
   const signed: Obj = await deps.services.signIn();
   if (signed.signedIn !== true) return signInFailure(deps, status.label, signed.reason);
   if (status.platform === 'ios') deps.onSignedIn?.();
-  await shareFriends(deps, status.platform, signed.playerId);
   // The dragon keeps its assigned name: a platform display name is never used as a nickname.
-  if (status.platform !== 'ios') return { kind: 'signedIn' };
+  if (status.platform !== 'ios') {
+    await shareFriends(deps, status.platform, signed.playerId);
+    return { kind: 'signedIn' };
+  }
+  // Game Center: the account is claimed first, so the server knows which account the friend hashes belong to. The
+  // friends are shared whether or not the claim worked: they are a bonus, and a failed claim can be tried again.
   const claimed = await claimGameCenter(deps);
+  await shareFriends(deps, status.platform, signed.playerId);
   if (!claimed.result) return { kind: 'failed', message: claimed.message ?? 'Could not sync with Game Center right now.' };
   const merged = Boolean(claimed.result.merged);
   return { kind: 'connected', merged, ...gameCenterConfirmation(claimed.result) };
