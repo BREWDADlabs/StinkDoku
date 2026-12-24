@@ -79,7 +79,7 @@ describe('the tab that reset, and a second reset', () => {
     const a = await tab(); a.save.openSave(); a.save.writeSave(won(6));
     const order: string[] = [];
     const set = a.storage.set;
-    a.storage.set = (k: string, v: unknown) => { order.push(k); set(k, v); };
+    a.storage.set = (k: string, v: unknown) => { order.push(k); return set(k, v); };
     a.save.writeSave(blank(), { reset: true });
     expect(order[0]).toBe('stinky-dragons-v2');
   });
