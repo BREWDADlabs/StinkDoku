@@ -19,7 +19,7 @@ function setup(platform = 'ios', signIn: Record<string, unknown> = { signedIn: t
     claim: vi.fn(async () => ({ merged: false, nickname: 'My Dragon' })),
     syncFriends: vi.fn(async () => ({})),
     setSynced: vi.fn(),
-    sync: { request: vi.fn(), now: vi.fn(async () => true), idle: vi.fn(async () => undefined), cancel: vi.fn(), waiting: false, running: false, identityReset: vi.fn() },
+    sync: { request: vi.fn(), now: vi.fn(async () => true), idle: vi.fn(async () => undefined), cancel: vi.fn(), waiting: false, running: false, identityReset: vi.fn(), adoptReset: vi.fn() },
     ...over,
   };
   return deps;
