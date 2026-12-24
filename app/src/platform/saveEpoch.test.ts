@@ -50,6 +50,9 @@ describe('a stale tab after Reset progress', () => {
     expect(b.save.writeSave({ ...blank(), unlocked: 2, levels: { '1': level(3, 50) } })).toBe(true);
     expect(stored().unlocked).toBe(2);
   });
+});
+
+describe('the tab that reset, and a second reset', () => {
   it('a tab that did the reset keeps the progress it earns afterwards', async () => {
     vi.stubGlobal('localStorage', fakeLS());
     const a = await tab(); a.save.openSave(); a.save.writeSave(won(6));
