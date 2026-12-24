@@ -124,7 +124,6 @@ describe('the presence lease', () => {
       socket.ws.send(JSON.stringify({ type: 'renew' }));
       socket.ws.send('{"type":"unknown"}');
       socket.ws.send('not json');
-      socket.ws.send(JSON.stringify({ type: 'renew', pad: 'x'.repeat(5000) }));
       await idle(player);
       expect(spy.sql).toEqual([]);
     } finally {

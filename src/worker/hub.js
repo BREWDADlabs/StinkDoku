@@ -4,6 +4,7 @@ import { deviceBelongs } from './auth.js';
 import { LIVE_PROTOCOL, isUpgrade, liveSettings, ticketOf, verifyLiveTicket } from './live.js';
 import { challengeLists } from './challenges.js';
 import { hubStub } from './notify.js';
+import { CLOSE_FLOOD, CLOSE_TOO_BIG, FRAME_LIMIT, FloodGuard, frameSize } from './hub-flood.js';
 import { audienceOf, visibleStates, writeLease } from './visibility.js';
 
 // PlayerHub: one Durable Object per player (`idFromName(playerId)`) that holds that player's live
@@ -21,7 +22,6 @@ import { audienceOf, visibleStates, writeLease } from './visibility.js';
 // The ticket is a credential: it is never logged and never sent back.
 
 export const FANOUT_MAX = 40; // friends told per change; Free allows 50 subrequests
-const FRAME_LIMIT = 4096;
 const SILENT_MS = 60_000;
 const CLOSE_DEVICE = 4001;
 const CLOSE_MERGED = 4003;
@@ -44,6 +44,7 @@ export class PlayerHub extends DurableObject {
     super(ctx, env);
     this.tail = Promise.resolve();
     this.closed = new WeakSet();
+    this.flood = new FloodGuard();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
   }
 
@@ -156,7 +157,10 @@ export class PlayerHub extends DurableObject {
   }
 
   webSocketMessage(ws, message) {
-    if (typeof message !== 'string' || message.length > FRAME_LIMIT) return undefined;
+    if (this.closed.has(ws)) return undefined;
+    if (frameSize(message) > FRAME_LIMIT) return this.end([ws], CLOSE_TOO_BIG, 'too_big');
+    if (this.flood.exceeded(ws)) return this.end([ws], CLOSE_FLOOD, 'rate');
+    if (typeof message !== 'string') return undefined;
     let data;
     try {
       data = JSON.parse(message);
