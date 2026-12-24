@@ -73,6 +73,7 @@ export const en = {
   'msg.resetEverywhere': 'Progress reset on every device.',
   'msg.resetHere': 'Progress reset. Your settings are kept.',
   'msg.dataDeleted': 'Your data was deleted.',
+  'msg.deviceFull': 'Your device is full, so dragons cannot save your progress right now. Free up some space, then keep playing.',
   'msg.gcUnconfirmed': 'Game Center could not confirm who you are. Try again in a moment.',
   'msg.platformNotSetUp': 'Platform sign-in is not set up yet.',
   'msg.needInternet': 'Dragons need internet for that.',

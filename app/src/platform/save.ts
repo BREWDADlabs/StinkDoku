@@ -110,10 +110,11 @@ const epochChanged = (): boolean => {
   return fresh !== null && fresh !== epoch;
 };
 
-/** Stores the text and remembers it as this tab's last view, but only if it really was stored. */
-function store(text: string): void {
-  storage.set(SAVE_KEY, text);
-  if (storage.getFresh(SAVE_KEY) === text) known = text;
+/** Stores the text and remembers it as this tab's last view, but only if it really was stored. False when the device refused it. */
+function store(text: string): boolean {
+  const ok = storage.set(SAVE_KEY, text);
+  if (ok && storage.getFresh(SAVE_KEY) === text) known = text; // a refused write leaves the stored text as it was
+  return ok;
 }
 
 /**
@@ -133,18 +134,19 @@ function writeReset(save: SaveV2): boolean {
   if (stored) {
     // Another tab reset after this one loaded and may have earned progress since: that stays. Only the request to tell
     // the server is kept from this reset.
-    store(JSON.stringify({ ...stored, resetPending: Boolean(stored.resetPending || save.resetPending) }));
+    const kept = store(JSON.stringify({ ...stored, resetPending: Boolean(stored.resetPending || save.resetPending) }));
     adoptStored();
-    return true;
+    return kept;
   }
-  store(JSON.stringify(save));
+  if (!store(JSON.stringify(save))) return false;
   epoch = storage.bumpEpoch();
   return true;
 }
 
 /**
- * Writes the save. Returns false (and writes nothing) before storage has loaded, or when this tab was stale (another tab
- * reset or deleted since it loaded): then the stored save is adopted instead.
+ * Writes the save. Returns false before storage has loaded, when this tab was stale (another tab reset or deleted since it
+ * loaded: the stored save is adopted instead), or when the device refused the write (it is full: the save stays in
+ * memory, and the next write stores everything).
  * `reset: true` is for "Reset progress" and "Delete my data", which clear race history on purpose.
  */
 export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean {
@@ -169,8 +171,7 @@ export function writeSave(save: SaveV2, opts: { reset?: boolean } = {}): boolean
       /* unreadable: the normal write goes on, the damaged text is kept by the load path */
     }
   }
-  store(JSON.stringify(next));
-  return true;
+  return store(JSON.stringify(next));
 }
 
 const isUnstamped = (save: SaveV2): boolean => save.campaignVersion === undefined || save.campaignVersion === null;
@@ -207,8 +208,7 @@ export function loadSettings(): Settings {
 
 export function writeSettings(settings: Settings): boolean {
   if (!canWrite()) return false;
-  storage.set(SETTINGS_KEY, JSON.stringify(settings));
-  return true;
+  return storage.set(SETTINGS_KEY, JSON.stringify(settings));
 }
 
 // ---- the online device credential -------------------------------------------------------------
@@ -256,6 +256,5 @@ export function loadExtras(): Extras {
 
 export function writeExtras(extras: Extras): boolean {
   if (!canWrite()) return false;
-  storage.set(EXTRAS_KEY, JSON.stringify(extras));
-  return true;
+  return storage.set(EXTRAS_KEY, JSON.stringify(extras));
 }
