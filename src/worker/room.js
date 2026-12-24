@@ -7,7 +7,7 @@ import {
   rekeyChallenge, seatRow, seated, setPlaying, shouldStart,
 } from './challenge-room.js';
 import { pickBoard } from './rooms.js';
-import { mayRecordWin, roomIsSpent } from './room-limits.js';
+import { mayRecordWin, rematchBlock, scrubPlayer } from './room-limits.js';
 
 const MESSAGE_LIMIT_BYTES = 4096;
 const RATE_WINDOW_MS = 2000;
@@ -198,13 +198,15 @@ export class MatchRoom extends DurableObject {
     if (!state || !state.players) return { ok: false };
     const slot = ['p1', 'p2'].find((s) => state.players[s] && state.players[s].playerId === playerId);
     if (!slot) return { ok: false };
-    if (state.phase === 'finished') return { ok: true, alreadyFinished: true };
     if (state.phase === 'lobby') {
       await this.closeLobby(state);
       return { ok: true };
     }
-    await this.finish(state, otherSlot(slot), 'abandoned');
-    return { ok: true };
+    const alreadyFinished = state.phase === 'finished';
+    if (!alreadyFinished) await this.finish(state, otherSlot(slot), 'abandoned');
+    scrubPlayer(state, playerId); // after finish, which records the match; the caller then scrubs the database rows
+    await this.ctx.storage.put('state', state);
+    return alreadyFinished ? { ok: true, alreadyFinished } : { ok: true };
   }
 
   async fetch(request) {
@@ -444,8 +446,9 @@ export class MatchRoom extends DurableObject {
       this.send(ws, { type: 'error', code: 'bad_message' });
       return;
     }
-    if (roomIsSpent(state)) {
-      this.send(ws, { type: 'error', code: 'rematch_limit' });
+    const blocked = rematchBlock(state);
+    if (blocked) {
+      this.send(ws, { type: 'error', code: blocked });
       return;
     }
     state.rematchVotes = state.rematchVotes || {};
@@ -494,8 +497,9 @@ export class MatchRoom extends DurableObject {
       this.send(ws, { type: 'error', code: 'bad_message' });
       return;
     }
-    if (state.phase === 'finished' && roomIsSpent(state)) {
-      this.send(ws, { type: 'error', code: 'rematch_limit' });
+    const blocked = state.phase === 'finished' ? rematchBlock(state) : null;
+    if (blocked) {
+      this.send(ws, { type: 'error', code: blocked });
       return;
     }
     state.players[attachment.slot].ready = true;

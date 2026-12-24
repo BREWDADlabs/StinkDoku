@@ -1,3 +1,5 @@
+import { rekeyChallenge } from './challenge-room.js';
+
 // Limits that keep a head-to-head room from being used to farm wins or fill the database.
 //
 // A forfeit ends a match at once, so two sockets of one person could forfeit and rematch in a loop and write a
@@ -19,4 +21,30 @@ export async function mayRecordWin(env, winnerId, now) {
   const row = await env.DB.prepare('select count(*) as c from h2h_matches where winner = ? and ended_at > ?')
     .bind(winnerId, now - HOUR_MS).first();
   return !row || row.c < MAX_WINS_PER_HOUR;
+}
+
+// ---- a player who deleted their data ----
+//
+// "Delete my data" ends the room and the database scrubs the match rows, but the room keeps the seat. A later rematch
+// would start a new match under the deleted id and write that id back into the database. So the seat is scrubbed at
+// once (the id becomes `deleted`, like the scrubbed rows) and a room with such a seat plays no further match.
+export const DELETED_ID = 'deleted';
+
+export function scrubPlayer(state, playerId) {
+  for (const slot of ['p1', 'p2']) {
+    const seat = state.players && state.players[slot];
+    if (seat && seat.playerId === playerId) Object.assign(seat, { playerId: DELETED_ID, deviceId: null, connected: false, ready: false });
+  }
+  rekeyChallenge(state, playerId, DELETED_ID);
+  state.rematchVotes = {};
+}
+
+export function hasDeletedPlayer(state) {
+  return ['p1', 'p2'].some((slot) => state.players && state.players[slot] && state.players[slot].playerId === DELETED_ID);
+}
+
+// The error code that stops a new match in a finished room, or null when one may start.
+export function rematchBlock(state) {
+  if (hasDeletedPlayer(state)) return 'no_rematch';
+  return roomIsSpent(state) ? 'rematch_limit' : null;
 }
