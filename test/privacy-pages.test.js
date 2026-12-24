@@ -6,6 +6,7 @@ import privacy from '../app/static/privacy.html?raw';
 import deletePage from '../app/static/delete-data.html?raw';
 import about from '../app/static/about.html?raw';
 import support from '../app/static/support.html?raw';
+import gradle from '../android/app/build.gradle?raw';
 
 const pages = { privacy, deletePage, about, support };
 const updated = (html) => html.match(/Last updated (\d{4}-\d\d-\d\d)\./)?.[1];
@@ -55,5 +56,37 @@ describe('public pages', () => {
       expect(html).toContain('Made by BREWDad Labs.');
       expect(findCredit(html, { strict: true })).toBe(false);
     }
+  });
+});
+
+describe('wording the review changed', () => {
+  it('says what Delete my data leaves on other devices, and when an online id is created', () => {
+    expect(privacy).toContain('gets a new random id with no link to the deleted record');
+    expect(privacy).toContain('An online id is created the first time you use an online feature');
+    expect(privacy).toContain('a room, a friend invitation or a match queue');
+  });
+
+  it('names iPhone backups and the database recovery history', () => {
+    expect(privacy).toContain('On iPhone, an iCloud or computer backup');
+    expect(privacy).toContain('recovery history for a limited time');
+  });
+
+  it('gives the real times for presence, link codes, invitations and declined requests', () => {
+    expect(privacy).toContain('four minutes, renewed while you stay connected');
+    expect(privacy).toContain('A link code expires after 10 minutes');
+    expect(privacy).toContain('A declined friend request is remembered for 30 days');
+  });
+
+  it('says "for everyone" and not directed at children, on the privacy and about pages', () => {
+    expect(privacy).toContain('a puzzle game for everyone');
+    expect(privacy).toContain('directed at children under 13');
+    expect(about).toContain('The game is for everyone');
+    expect(`${privacy}${about}`).not.toMatch(/all[- ]ages/i);
+  });
+
+  it('release check: a build that sets a Play Games project id by default must say so on the privacy page', () => {
+    const literalDefault = /findProperty\('stinkdokuPlayGamesProjectId'\)\s*\?:[^\n]*\?:\s*['"][^'"\s]+['"]/.test(gradle);
+    if (literalDefault) expect(privacy).toMatch(/Play Games sign-in|sign in to Google Play Games/i);
+    else expect(privacy).not.toMatch(/uses Google Play Games sign-in/i);
   });
 });

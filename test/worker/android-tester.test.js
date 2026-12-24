@@ -149,7 +149,7 @@ describe('Old tester page URLs (the page now lives at stinkdoku.com/beta/)', () 
     expect(privacy).toContain('a separate site');
     expect(privacy).toContain('no new tester emails are collected here');
     expect(privacy).toContain('email <code>support@brewdadlabs.com</code> with the address to remove');
-    expect(privacy).toContain('Last updated 2026-11-28.');
+    expect(privacy).toContain('Last updated 2026-12-24.');
     expect(privacy).not.toContain('DRAFT 2026-11-10');
     expect(privacy).not.toContain('It can ask for an email address.');
   });
