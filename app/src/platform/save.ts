@@ -23,6 +23,7 @@ import {
   type SaveV2,
   type Settings,
 } from './saveTypes';
+import { cleanCollections } from './extrasClean';
 import { mergeStale } from './saveMerge';
 import { storage } from './storage';
 
@@ -183,7 +184,7 @@ export function clearCreds(reason: 'bad_auth' | 'delete-data'): boolean {
 export function loadExtras(): Extras {
   const stored = readObject(EXTRAS_KEY) ?? {};
   const base = defaultExtras();
-  return { ...base, ...stored, prefs: { ...base.prefs, ...(isRec(stored.prefs) ? stored.prefs : {}) } } as Extras;
+  return { ...base, ...stored, ...cleanCollections(stored, base), prefs: { ...base.prefs, ...(isRec(stored.prefs) ? stored.prefs : {}) } } as Extras;
 }
 
 export function writeExtras(extras: Extras): boolean {
