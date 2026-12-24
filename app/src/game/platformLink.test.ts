@@ -49,6 +49,9 @@ describe('platform sign-in', () => {
     expect(res).toMatchObject({ kind: 'connected', merged: true, title: 'Welcome back, Old Dragon!' });
     expect(deps.sync.now).toHaveBeenCalledTimes(2);
   });
+});
+
+describe('platform sign-in order', () => {
   it('syncs first, claims, then adopts the merged reset mark before the sync that brings the merge', async () => {
     const order: string[] = [];
     const deps = setup('ios', undefined, { claim: vi.fn(async () => (order.push('claim'), { merged: true, nickname: 'Old Dragon' })) });
