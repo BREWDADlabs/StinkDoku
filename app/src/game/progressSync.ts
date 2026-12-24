@@ -34,7 +34,7 @@ export const realSyncDeps = (onRemoteReset: () => void): SyncDeps => ({
 export interface ProgressSync extends Syncer {
   /** The server no longer knew this device: forget what it had, and send everything again. */
   identityReset(): void;
-  /** The next reply is a link join's merged copy: take its reset mark without clearing this device. */
+  /** The reply to the next now() is a merged copy (link join, Game Center): take its reset mark without clearing this device. */
   adoptReset(): void;
 }
 
@@ -80,7 +80,9 @@ export function createProgressSync(store: GameStore, deps: SyncDeps): ProgressSy
   const syncer = createSyncer({ run: syncOnce, canRun: () => deps.hasIdentity() && deps.online(), ...deps.syncerOptions });
   return {
     request: () => syncer.request(),
-    now: () => syncer.now(),
+    // The flag is for the one sync that follows adoptReset(): if that sync could not run, it must not stay armed for a
+    // later genuine reset from another device.
+    now: () => syncer.now().finally(() => void (adoptNext = false)),
     idle: () => syncer.idle(),
     cancel: () => syncer.cancel(),
     get waiting() {
