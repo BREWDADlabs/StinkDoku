@@ -30,6 +30,8 @@ export function AccountSection({ store }: { store: GameStore }) {
   }, []);
   const close = (): void => setPanel(null);
   const needsNet = (open: () => void) => (): void => (online() ? open() : showToast(t('account.offline')));
+  // With no online identity there is nothing on a server to delete, so Delete my data also works offline.
+  const deleteNeedsNet = (open: () => void) => (): void => (svc.identity.loadCreds() ? needsNet(open)() : open());
   const showCode = async (): Promise<void> => {
     const res = await showLinkCode(svc.identity);
     if ('code' in res) {
@@ -63,7 +65,7 @@ export function AccountSection({ store }: { store: GameStore }) {
     <section class="settings-group" aria-label={t('account.startOver')}>
       <h2>{t('account.startOver')}</h2>
       <ListRow label={t('account.reset')} icon="restart" onClick={() => setPanel('reset')} />
-      <ListRow label={t('account.delete')} icon="trash" onClick={needsNet(() => setPanel('delete'))} />
+      <ListRow label={t('account.delete')} icon="trash" onClick={deleteNeedsNet(() => setPanel('delete'))} />
     </section>
       <NicknameSheet open={panel === 'nickname'} deps={svc.identity} say={showToast} onClose={close} />
       <LinkMenuSheet open={panel === 'link'} onClose={close} go={(next) => (next === 'code' ? void showCode() : setPanel(next))} />

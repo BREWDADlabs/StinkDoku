@@ -7,7 +7,7 @@ export const PARKED_LOCK = 'sd-parked';
 export const HEARTBEAT_MS = 30_000;
 /** Three missed heartbeats. A hidden tab's timers can be slowed to one a minute, so one missed beat proves nothing. */
 export const OWNER_STALE_MS = 90_000;
-const TAB_KEY = 'sd-tab-id';
+export const TAB_KEY = 'sd-tab-id';
 
 /** The part of navigator.locks that is used. */
 export interface LockManagerLike {
