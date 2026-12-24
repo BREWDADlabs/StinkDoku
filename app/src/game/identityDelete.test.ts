@@ -16,7 +16,7 @@ function world() {
   const log: string[] = [];
   let release: (b: ProgressBlob) => void = () => undefined;
   const sync = createProgressSync(store, {
-    putProgress: vi.fn(() => (log.push('put:start'), new Promise((res) => { release = (b) => (log.push('put:reply'), res({ progress: b })); }))),
+    putProgress: vi.fn(() => (log.push('put:start'), new Promise<{ progress?: ProgressBlob | null }>((res) => { release = (b) => (log.push('put:reply'), res({ progress: b })); }))),
     deleteProgress: vi.fn(async () => ({ r: 9 })), hasIdentity: () => true, online: () => true, now: () => 1, onRemoteReset: vi.fn(), syncerOptions: { debounceMs: 0 },
   });
   const deps = {
