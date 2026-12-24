@@ -173,3 +173,16 @@ describe('motion, size and accessibility tokens', () => {
     expect(css).toContain('@media (forced-colors: active)');
   });
 });
+
+describe('the grid lines on the night board', () => {
+  it('stand out from every area color by at least 3:1 (the lines between squares are a part of the board a player must see)', () => {
+    for (let i = 0; i < 9; i++) expect(contrast(dark['grid-line'] as string, dark[`region-${i}`] as string), `area ${i}`).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keep that, with More contrast on, in the night theme too', () => {
+    const more = css.slice(css.indexOf('@media (prefers-contrast: more)'));
+    const nightMore = vars(blockAfter(more, '.dark {'));
+    const line = (nightMore['grid-line'] ?? dark['grid-line']) as string;
+    for (let i = 0; i < 9; i++) expect(contrast(line, dark[`region-${i}`] as string), `area ${i}`).toBeGreaterThanOrEqual(3);
+  });
+});

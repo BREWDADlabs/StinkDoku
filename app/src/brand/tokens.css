@@ -196,7 +196,7 @@
   --region-8:#a04a2e;
   --region-9:#4b4bb8;
   --frame:#c4dccb;
-  --grid-line:#1c3a30;
+  --grid-line:#020605;
   /* The tray at night: deeper greens, lit on its inner edge by the amber lamp light. */
   --outline:#0a1a17;
   --tray-hi:#2a5444;
@@ -229,7 +229,7 @@ body { font-size: var(--fs-md); }
 /* More contrast: stronger borders and edges. */
 @media (prefers-contrast: more) {
   :root { --border: #5b7d6c; --edge: #5b7d6c; --line: #5b7d6c; --grid-line: #102a24; }
-  .dark { --border: #a8c5b8; --edge: #a8c5b8; --line: #a8c5b8; }
+  .dark { --border: #a8c5b8; --edge: #a8c5b8; --line: #a8c5b8; --grid-line: #020605; }
 }
 
 /* Forced colors (high-contrast modes): use the system palette for text, borders and focus. */
