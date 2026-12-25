@@ -205,7 +205,7 @@ body:has([data-screen='play']) .toast-host { bottom: calc(max(env(safe-area-inse
 /* Beside the board (wide layouts with room) the toast sits at the bottom right, in the empty part under the side panel, as
    wide as the panel's narrowest size (14rem), so it never reaches the board's last row or the tools. */
 @media (min-width: 640px) and (min-height: 600px) and (min-aspect-ratio: 9 / 10) {
-  body:has([data-screen='play']) .toast-host {
+  body:has([data-screen='play']):not(:has(.results)) .toast-host {
     left: auto; right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px), var(--s3));
     width: 14rem; padding-inline: 0;
     bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + var(--s4));

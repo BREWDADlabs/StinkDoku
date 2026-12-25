@@ -13,7 +13,7 @@ describe('toasts and tool names fit the narrow screen at Large text', () => {
   });
 
   it('while a dialog is open the toast rides at the top, clear of its buttons', () => {
-    expect(css('app/src/brand/ui/ui.css')).toMatch(/body:has\(\[role='dialog'\]\) \.toast-host \{[^}]*bottom: auto/);
+    expect(css('app/src/brand/ui/ui.css')).toMatch(/body:not\(:has\(\.results\)\):has\(\[role='dialog'\]\) \.toast-host \{[^}]*bottom: auto/);
   });
 
   it('Large text keeps the five tool names at the Normal size, above 360 px only (the small-phone size must still win below)', () => {
@@ -23,6 +23,6 @@ describe('toasts and tool names fit the narrow screen at Large text', () => {
   });
 
   it('beside the board the toast sits bottom right, as wide as the narrowest side panel, clear of the board', () => {
-    expect(css('app/src/game/play/play.css')).toMatch(/min-aspect-ratio: 9 \/ 10\) \{\s*body:has\(\[data-screen='play'\]\) \.toast-host \{[^}]*left: auto;[^}]*width: 14rem/);
+    expect(css('app/src/game/play/play.css')).toMatch(/min-aspect-ratio: 9 \/ 10\) \{\s*body:has\(\[data-screen='play'\]\):not\(:has\(\.results\)\) \.toast-host \{[^}]*left: auto;[^}]*width: 14rem/);
   });
 });
