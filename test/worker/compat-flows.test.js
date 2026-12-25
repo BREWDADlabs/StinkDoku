@@ -64,7 +64,7 @@ const post = (path, device, body) => new Request(`${BASE}${path}`, { method: 'PO
 describe('the Daily Race as the old app plays it', () => {
   it('reads today, starts, resumes with the same start time and a fresh token, and submits its move log', async () => {
     const device = await createDevice(env, 'Compat Racer');
-    const t0 = Date.UTC(2026, 11, 24, 12, 0, 0);
+    const t0 = Date.now(); // dailyTodayRoute reads the real clock, so the date must be the real one
     const today = await (await dailyTodayRoute(new Request(`${BASE}/daily/today`), env, t0)).json();
     expect(Object.keys(today).sort()).toEqual(['date', 'engine', 'n', 'regions', 'serverNow']);
     const first = await (await dailyStartRoute(post('/daily/start', device, { date: today.date }), env, t0)).json();
