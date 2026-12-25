@@ -33,9 +33,9 @@
 .tool:disabled .badge { opacity: 0.6; }
 .tool { min-width: 0; padding-inline: 0; }
 .tool .label { max-width: 100%; font-size: var(--fs-sm); font-weight: var(--fw-bold); line-height: 1.2; overflow-wrap: anywhere; }
-/* Large Text grows the words, not the five-across tool names: "Resume" must not break in the middle on a narrow screen. */
-[data-text='large'] .tool .label { font-size: min(var(--fs-sm), 0.875rem); }
 @media (max-width: 360px) { .toolbar { gap: var(--s1); } .tool .label { font-size: calc(0.6875rem * var(--text-scale)); } }
+/* Large Text grows the words, not the five-across tool names: "Resume" must not break in the middle of the word. Above 360 px only: at 360 and below the smaller size above must win. */
+@media (min-width: 360.02px) { [data-text='large'] .tool .label { font-size: min(var(--fs-sm), 0.875rem); } }
 /* Large Text where five tools share a narrow row (a 361 to 400 px phone, the panel beside the board): the tool names
    stay at the normal size, since a bigger "Restart" breaks in the middle of the word there. */
 @media (min-width: 360.02px) and (max-width: 400px), (min-width: 640px) and (min-height: 420px) and (min-aspect-ratio: 9 / 10) {
@@ -202,6 +202,16 @@
 .typewriter-rest { visibility: hidden; }
 /* In a game the toast sits above the tools, never on them. */
 body:has([data-screen='play']) .toast-host { bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + 5.5rem); }
+/* Beside the board (wide layouts with room) the toast sits at the bottom right, in the empty part under the side panel, as
+   wide as the panel's narrowest size (14rem), so it never reaches the board's last row or the tools. */
+@media (min-width: 640px) and (min-height: 600px) and (min-aspect-ratio: 9 / 10) {
+  body:has([data-screen='play']) .toast-host {
+    left: auto; right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px), var(--s3));
+    width: 14rem; padding-inline: 0;
+    bottom: calc(max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px)) + var(--s4));
+  }
+}
+
 /* The smallest phones (320 x 568): the coached board gives up a little more, so the tools stay on the screen. */
 @media (max-width: 340px) { .screen-play[data-coached] .board-frame { --col: min(100%, max(13rem, calc(var(--vh-full) - 26.75rem - max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) - max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px))))); } }
 
