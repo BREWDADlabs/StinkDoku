@@ -1,0 +1,6 @@
+Reset progress and Delete my data stay done when another tab is open.
+A full device now tells you instead of failing quietly.
+Signing in to Game Center keeps this device's progress.
+A Daily Race left over midnight can be finished.
+Delete my data works offline when you have no online id, and clears more leftovers.
+Fixes for damaged saved extras.

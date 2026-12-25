@@ -68,6 +68,6 @@ describe('full storage', () => {
   });
   it('has the player-facing text', async () => {
     const { t } = await import('../brand/strings');
-    expect(t('msg.deviceFull')).toBe('Your device is full, so dragons cannot save your progress right now. Free up some space, then keep playing.');
+    expect(t('msg.deviceFull')).toBe('Device full. Free up space so progress can save.');
   });
 });

@@ -1,0 +1,22 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { t } from '../strings';
+
+const css = (p: string): string => readFileSync(resolve(process.cwd(), p), 'utf8');
+
+// Seen on the foldable's closed screen at Large text: a four-line toast hid the board's last rows and a sheet's buttons,
+// and "Resume" broke in the middle of the word in the tool row.
+describe('toasts and tool names fit the narrow screen at Large text', () => {
+  it('the device-full message is short enough for two lines on the closed foldable', () => {
+    expect(t('msg.deviceFull').length).toBeLessThanOrEqual(55);
+  });
+
+  it('while a dialog is open the toast rides at the top, clear of its buttons', () => {
+    expect(css('app/src/brand/ui/ui.css')).toMatch(/body:has\(\[role='dialog'\]\) \.toast-host \{[^}]*bottom: auto/);
+  });
+
+  it('Large text does not make the five tool names wider than the Normal size', () => {
+    expect(css('app/src/game/play/play.css')).toMatch(/\[data-text='large'\] \.tool \.label \{ font-size: min\(var\(--fs-sm\), 0\.875rem\)/);
+  });
+});
