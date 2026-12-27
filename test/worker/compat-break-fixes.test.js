@@ -80,8 +80,9 @@ describe('compat: progress sync with a 409 and the app retry (sync.ts: any error
 describe('compat: link join and the sync after it', () => {
   it('POST /link/code, POST /link/join { code }, GET /link/devices, then the sync of the joined device', async () => {
     const a = await mkDevice('Compat Link'); const b = await mkDevice('Compat Link');
-    await env.DB.prepare('update players set streak = 4, best_streak = 4, last_daily = ? where id = ?').bind('2026-12-23', a.playerId).run();
-    await env.DB.prepare('update players set streak = 1, best_streak = 1, last_daily = ? where id = ?').bind('2026-12-24', b.playerId).run();
+    const day = (ago) => new Date(Date.now() - ago * 86400000).toISOString().slice(0, 10); // the server reads the real clock
+    await env.DB.prepare('update players set streak = 4, best_streak = 4, last_daily = ? where id = ?').bind(day(1), a.playerId).run();
+    await env.DB.prepare('update players set streak = 1, best_streak = 1, last_daily = ? where id = ?').bind(day(0), b.playerId).run();
     await api(a, 'PUT', '/progress', syncBody(saveOf(2, 2), 0));
     const code = await api(a, 'POST', '/link/code');
     expect(Object.keys(code.body).sort()).toEqual(['code', 'expiresAt']);

@@ -1,0 +1,2 @@
+Button names under the board stay on one line at Large text.
+The message about a full device is shorter and no longer covers the board or the Delete my data buttons.
