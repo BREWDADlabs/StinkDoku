@@ -65,6 +65,37 @@ describe('the room size picker', () => {
   });
 });
 
+describe('the countdown before a match', () => {
+  it('counts 3, 2, 1 and stays on 1 until the server opens the board', async () => {
+    vi.useFakeTimers();
+    try {
+      await mount(() => <H2hScreen />);
+      await phase({ phase: 'countdown' });
+      const shown = (): string | null | undefined => document.querySelector('[role=timer]')?.textContent;
+      const seen = [shown()];
+      for (let i = 0; i < 4; i++) {
+        await act(() => void vi.advanceTimersByTime(1000));
+        seen.push(shown());
+      }
+      expect(seen).toEqual(['3', '2', '1', '1', '1']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('the countdown before a rematch', () => {
+  it('is shown over the finished board', async () => {
+    const store = await mount(() => <H2hPlay />);
+    await act(() => store.startPlay({ mode: 'h2h', puzzle: { n: 4, regions: [1, 1, 0, 2, 1, 0, 0, 2, 1, 3, 0, 2, 3, 3, 2, 2], solution: [2, 0, 3, 1] } }));
+    await phase({ phase: 'countdown' });
+    expect(document.querySelector('[role=dialog]')?.textContent).toContain('Get ready!');
+    expect(document.querySelector('[role=timer]')?.textContent).toBe('3');
+    await phase({ phase: 'playing' });
+    expect(document.querySelector('[role=dialog]')).toBeNull();
+  });
+});
+
 describe('the lobby while the host is alone', () => {
   it('keeps the room code, a note and the Share code button (the code flashed up and then vanished)', async () => {
     await mount(() => <H2hScreen />);

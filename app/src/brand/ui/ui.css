@@ -151,9 +151,10 @@ svg.puff.empty { fill: none; color: var(--puff-empty); }
 .kit-row { display: flex; gap: var(--s3); flex-wrap: wrap; align-items: center; }
 
 /* Back at the top of a sub screen: stays in view while the page scrolls. */
-.top-back { position: sticky; top: 0; z-index: 4; background: var(--bg); padding-block: var(--s1); justify-self: stretch; text-align: left; }
-/* In the phone apps the bar sticks below the status bar; this covers the strip above it so the page does not show through. */
-.top-back::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)); background: var(--bg); }
+.top-back { position: sticky; top: 0; z-index: 4; padding-block: var(--s1); justify-self: stretch; text-align: left; }
+/* What the page scrolls under: the page color, with the meadow ground of brand/ui/decor.css over it. In the phone apps the
+   bar sticks below the status bar, so it also reaches up over that strip. */
+.top-back-ground { position: absolute; z-index: -1; inset: calc(-1 * max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px))) 0 0; clip-path: inset(0); pointer-events: none; background: var(--bg); }
 .top-back-btn { min-height: 2.75rem; padding-inline: 0; font-weight: var(--fw-bold); text-decoration: none; }
 /* A toast must not cover a sheet's buttons: while a dialog is open it rides at the top, over the dimmed page (the results sheet has its own place, below its header). */
 html body:not(:has(.results)):has([role='dialog']) .toast-host { top: calc(max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px)) + var(--s3)); bottom: auto; }

@@ -6,6 +6,7 @@ import { t } from '../../brand/strings';
 import { Button, Puffs, Sheet } from '../../brand/ui';
 import { accountServices } from '../accountServices';
 import { useGame } from '../context';
+import { Countdown } from './Countdown';
 import { h2hState, type H2hResult } from './session';
 
 /** Offers the result to the system share sheet, where there is one. Only the game's own words are shared. */
@@ -70,6 +71,13 @@ function LiveMatch() {
     nav.setGuard(() => (st.phase === 'playing' ? (setAsk('leave'), false) : (session.leave(true), true)));
     return () => nav.setGuard(null);
   }, [live, st.phase]);
+  if (st.phase === 'countdown') {
+    return (
+      <Sheet open title={t('h2h.countdownTitle')} onClose={() => undefined}>
+        <Countdown />
+      </Sheet>
+    );
+  }
   if (!live) return null;
   const leave = (): void => {
     session.leave(true);

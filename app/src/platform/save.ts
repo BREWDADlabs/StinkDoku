@@ -12,6 +12,7 @@ import {
   BACKUP_KEY,
   DEVICE_KEY,
   EXTRAS_KEY,
+  IDENTITY_LOST_KEY,
   SAVE_KEY,
   SETTINGS_KEY,
   corruptKey,
@@ -238,6 +239,7 @@ export function saveCreds(next: DeviceCreds, opts: { replaceBecause?: 'bad_auth'
     if (!current || current.deviceId !== next.deviceId) return false;
   }
   storage.set(DEVICE_KEY, JSON.stringify(next));
+  storage.remove(IDENTITY_LOST_KEY);
   return true;
 }
 
@@ -245,8 +247,13 @@ export function saveCreds(next: DeviceCreds, opts: { replaceBecause?: 'bad_auth'
 export function clearCreds(reason: 'bad_auth' | 'delete-data'): boolean {
   if (!canWrite() || (reason !== 'bad_auth' && reason !== 'delete-data')) return false;
   storage.remove(DEVICE_KEY);
+  if (reason === 'bad_auth') storage.set(IDENTITY_LOST_KEY, '1');
+  else storage.remove(IDENTITY_LOST_KEY);
   return true;
 }
+
+/** True after the server dropped this device's identity, until a new one is saved (also across restarts). */
+export const identityLost = (): boolean => storage.get(IDENTITY_LOST_KEY) !== null;
 
 // ---- this client's own data -------------------------------------------------------------------
 export function loadExtras(): Extras {

@@ -55,6 +55,7 @@ test('two players: create, join, ready, play, forfeit, result', async ({ browser
   await b.getByRole('button', { name: /rematch/i }).first().click();
   await expect(a.getByRole('gridcell')).toHaveCount(81, { timeout: 20_000 });
   await expect.poll(() => layout(a), { timeout: 20_000 }).not.toBe(first);
+  await expect(a.getByRole('dialog')).toHaveCount(0); // the last result does not cover the new board
 });
 
 test('the host can pick a smaller board', async ({ browser }) => {

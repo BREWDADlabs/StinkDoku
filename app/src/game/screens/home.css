@@ -97,6 +97,7 @@
 
 .screen-h2h { display: grid; gap: var(--s3); max-width: 34rem; margin: 0 auto; padding: var(--s4) var(--gutter); color: var(--ink); align-content: start; }
 .screen-h2h h1, .screen-h2h h2, .screen-h2h p { margin: 0; }
+.countdown-number { margin: 0; font-size: 6rem; font-weight: var(--fw-black); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
 .code-display { font-size: var(--fs-lg); font-weight: var(--fw-black); letter-spacing: 0.15em; text-align: center; }
 .h2h-bar { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s2); }
 .h2h-bar .dot { width: 0.6rem; height: 0.6rem; border-radius: var(--r-pill); }
@@ -175,7 +176,7 @@
   .mascot:not(.has-hero) { height: 6.5rem; padding: 0; }
   .mascot:not(.has-hero) > .dragon { transform: scale(0.7); }
   /* Slimmer, but the bottom padding stays 8px larger than the top: the wooden picture's ledge is drawn there. */
-  .screen-home > .btn-primary, html[data-skins~='btn-amber'] .screen-home > .btn-primary { min-height: 3rem; padding-block: 3px 11px; }
+  .screen-home > .btn-primary, html[data-skins~='btn-amber'] .screen-home > .btn-primary { min-height: 3rem; padding-block: 6px 8px; }
   /* Skip the tutorial is a text link: its own height already leaves air around the words. */
   .screen-home > .btn-text, .screen-home > .home-links { margin-top: calc(-1 * var(--s2)); }
   .screen-home > .btn-text, .home-links .btn-text { min-height: 2.75rem; padding-block: 0; }
@@ -183,7 +184,7 @@
   .daily-card > * { grid-column: 1 / -1; }
   .daily-card > h2 { grid-column: 1; }
   .daily-card > .daily-streak { grid-column: 2; text-align: right; }
-  .daily-card > .btn, html[data-skins~='btn-cream'] .screen-home .daily-card > .btn { padding-block: 3px 11px; }
+  .daily-card > .btn, html[data-skins~='btn-cream'] .screen-home .daily-card > .btn { padding-block: 6px 8px; }
   .screen-home button.list-row, html[data-skins~='token'] .screen-home button.list-row { min-height: 2.75rem; padding-block: 5px 11px; }
   .home-small { grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); }
 }

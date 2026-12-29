@@ -37,7 +37,8 @@ html[data-skins~='btn-cream'] .btn:not(.btn-primary, .btn-go, .btn-text) {
   border-color: transparent;
   background-image: none; background-clip: content-box;
   box-shadow: none;
-  padding-block: calc(var(--s3) - 6px) calc(var(--s3) + 2px);
+  /* The ledge under the face is part of the picture, so the words sit 1px up from the middle of the whole box. */
+  padding-block: calc(var(--s3) - 3px) calc(var(--s3) - 1px);
 }
 html[data-skins~='btn-amber'] .btn-primary { background-color: var(--btn-amber); }
 html[data-skins~='btn-go'] .btn-go { background-color: var(--btn-go); }
@@ -49,7 +50,7 @@ html[data-skins~='btn-amber'] .btn-primary:active:not(:disabled),
 html[data-skins~='btn-go'] .btn-go:active:not(:disabled),
 html[data-skins~='btn-cream'] .btn:not(.btn-primary, .btn-go, .btn-text):active:not(:disabled) { box-shadow: none; filter: brightness(0.94); }
 /* The big Resume button and the Daily button keep room for the taller picture. */
-html[data-skins~='btn-amber'] .screen-home > .btn-primary { border-image-width: var(--w-btn-amber); padding-block: calc(var(--s3) - 4px) calc(var(--s3) + 4px); }
+html[data-skins~='btn-amber'] .screen-home > .btn-primary { border-image-width: var(--w-btn-amber); padding-block: calc(var(--s3) - 1px) calc(var(--s3) + 1px); }
 /* Disabled: washed out (the picture's ledge cannot be taken off, so it is dimmed with the rest). */
 .btn:disabled { filter: saturate(0.4) brightness(1.04); }
 

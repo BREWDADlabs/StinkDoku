@@ -3,12 +3,13 @@
 // Saving is debounced (300 ms) and immediate on pause or when the app goes to the background.
 import { applyHint, createPlay, doubleTapCell, longPress, paintCells, redo, secondWind, tapCell, undo, type Play } from '../../core/board';
 import { canSkipLevel } from '../../core/levels';
-import { FIRST_LEVEL, inTutorial } from '../../core/numbering';
+import { FIRST_LEVEL } from '../../core/numbering';
 import { diffPlay } from '../../core/feedback';
 import { hintsLeft, pickHint } from '../../core/hints';
 import { autoPausable } from '../../core/pause';
 import { keyOf, restorePlay, tableOf } from './progress';
 import { parkActions } from './parkActions';
+import { followRelaxed, withRelaxed } from './relaxed';
 import { createRuntime, type Runtime } from './runtime';
 import { countPlaced, finishWin } from './win';
 import type { GameStore, Persistence, StartOptions } from './types';
@@ -39,15 +40,6 @@ function act(rt: Runtime, change: (play: Play) => Play, cell?: number, kind?: 'u
     if (next.done) finishWin(rt);
   } else if ((next.wrongs ?? 0) > (play.wrongs ?? 0)) rt.saveNow(); // a mistake is written at once: closing the app in the next instant must not give the puff back
   else rt.persister.schedule();
-}
-
-/** Relaxed play applies to campaign and daily practice only (a race or a match is never relaxed). */
-function withRelaxed(rt: Runtime, play: Play, mode: string | null = rt.s.mode.value): Play {
-  // The tutorial (and a lesson board, which has no level) never costs a puff: a learner cannot lose there.
-  const level = rt.s.level.value;
-  const forgiving = mode === 'campaign' && (level === null || inTutorial(level));
-  const relaxed = rt.s.extras.value.prefs.relaxed && (mode === 'campaign' || mode === 'daily');
-  return forgiving || relaxed ? { ...play, ...(relaxed ? { relaxed: true } : {}), ...(forgiving ? { forgiving: true } : {}) } : play;
 }
 
 /** A new try on the same board: full puffs and an empty board. */
@@ -279,9 +271,11 @@ function dataActions(rt: Runtime): Pick<Actions, 'updateSettings' | 'updateExtra
       if (s.play.value) s.play.value = change(s.play.value);
     },
     updateExtras(change) {
+      const was = s.extras.value.prefs.relaxed;
       const next = change(s.extras.value);
       s.extras.value = next;
       p.writeExtras(next);
+      if (next.prefs.relaxed !== was) followRelaxed(rt);
     },
     flush: () => rt.saveNow(),
     dispose() {
