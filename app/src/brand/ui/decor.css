@@ -1,12 +1,15 @@
 /* Page decorations: the meadow ground behind every screen, and a painted leaf in two corners of Home and
    Levels. Both are worn only under html[data-pics~='ground'|'leaf'] (brand/ui/pictures.ts), so a picture that fails leaves the
    plain page color. Both sit behind the content, take no tap and are quiet: the ground is a low-contrast texture laid at
-   partial opacity so the page keeps its color, and the leaf is small. */
-html[data-pics~='ground'] body::before {
+   partial opacity so the page keeps its color, and the leaf is small. The strip behind Back (ui.css) wears the same ground, fixed to the page and
+   clipped to the strip, so the two line up. */
+html[data-pics~='ground'] body::before,
+html[data-pics~='ground'] .top-back-ground::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
   background: url(/art/ui/decor/ground-light.webp) 0 0 / 128px 128px; opacity: 0.55;
 }
-html.dark[data-pics~='ground'] body::before { background-image: url(/art/ui/decor/ground-dark.webp); opacity: 0.4; }
+html.dark[data-pics~='ground'] body::before,
+html.dark[data-pics~='ground'] .top-back-ground::before { background-image: url(/art/ui/decor/ground-dark.webp); opacity: 0.4; }
 
 /* Corner leaves: one shape, the second turned half way round, in the top left and bottom right of the page. */
 html[data-pics~='leaf'] :is(.screen-home, .screen-levels)::before,

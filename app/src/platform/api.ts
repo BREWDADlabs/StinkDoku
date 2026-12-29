@@ -3,7 +3,7 @@
 // server answers 401 bad_auth (never for DELETE), and the plain-language error helpers.
 import { API_BASE, FALLBACK_API_BASE, PRIMARY_API_BASE } from './config';
 import { platform } from './native';
-import { clearCreds as clearStoredCreds, loadCreds, saveCreds as saveStoredCreds, type DeviceCreds } from './save';
+import { clearCreds as clearStoredCreds, identityLost, loadCreds, saveCreds as saveStoredCreds, type DeviceCreds } from './save';
 
 export { loadCreds };
 export const saveCreds = (creds: DeviceCreds): boolean => saveStoredCreds(creds);
@@ -21,10 +21,11 @@ export class ApiError extends Error {
   }
 }
 
-// Called after this device was given a new online identity because the server no longer knew the old one.
-// The game uses it to re-send its whole progress.
-let identityResetHandler: ((creds: DeviceCreds) => void) | null = null;
-export function onIdentityReset(handler: ((creds: DeviceCreds) => void) | null): void {
+// Called after this device was given a new online identity. The game uses it to re-send its whole progress. `lost` is
+// true when the server no longer knew an earlier identity, and false for a player going online for the first time.
+type IdentityResetHandler = (creds: DeviceCreds, lost: boolean) => void;
+let identityResetHandler: IdentityResetHandler | null = null;
+export function onIdentityReset(handler: IdentityResetHandler | null): void {
   identityResetHandler = typeof handler === 'function' ? handler : null;
 }
 
@@ -133,11 +134,12 @@ export async function ensureDevice(nickname?: string | null, hint?: string | nul
   if (hint) body.platform = hint;
   const created = await request<{ deviceId: string; deviceKey: string; nickname: string }>('/device', { method: 'POST', auth: false, body });
   const creds: DeviceCreds = { deviceId: created.deviceId, deviceKey: created.deviceKey, nickname: created.nickname };
+  const lost = identityLost(); // read before saving, which clears it
   saveStoredCreds(creds);
   // A new identity starts empty on the server: the sync baseline restarts from zero, however the registration came about
   // (an earlier try after the server forgot this device may have failed, and a later one is the one that works).
   try {
-    identityResetHandler?.(creds);
+    identityResetHandler?.(creds, lost);
   } catch {
     /* the handler must not block registering */
   }

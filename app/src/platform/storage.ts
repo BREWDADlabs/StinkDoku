@@ -16,6 +16,7 @@ export const KEYS: readonly string[] = [
   'stinky-seen-how',
   'stinky-synced', // set once this device is linked / signed in for sync
   'stinky-dragons-device-v1',
+  'stinky-identity-lost', // set while the server no longer knows this device and no new identity has been registered yet
   'stinky-api-base',
   // The two keys of the daily 9x9 number puzzle that earlier versions offered behind a tester-only switch (off by
   // default). This version has no such screen. The keys stay listed while a device may still hold them, so that

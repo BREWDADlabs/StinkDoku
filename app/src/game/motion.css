@@ -8,9 +8,10 @@
 
 /* Everything waits while the app is in the background (html[data-away], platform/away.ts) and behind a cover: a sheet
    makes the page behind it inert (brand/ui/focus.ts), and so does the pause cover for the board. It picks up where it
-   was when the app or the page comes back. The win confetti falls in front of the results sheet, so it keeps falling. */
+   was when the app or the page comes back. The win confetti falls in front of the results sheet, so it keeps falling,
+   and the last puff's burst runs out: held at its first frame it would draw a full puff on an empty counter. */
 [data-away] *, [data-away] ::before, [data-away] ::after,
-[inert], [inert]::before, [inert]::after, [inert] :not(.confetti-piece), [inert] ::before, [inert] ::after { animation-play-state: paused !important; }
+[inert], [inert]::before, [inert]::after, [inert] :not(.confetti-piece, .puff > .pop), [inert] ::before, [inert] ::after { animation-play-state: paused !important; }
 
 /* Resume (the big button) and the Daily button breathe a slow amber glow while Home is idle. */
 .screen-home > .btn-primary, .daily-card > .btn { position: relative; }

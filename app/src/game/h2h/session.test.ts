@@ -194,12 +194,22 @@ describe('the end', () => {
   it('a loss, a draw and the other reasons read naturally', async () => {
     const a = await playing();
     a.c.serve({ type: 'game_over', winner: 2, reason: 'solved' });
-    expect(h2hState.value.result).toEqual({ won: false, lost: true, draw: false, reason: 'all dragons tucked in' });
+    expect(h2hState.value.result).toEqual({ won: false, lost: true, draw: false, reason: 'the other dragon tucked them all in first' });
     const b = await playing();
     b.c.serve({ type: 'game_over', winner: null, reason: 'timeout' });
     expect(h2hState.value.result).toEqual({ won: false, lost: false, draw: true, reason: 'time ran out' });
     a.session.dispose();
     b.session.dispose();
+  });
+  it('a rematch clears the last result and score, so nothing covers the new board', async () => {
+    const { c, session } = await playing();
+    c.serve({ type: 'opponent_progress', dragons: 6, hearts: 1 });
+    c.serve({ type: 'game_over', winner: 2, reason: 'solved' });
+    c.serve({ type: 'countdown', startsAt: 1, n: 6, regions: Array.from({ length: 36 }, (_, i) => Math.floor(i / 6)) });
+    expect(h2hState.value).toMatchObject({ phase: 'countdown', result: null, opponent: { dragons: 0, hearts: 3 } });
+    c.serve({ type: 'start', startedAt: 2 });
+    expect(h2hState.value).toMatchObject({ phase: 'playing', result: null });
+    session.dispose();
   });
   it('forfeit and rematch go to the server, and leaving says so', async () => {
     const { c, session, say } = await playing();

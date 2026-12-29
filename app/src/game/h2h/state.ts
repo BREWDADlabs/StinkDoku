@@ -60,6 +60,7 @@ const REASONS: Record<string, string> = {
 };
 /** Plain words for how a match ended. */
 export function reasonText(reason: string, won: boolean, lost: boolean): string {
+  if (reason === 'solved' && lost) return 'the other dragon tucked them all in first';
   if (reason === 'out_of_hearts') return won ? 'Your opponent ran out of puff' : lost ? 'You ran out of puff' : 'out of puff';
   return REASONS[reason] ?? reason;
 }

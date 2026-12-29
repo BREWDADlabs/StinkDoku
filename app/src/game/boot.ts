@@ -76,10 +76,10 @@ function startAccount(store: GameStore, nav: Nav, parked: Parking, waiting: bool
     }),
   );
   setAccountServices(createAccountServices(sync, () => void startCampaign(store, 1).then(() => nav.reset('home')), store));
-  onIdentityReset(() => {
+  onIdentityReset((_creds, lost) => {
     sync.identityReset();
     storage.remove('stinky-synced');
-    showToast(t('link.noLongerLinked'));
+    if (lost) showToast(t('link.noLongerLinked'));
   });
   watchProgressSync(store, sync);
   watchLeaderboards(store);

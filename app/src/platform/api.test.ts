@@ -39,6 +39,7 @@ describe('a device the server no longer knows', () => {
     expect(calls.map((c) => `${c.method} ${c.url.replace(/^.*\/api\/v1/, '')}`)).toEqual(['PUT /progress', 'POST /device', 'PUT /progress']);
     expect(api.loadCreds()).toEqual(NEW);
     expect(reset).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenLastCalledWith(NEW, true);
   });
 
   it('registers once when several requests fail together', async () => {
@@ -128,6 +129,41 @@ describe('registering again after a failure', () => {
     up = true;
     await api.ensureDevice(null, 'web'); // later: the player picks a name, or opens the Daily Race
     expect(reset).toHaveBeenCalledTimes(1);
+    expect(reset).toHaveBeenLastCalledWith(NEW, true);
+  });
+});
+
+describe('a player who goes online for the first time', () => {
+  const online = () => vi.stubGlobal('fetch', vi.fn(async () => reply(200, NEW)));
+  it('is not reported as a lost identity (nothing was linked, so nothing is "no longer linked")', async () => {
+    const { api } = await fresh();
+    online();
+    const reset = vi.fn();
+    api.onIdentityReset(reset);
+    await api.ensureDevice(null, 'web');
+    expect(reset).toHaveBeenCalledExactlyOnceWith(NEW, false);
+  });
+  it('nor is one who deleted their data, even when the server had forgotten the device before that', async () => {
+    const { api } = await fresh();
+    const { clearCreds } = await import('./save');
+    api.saveCreds(OLD);
+    clearCreds('bad_auth');
+    clearCreds('delete-data');
+    online();
+    const reset = vi.fn();
+    api.onIdentityReset(reset);
+    await api.ensureDevice(null, 'web');
+    expect(reset).toHaveBeenCalledExactlyOnceWith(NEW, false);
+  });
+  it('a lost identity is told once, not again at a later registration', async () => {
+    const { api } = await fresh();
+    const { clearCreds, identityLost } = await import('./save');
+    api.saveCreds(OLD);
+    clearCreds('bad_auth');
+    expect(identityLost()).toBe(true);
+    online();
+    await api.ensureDevice(null, 'web');
+    expect(identityLost()).toBe(false);
   });
 });
 

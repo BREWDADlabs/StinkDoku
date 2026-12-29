@@ -113,6 +113,7 @@ export interface Extras {
 export const SAVE_KEY = 'stinky-dragons-v2';
 export const SETTINGS_KEY = 'stinky-dragons-settings-v2';
 export const DEVICE_KEY = 'stinky-dragons-device-v1';
+export const IDENTITY_LOST_KEY = 'stinky-identity-lost';
 export const EXTRAS_KEY = 'stinky-dragons-extra-v1';
 /** A copy of the old client's save, made once before this client first writes it. */
 export const BACKUP_KEY = 'stinky-dragons-v2-backup';

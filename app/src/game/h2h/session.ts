@@ -112,7 +112,7 @@ class Session implements H2hSession {
     this.sent = [...marks];
     this.started = true;
     const o = info.opponent;
-    this.set({ phase: 'playing', ...(o ? { opponent: { ...h2hState.value.opponent, dragons: o.dragons ?? 0, hearts: o.hearts ?? 3, connected: o.connected !== false } } : {}) });
+    this.set({ phase: 'playing', result: null, ...(o ? { opponent: { ...h2hState.value.opponent, dragons: o.dragons ?? 0, hearts: o.hearts ?? 3, connected: o.connected !== false } } : {}) });
     this.deps.say('Go!');
   }
 
@@ -177,7 +177,8 @@ class Session implements H2hSession {
       case 'lobby': return this.onLobby((data.players as Player[]) ?? [], {}, data.reason);
       case 'countdown':
         this.pending = { n: data.n as number, regions: data.regions as number[] };
-        return this.set({ phase: 'countdown' });
+        // A rematch: the last result and the last score go away with the last board.
+        return this.set({ phase: 'countdown', result: null, opponent: { ...h2hState.value.opponent, dragons: 0, hearts: 3 } });
       case 'start': return this.pending ? this.begin(this.pending) : undefined;
       case 'state': return this.begin({ regions: data.regions as number[], yourMarks: data.yourMarks as number[], yourHearts: data.yourHearts as number, opponent: data.opponent as Opponent });
       case 'mark_result': return data.ok === false ? this.store.patchPlay((p) => ({ ...p, puffs: data.hearts as number })) : undefined;
