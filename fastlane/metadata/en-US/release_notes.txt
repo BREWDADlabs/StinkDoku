@@ -1,2 +1,6 @@
-Button names under the board stay on one line at Large text.
-The message about a full device is shorter and no longer covers the board or the Delete my data buttons.
+Going online for the first time no longer says your device is "no longer linked".
+The puff counter shows none left when you run out.
+Relaxed play works as soon as you turn it on, also in an open level.
+Hints keep the color of the area they name.
+Matches and rematches count down before the board appears, and the result reads right for the player who lost.
+A tidier strip behind Back, and button words sit in the middle.
